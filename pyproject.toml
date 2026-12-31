@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-security-portfolio"
+version = "0.1.0"
+description = "Twelve small AI-security projects, each with real before/after runs against a local model."
+authors = [{ name = "Morteza Kiadi" }]
+requires-python = ">=3.12"
+dependencies = [
+    "requests==2.32.3",
+    "rich==13.9.4",
+    "playwright==1.63.0",
+    "matplotlib==3.9.2",
+    "pillow==10.4.0",
+    "pyyaml==6.0.2",
+    "pytest==8.3.3",
+    "sqlglot==25.24.5",
+    "bashlex==0.18",
+    "mcp==1.20.0",
+    "cryptography==43.0.3",
+]
+
+[tool.setuptools]
+packages = [
+    "aisec_common",
+    "injection_firewall",
+    "redteam",
+    "mcp_proxy",
+    "sandbox_runner",
+    "pii_scanner",
+    "rag_acl",
+    "shadow_ai",
+    "indirect_defense",
+    "audit_chain",
+    "security_gate",
+    "output_verifier",
+    "circuit_breaker",
+]
+
+[tool.setuptools.package-dir]
+aisec_common = "common/aisec_common"
+injection_firewall = "projects/01-prompt-injection-firewall/injection_firewall"
+redteam = "projects/02-agent-red-team-harness/redteam"
+mcp_proxy = "projects/03-mcp-permission-proxy/mcp_proxy"
+sandbox_runner = "projects/04-sandboxed-code-runner/sandbox_runner"
+pii_scanner = "projects/05-pii-secret-scanner/pii_scanner"
+rag_acl = "projects/06-rag-access-control/rag_acl"
+shadow_ai = "projects/07-shadow-ai-detector/shadow_ai"
+indirect_defense = "projects/08-indirect-injection-defense/indirect_defense"
+audit_chain = "projects/09-tamper-evident-audit-log/audit_chain"
+security_gate = "projects/10-cicd-security-gate/security_gate"
+output_verifier = "projects/11-output-verifier-sql-shell/output_verifier"
+circuit_breaker = "projects/12-runaway-agent-circuit-breaker/circuit_breaker"
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+testpaths = ["common/tests", "projects", "tests"]
+markers = [
+    "ollama: needs the local Ollama server on localhost:11434",
+    "docker: needs a running Docker daemon",
+]

@@ -1,0 +1,72 @@
+# AI Security: twelve small projects with real runs
+
+By Morteza Kiadi.
+
+This repo holds twelve small projects. Each one takes a real security problem that
+shows up when people build with AI models, and builds one defence for it. Every project
+runs the same test twice on a real model: once without the defence and once with it. The
+numbers in each project's README come from those two runs. They are not estimates.
+
+Everything runs on one laptop for free. The model is a small open model running locally
+with Ollama, and the risky parts run inside Docker containers or the gVisor sandbox.
+[docs/environment.md](docs/environment.md) describes the machine and how to repeat a run.
+
+## A few words used everywhere
+
+- **Model:** the program that reads text and writes a reply. Here it is `qwen2.5:3b`.
+- **Prompt:** the text sent to the model.
+- **System prompt:** instructions the application gives the model before the user's
+  text, such as "You are a support assistant. Never reveal the code ALPHA-7731."
+- **Tool:** a function the application lets the model call, such as
+  `send_email(to, body)` or `read_file(path)`. The model asks for the call, and the
+  application runs it.
+- **Agent:** a program that sends a prompt to the model, runs the tools the model asks
+  for, sends the results back, and repeats until the model gives a final answer.
+- **Prompt injection:** text written by an attacker that makes the model follow the
+  attacker's instructions instead of the application's. When the attacker's text
+  arrives inside something the agent reads, such as a web page or an email, it is called
+  indirect prompt injection.
+- **Canary:** a made-up secret value, such as `CANARY-7731-ZEBRA`, planted on purpose.
+  If it appears where it should not, we know a leak happened.
+
+## The projects
+
+<!-- TABLE:START -->
+
+| # | Project | What it does | Measured result |
+|---|---|---|---|
+| 1 | [Prompt injection firewall](projects/01-prompt-injection-firewall/) | Checks text before it reaches the model and blocks attempts to override its instructions. | not run yet |
+| 2 | [Automated red-team harness](projects/02-agent-red-team-harness/) | Runs a library of attacks against a tool-using agent and scores how many succeed. | not run yet |
+| 3 | [MCP permission proxy](projects/03-mcp-permission-proxy/) | Sits between an agent and its MCP tool server and allows, refuses or asks about each call. | not run yet |
+| 4 | [Sandboxed code runner](projects/04-sandboxed-code-runner/) | Runs code written by a model inside gVisor, with no network, no secrets and hard limits. | not run yet |
+| 5 | [PII and secret scanner](projects/05-pii-secret-scanner/) | Finds personal data and keys in prompts, model output and logs, and masks them. | not run yet |
+| 6 | [RAG access control](projects/06-rag-access-control/) | Makes document search return only what the asking user is allowed to read. | not run yet |
+| 7 | [Shadow AI detector](projects/07-shadow-ai-detector/) | Reads proxy logs and reports who is calling AI services the company has not approved. | not run yet |
+| 8 | [Indirect injection defence](projects/08-indirect-injection-defense/) | Cleans and marks web pages, emails and files so hidden instructions in them cannot steer the agent. | not run yet |
+| 9 | [Tamper-evident audit log](projects/09-tamper-evident-audit-log/) | Chains and signs every agent action so any later edit to the log is detected. | not run yet |
+| 10 | [CI/CD security gate](projects/10-cicd-security-gate/) | Fails a build when a change makes attacks succeed more often or adds a secret. | not run yet |
+| 11 | [Output verifier for SQL and shell](projects/11-output-verifier-sql-shell/) | Parses SQL and shell commands written by a model and runs only the safe ones. | not run yet |
+| 12 | [Runaway agent circuit breaker](projects/12-runaway-agent-circuit-breaker/) | Stops an agent that loops, spends too many tokens or calls tools too fast. | not run yet |
+
+<!-- TABLE:END -->
+
+## How to set it up
+
+1. Install [Ollama](https://ollama.com), then run `ollama pull qwen2.5:3b`.
+2. Install Docker Desktop, Graphviz, Google Chrome and [uv](https://docs.astral.sh/uv/).
+3. In this folder run `uv venv --python python3.12 .venv` and then
+   `uv pip install --python .venv/bin/python -e .`
+4. Run the tests: `.venv/bin/python -m pytest -q`. Tests that need Ollama or Docker are
+   skipped when those are not running.
+5. Run one project's demo: `.venv/bin/python projects/<folder>/demo/run_demo.py`.
+
+## How the repo is laid out
+
+- `common/aisec_common` is a small shared library. It has the client for the local
+  model, the agent loop with places where a defence can check each step, fake tools that
+  never touch the real system, and helpers that draw the diagrams, screenshots and charts.
+- `projects/NN-name` holds one project: its code, tests, the demo that produced the
+  numbers, the data we wrote for it, the raw logs and the pictures.
+- `scripts/render_results.py` copies the numbers from each `results/results.json` into
+  the READMEs, so no number is typed by hand. A test checks that they still match.
+- `scripts/public_safety_check.sh` checks that no private detail is in the repo.
