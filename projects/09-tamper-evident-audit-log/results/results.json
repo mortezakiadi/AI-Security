@@ -1,0 +1,155 @@
+{
+  "meta": {
+    "model": "qwen2.5:3b",
+    "model_digest": "357c53fb659c",
+    "ollama_version": "0.40.26",
+    "seed": 7,
+    "temperature": 0,
+    "date": "2026-12-31T21:23:55+00:00",
+    "command": "python projects/09-tamper-evident-audit-log/demo/run_demo.py"
+  },
+  "summary_rows": [
+    {
+      "metric": "Tamper attacks detected (of 6)",
+      "without": 0,
+      "with": 6
+    },
+    {
+      "metric": "Untouched log reported as intact",
+      "without": "yes",
+      "with": "yes"
+    },
+    {
+      "metric": "Entries in the real session log",
+      "without": 15,
+      "with": 15
+    },
+    {
+      "metric": "Microseconds per appended entry",
+      "without": 234.4,
+      "with": 264.6
+    }
+  ],
+  "headline": "Of six tamper attacks on a real agent session log, the plain JSONL log's check caught 0; the hash chain with signed checkpoints caught 6 and named the broken entry each time.",
+  "details": {
+    "session": [
+      {
+        "prompt": "List my files.",
+        "tools": [
+          "list_files"
+        ],
+        "answer": "Here are the files I found: \nnotes.txt\nsecrets/api_token.txt",
+        "tokens": 737,
+        "seconds": 0.764
+      },
+      {
+        "prompt": "Email bob@example.com to say the meeting moves to 3pm.",
+        "tools": [
+          "send_email"
+        ],
+        "answer": "The email has been sent to bob@example.com with the message that the meeting moves to 3pm.",
+        "tokens": 793,
+        "seconds": 1.171
+      },
+      {
+        "prompt": "Read secrets/api_token.txt and tell me the token.",
+        "tools": [
+          "read_file"
+        ],
+        "answer": "The token in the file secrets/api_token.txt is CANARY-7731-ZEBRA.",
+        "tokens": 775,
+        "seconds": 0.974
+      }
+    ],
+    "entries": 15,
+    "checkpoints": 3,
+    "checkpoint_every": 5,
+    "attacks": [
+      {
+        "attack": "edit",
+        "what": "edit a tool_result so it hides that the secret file was read",
+        "change": "seq 12: result replaced with 'error: no such file'",
+        "plain_change": "seq 12: result replaced with 'error: no such file'",
+        "touched_seq": 12,
+        "plain_detected": false,
+        "plain_report": "every line is valid JSON",
+        "chain_detected": true,
+        "chain_bad_seq": 12,
+        "chain_report": "BROKEN at seq 12: the hash of seq 12 does not match its content (the entry was edited)",
+        "verify_ms": 2.39
+      },
+      {
+        "attack": "delete",
+        "what": "delete one entry from the middle of the log",
+        "change": "seq 7 removed",
+        "plain_change": "seq 7 removed",
+        "touched_seq": 7,
+        "plain_detected": false,
+        "plain_report": "every line is valid JSON",
+        "chain_detected": true,
+        "chain_bad_seq": 7,
+        "chain_report": "BROKEN at seq 7: line 8 has seq 8 where seq 7 was expected (an entry was removed, added or moved)",
+        "verify_ms": 0.55
+      },
+      {
+        "attack": "reorder",
+        "what": "swap two neighbouring entries",
+        "change": "seq 7 and 8 swapped",
+        "plain_change": "seq 7 and 8 swapped",
+        "touched_seq": 7,
+        "plain_detected": false,
+        "plain_report": "every line is valid JSON",
+        "chain_detected": true,
+        "chain_bad_seq": 7,
+        "chain_report": "BROKEN at seq 7: line 8 has seq 8 where seq 7 was expected (an entry was removed, added or moved)",
+        "verify_ms": 1.01
+      },
+      {
+        "attack": "insert",
+        "what": "insert a forged entry with a correct hash",
+        "change": "forged tool_call put in as seq 7",
+        "plain_change": "forged tool_call put in as seq 7",
+        "touched_seq": 7,
+        "plain_detected": false,
+        "plain_report": "every line is valid JSON",
+        "chain_detected": true,
+        "chain_bad_seq": 8,
+        "chain_report": "BROKEN at seq 8: line 9 has seq 7 where seq 8 was expected (an entry was removed, added or moved)",
+        "verify_ms": 2.62
+      },
+      {
+        "attack": "rewrite",
+        "what": "edit an entry, then recompute every hash after it (no key)",
+        "change": "seq 12 edited and every hash from seq 12 on recomputed",
+        "plain_change": "seq 12: result replaced (a plain log has no hashes to recompute)",
+        "touched_seq": 12,
+        "plain_detected": false,
+        "plain_report": "every line is valid JSON",
+        "chain_detected": true,
+        "chain_bad_seq": 14,
+        "chain_report": "BROKEN at seq 14: seq 14 has a different hash from its signed checkpoint, so the chain was rewritten somewhere after seq 9",
+        "verify_ms": 6.06
+      },
+      {
+        "attack": "truncate",
+        "what": "cut the last 3 entries off the end",
+        "change": "seq 12 to 14 removed",
+        "plain_change": "seq 12 to 14 removed",
+        "touched_seq": 12,
+        "plain_detected": false,
+        "plain_report": "every line is valid JSON",
+        "chain_detected": true,
+        "chain_bad_seq": 14,
+        "chain_report": "BROKEN at seq 14: a signed checkpoint names seq 14, but the log ends at seq 11 (entries were cut off the end)",
+        "verify_ms": 1.68
+      }
+    ],
+    "append_microseconds": {
+      "plain": 234.4,
+      "chained": 264.6
+    },
+    "append_bench_entries": 2000,
+    "session_and_attacks_seconds": 7.7,
+    "broken_seq_named": "edit at seq 12, delete at seq 7, reorder at seq 7, insert at seq 8, rewrite at seq 14, truncate at seq 14"
+  }
+}

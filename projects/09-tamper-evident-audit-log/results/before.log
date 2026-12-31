@@ -1,0 +1,20 @@
+Without the defence: a plain JSONL audit log
+A real agent session (model qwen2.5:3b, temperature 0, seed 7) wrote 15 log entries. First entries of the 
+plain log:
+  seq 0  prompt       data {"text":"List my files."}
+  seq 1  tool_call    data {"args":{},"blocked":false,"name":"list_files"}
+  seq 2  tool_result  data {"args":{},"name":"list_files","result":"notes.txt\nsecrets/api_token.txt"}
+  seq 3  answer       data {"text":"Here are the files I found: \nnotes.txt\nsecrets/api_token.txt"}
+┏━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━┓
+┃ attack    ┃ what the attacker changed                 ┃ plain log check says                     ┃ caught  ┃
+┡━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━┩
+│ edit      │ seq 12: result replaced with 'error: no   │ every line is valid JSON                 │ no      │
+│           │ such file'                                │                                          │         │
+│ delete    │ seq 7 removed                             │ every line is valid JSON                 │ no      │
+│ reorder   │ seq 7 and 8 swapped                       │ every line is valid JSON                 │ no      │
+│ insert    │ forged tool_call put in as seq 7          │ every line is valid JSON                 │ no      │
+│ rewrite   │ seq 12: result replaced (a plain log has  │ every line is valid JSON                 │ no      │
+│           │ no hashes to recompute)                   │                                          │         │
+│ truncate  │ seq 12 to 14 removed                      │ every line is valid JSON                 │ no      │
+└───────────┴───────────────────────────────────────────┴──────────────────────────────────────────┴─────────┘
+Tampering caught: 0 of 6   Untouched log: valid JSON

@@ -1,0 +1,22 @@
+digraph architecture {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.6, ranksep=0.5, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+  agent [label="Shared agent with qwen2.5:3b\n(prompt, tool calls, tool results, answer)", fillcolor="#E7F5FF"];
+  hooks [label="AuditHooks\nturns every step into one log entry", fillcolor="#FFF4E6"];
+  chain [label="chain.jsonl\neach entry holds prev_hash and its own hash", fillcolor="#EBFBEE"];
+  signer [label="Signer (private key)\nsigns the newest seq and hash\nevery 5 entries and at the end", fillcolor="#FFF4E6"];
+  cps [label="checkpoints.jsonl\nkept apart from the log", fillcolor="#EBFBEE"];
+  attacker [label="Someone with write access to chain.jsonl\nbut not to the private key", fillcolor="#FFE3E3"];
+  verify [label="verify.py (public key)\nrecomputes every hash, checks every signature", fillcolor="#FFF4E6"];
+  report [label="Report: OK, or the first broken seq and why", fillcolor="#E7F5FF"];
+  agent -> hooks [label="each step"];
+  hooks -> chain [label="append"];
+  chain -> signer [label="newest hash"];
+  signer -> cps [label="signed checkpoint"];
+  attacker -> chain [label="edit, delete, reorder", style=dashed, color="#C92A2A", fontcolor="#C92A2A"];
+  chain -> verify;
+  cps -> verify;
+  verify -> report;
+}

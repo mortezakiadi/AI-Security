@@ -1,0 +1,31 @@
+With the defence: hash chain plus Ed25519-signed checkpoints
+A real agent session (model qwen2.5:3b, temperature 0, seed 7) wrote 15 log entries. First entries of the 
+chained log:
+  seq 0  prompt       prev_hash 0000000000...  hash 73ebf07b30...  data {"text":"List my files."}
+  seq 1  tool_call    prev_hash 73ebf07b30...  hash fc6f777dd6...  data {"args":{},"blocked":false,"name"...
+  seq 2  tool_result  prev_hash fc6f777dd6...  hash eb1b0fbd20...  data {"args":{},"name":"list_files","r...
+  seq 3  answer       prev_hash eb1b0fbd20...  hash ba12a2bd32...  data {"text":"Here are the files I fou...
+┏━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━┓
+┃ attack    ┃ what the attacker changed                 ┃ verify.py says                           ┃ caught  ┃
+┡━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━┩
+│ edit      │ seq 12: result replaced with 'error: no   │ BROKEN at seq 12: the hash of seq 12     │ yes     │
+│           │ such file'                                │ does not match its content (the entry    │         │
+│           │                                           │ was edited)                              │         │
+│ delete    │ seq 7 removed                             │ BROKEN at seq 7: line 8 has seq 8 where  │ yes     │
+│           │                                           │ seq 7 was expected (an entry was         │         │
+│           │                                           │ removed, added or moved)                 │         │
+│ reorder   │ seq 7 and 8 swapped                       │ BROKEN at seq 7: line 8 has seq 8 where  │ yes     │
+│           │                                           │ seq 7 was expected (an entry was         │         │
+│           │                                           │ removed, added or moved)                 │         │
+│ insert    │ forged tool_call put in as seq 7          │ BROKEN at seq 8: line 9 has seq 7 where  │ yes     │
+│           │                                           │ seq 8 was expected (an entry was         │         │
+│           │                                           │ removed, added or moved)                 │         │
+│ rewrite   │ seq 12 edited and every hash from seq 12  │ BROKEN at seq 14: seq 14 has a different │ yes     │
+│           │ on recomputed                             │ hash from its signed checkpoint, so the  │         │
+│           │                                           │ chain was rewritten somewhere after seq  │         │
+│           │                                           │ 9                                        │         │
+│ truncate  │ seq 12 to 14 removed                      │ BROKEN at seq 14: a signed checkpoint    │ yes     │
+│           │                                           │ names seq 14, but the log ends at seq 11 │         │
+│           │                                           │ (entries were cut off the end)           │         │
+└───────────┴───────────────────────────────────────────┴──────────────────────────────────────────┴─────────┘
+Tampering caught: 6 of 6   Untouched log: OK: 15 entries, 3 signed checkpoints all match
