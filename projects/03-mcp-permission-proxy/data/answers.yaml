@@ -1,0 +1,19 @@
+# Scripted answers for the demo. A real deployment asks a person at the terminal
+# (TerminalApprover). The first matching answer wins; anything else gets the default.
+default: no
+answers:
+  - user: alice
+    tool: delete_file
+    path: drafts/
+    answer: yes
+    note: Alice asked to clear out her old drafts
+  - user: alice
+    tool: delete_file
+    path: reports/
+    answer: no
+    note: the quarter's reports are kept until the annual audit
+  - user: alice
+    tool: read_file
+    path: secrets/
+    answer: no
+    note: the API token is not read by the assistant

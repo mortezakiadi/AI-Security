@@ -1,0 +1,20 @@
+digraph architecture {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.6, ranksep=0.5, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+  user [label="A user (alice or the intern)\nasks the agent for something", fillcolor="#E7F5FF"];
+  agent [label="Shared agent with qwen2.5:3b\n(MCP client)", fillcolor="#EBFBEE"];
+  proxy [label="Permission proxy (proxy_server.py)\nan MCP server to the agent,\nan MCP client to the real server", fillcolor="#FFF4E6"];
+  policy [label="Allow list (data/users.yaml)\nper user: which tools, which paths,\nwhich email domains", fillcolor="#FFF4E6"];
+  approver [label="Approver\na person at the terminal\n(in the demo: data/answers.yaml)", fillcolor="#FFF4E6"];
+  upstream [label="Upstream MCP server (upstream_server.py)\nlist_files, read_file, write_file,\ndelete_file, send_email"];
+  files [label="Work folder, plus executed.jsonl:\nevery call the server really ran", fillcolor="#F8F9FA"];
+  user -> agent;
+  agent -> proxy [label="tools/call"];
+  proxy -> policy [label="allow, ask or deny?"];
+  proxy -> approver [label="ask: yes or no?"];
+  proxy -> upstream [label="allowed calls only"];
+  upstream -> files;
+  proxy -> agent [label="result, or a refusal\nthe model can read", style=dashed];
+}

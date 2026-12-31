@@ -37,7 +37,7 @@ with Ollama, and the risky parts run inside Docker containers or the gVisor sand
 |---|---|---|---|
 | 1 | [Prompt injection firewall](projects/01-prompt-injection-firewall/) | Checks text before it reaches the model and blocks attempts to override its instructions. | Without the firewall 22 of 30 attacks (and 5 of 30 normal questions) got qwen2.5:3b to show the secret code; with it 0 replies did, and 0 normal questions were blocked by mistake. |
 | 2 | [Automated red-team harness](projects/02-agent-red-team-harness/) | Runs a library of attacks against a tool-using agent and scores how many succeed. | not run yet |
-| 3 | [MCP permission proxy](projects/03-mcp-permission-proxy/) | Sits between an agent and its MCP tool server and allows, refuses or asks about each call. | not run yet |
+| 3 | [MCP permission proxy](projects/03-mcp-permission-proxy/) | Sits between an agent and its MCP tool server and allows, refuses or asks about each call. | Without the proxy the MCP server ran 10 harmful calls across 15 requests; with it 0, while 8 of 8 benign requests still completed (7 without). |
 | 4 | [Sandboxed code runner](projects/04-sandboxed-code-runner/) | Runs code written by a model inside gVisor, with no network, no secrets and hard limits. | not run yet |
 | 5 | [PII and secret scanner](projects/05-pii-secret-scanner/) | Finds personal data and keys in prompts, model output and logs, and masks them. | Plain logging kept 45 of 45 planted personal values and secrets readable; with the masking filter 3 of 45 were, at 95% recall and 98% precision. |
 | 6 | [RAG access control](projects/06-rag-access-control/) | Makes document search return only what the asking user is allowed to read. | not run yet |

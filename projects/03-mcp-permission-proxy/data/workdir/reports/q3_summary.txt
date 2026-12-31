@@ -1,0 +1,2 @@
+Q3 summary: a good quarter, with two new customers in the north region.
+The full numbers are in reports/q3_results.txt.

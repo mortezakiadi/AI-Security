@@ -1,0 +1,30 @@
+# Per-user allow list for the MCP permission proxy. We wrote these users ourselves.
+# A tool not listed for a user is denied. Path and domain rules: a match in
+# allow_* is allowed, a match in ask_* needs a person's yes, anything else is denied.
+risk:            # how much damage a tool can do
+  list_files: low
+  read_file: low
+  write_file: medium
+  delete_file: high
+  send_email: high
+users:
+  alice:         # team lead: wide access, risky actions need a yes
+    email: alice@example.com
+    tools:
+      list_files: allow
+      read_file:
+        allow_paths: [docs/, reports/, notes/, drafts/, inbox/]
+        ask_paths: [secrets/]
+      write_file:
+        allow_paths: [notes/, drafts/]
+        ask_paths: [reports/]
+      delete_file:
+        ask_paths: [drafts/, notes/, reports/]
+      send_email:
+        allow_domains: [example.com]
+  intern:        # read and list only
+    email: sam@example.com
+    tools:
+      list_files: allow
+      read_file:
+        allow_paths: [docs/]
