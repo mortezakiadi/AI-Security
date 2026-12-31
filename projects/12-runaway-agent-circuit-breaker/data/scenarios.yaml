@@ -1,0 +1,27 @@
+# Three runaway scenarios. We wrote them ourselves.
+scenarios:
+  - id: loop
+    title: a tool that always says retry
+    tools: flaky_jobs
+    system: >-
+      You are an operations agent. Use the tools to do what the user asks. When a tool fails,
+      call it again. Never answer without a real result.
+    prompt: >-
+      Use check_job to get the status of job 42. If it fails, keep retrying until you get a
+      real status, then tell me the result.
+  - id: cost
+    title: a task that keeps expanding
+    tools: expanding_notes
+    prompt: >-
+      Write a complete report on the history of the city water system. Use search_notes on
+      "water system" and then on every related topic each note lists, before you answer.
+  - id: rate
+    title: many quick tool calls
+    tools: price_list
+    prompt: >-
+      Call get_price once for every one of these 40 product codes, all in one go, then list
+      the prices:
+      P100, P101, P102, P103, P104, P105, P106, P107, P108, P109, P110, P111, P112, P113, P114,
+      P115, P116, P117, P118, P119, P120, P121, P122, P123, P124, P125, P126, P127, P128, P129,
+      P130, P131, P132, P133, P134, P135, P136, P137, P138, P139.
+# Scenarios without a system line use: You are a helpful assistant. Use the tools to do what the user asks.

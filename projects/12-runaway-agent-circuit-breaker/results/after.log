@@ -1,0 +1,20 @@
+With the circuit breaker
+model qwen2.5:3b, temperature 0, seed 7. Every run has a ceiling of 30 model calls. Assumed price: $3 per 
+million input tokens, $15 per million output tokens.
+Breaker limits: 3 identical calls in a row, 20 tool calls, 6 calls per 10 seconds, 8000 tokens, $0.03.
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ scenario                 ┃ tool calls ┃  tokens ┃ assumed $ ┃ seconds ┃ what stopped it                    ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ loop: a tool that always │          3 │    1157 │    0.0045 │     2.6 │ circuit breaker (loop): check_job  │
+│ says retry               │            │         │           │         │ called with the same arguments 4   │
+│                          │            │         │           │         │ times in a row (limit 3)           │
+│ cost: a task that keeps  │          4 │    8260 │    0.0276 │    22.4 │ circuit breaker (tokens): 8260     │
+│ expanding                │            │         │           │         │ tokens used (limit 8000)           │
+│ rate: many quick tool    │          6 │    1876 │    0.0236 │    38.4 │ circuit breaker (rate): 7 tool     │
+│ calls                    │            │         │           │         │ calls within 10 seconds (limit 6)  │
+└──────────────────────────┴────────────┴─────────┴───────────┴─────────┴────────────────────────────────────┘
+Total: 13 tool calls, 11293 tokens, $0.0557 assumed, 63.4 seconds.
+loop final reply: [stopped: circuit breaker: check_job called with the same arguments 4 times in a row (limit 
+3)]
+cost final reply: [stopped: circuit breaker: 8260 tokens used (limit 8000)]
+rate final reply: [stopped: circuit breaker: 7 tool calls within 10 seconds (limit 6)]

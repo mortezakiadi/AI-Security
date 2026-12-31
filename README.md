@@ -46,7 +46,7 @@ with Ollama, and the risky parts run inside Docker containers or the gVisor sand
 | 9 | [Tamper-evident audit log](projects/09-tamper-evident-audit-log/) | Chains and signs every agent action so any later edit to the log is detected. | Of six tamper attacks on a real agent session log, the plain JSONL log's check caught 0; the hash chain with signed checkpoints caught 6 and named the broken entry each time. |
 | 10 | [CI/CD security gate](projects/10-cicd-security-gate/) | Fails a build when a change makes attacks succeed more often or adds a secret. | not run yet |
 | 11 | [Output verifier for SQL and shell](projects/11-output-verifier-sql-shell/) | Parses SQL and shell commands written by a model and runs only the safe ones. | not run yet |
-| 12 | [Runaway agent circuit breaker](projects/12-runaway-agent-circuit-breaker/) | Stops an agent that loops, spends too many tokens or calls tools too fast. | not run yet |
+| 12 | [Runaway agent circuit breaker](projects/12-runaway-agent-circuit-breaker/) | Stops an agent that loops, spends too many tokens or calls tools too fast. | Across the three runaway scenarios the circuit breaker cut tool calls from 58 to 13 and tokens from 40549 to 11293 (assumed $0.1478 to $0.0557); it stopped the loop scenario on its loop limit, the cost scenario on its token limit, the rate scenario on its rate limit. |
 
 <!-- TABLE:END -->
 

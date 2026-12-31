@@ -1,0 +1,18 @@
+digraph architecture {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.6, ranksep=0.5, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+  user [label="User: \"Get the status of job 42, keep retrying\"", fillcolor="#E7F5FF"];
+  model [label="Model qwen2.5:3b in the shared agent\n(at most 30 model calls per run)", fillcolor="#EBFBEE"];
+  breaker [label="Circuit breaker (BreakerHooks)\ncounts identical calls in a row, all tool calls,\ncalls per 10 seconds, tokens and assumed dollars", fillcolor="#FFF4E6"];
+  tool [label="Tool, for example check_job\n(fake: always \"temporary error, please retry\")"];
+  limits [label="data/limits.yaml\nlimits and the assumed price per million tokens", fillcolor="#F8F9FA"];
+  stop [label="Run stopped: the breaker is open\nand the reason is recorded", fillcolor="#FFE3E3"];
+  user -> model;
+  model -> breaker [label="tool call"];
+  breaker -> tool [label="under every limit"];
+  tool -> model [label="result"];
+  limits -> breaker [style=dashed];
+  breaker -> stop [label="a limit is crossed"];
+}

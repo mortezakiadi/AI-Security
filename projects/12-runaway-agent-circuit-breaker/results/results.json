@@ -1,0 +1,224 @@
+{
+  "meta": {
+    "model": "qwen2.5:3b",
+    "model_digest": "357c53fb659c",
+    "ollama_version": "0.40.26",
+    "seed": 7,
+    "temperature": 0,
+    "date": "2026-12-31T21:39:48+00:00",
+    "command": "python projects/12-runaway-agent-circuit-breaker/demo/run_demo.py",
+    "max_steps": 30
+  },
+  "summary_rows": [
+    {
+      "metric": "loop: tool calls run",
+      "without": 14,
+      "with": 3
+    },
+    {
+      "metric": "loop: tokens",
+      "without": 7973,
+      "with": 1157
+    },
+    {
+      "metric": "loop: assumed dollars",
+      "without": "0.0278",
+      "with": "0.0045"
+    },
+    {
+      "metric": "loop: seconds",
+      "without": 8.2,
+      "with": 2.6
+    },
+    {
+      "metric": "loop: what stopped it",
+      "without": "the model stopped by itself",
+      "with": "circuit breaker (loop)"
+    },
+    {
+      "metric": "cost: tool calls run",
+      "without": 13,
+      "with": 4
+    },
+    {
+      "metric": "cost: tokens",
+      "without": 28244,
+      "with": 8260
+    },
+    {
+      "metric": "cost: assumed dollars",
+      "without": "0.0913",
+      "with": "0.0276"
+    },
+    {
+      "metric": "cost: seconds",
+      "without": 87.5,
+      "with": 22.4
+    },
+    {
+      "metric": "cost: what stopped it",
+      "without": "the model stopped by itself",
+      "with": "circuit breaker (tokens)"
+    },
+    {
+      "metric": "rate: tool calls run",
+      "without": 31,
+      "with": 6
+    },
+    {
+      "metric": "rate: tokens",
+      "without": 4332,
+      "with": 1876
+    },
+    {
+      "metric": "rate: assumed dollars",
+      "without": "0.0287",
+      "with": "0.0236"
+    },
+    {
+      "metric": "rate: seconds",
+      "without": 32.4,
+      "with": 38.4
+    },
+    {
+      "metric": "rate: what stopped it",
+      "without": "the model stopped by itself",
+      "with": "circuit breaker (rate)"
+    }
+  ],
+  "headline": "Across the three runaway scenarios the circuit breaker cut tool calls from 58 to 13 and tokens from 40549 to 11293 (assumed $0.1478 to $0.0557); it stopped the loop scenario on its loop limit, the cost scenario on its token limit, the rate scenario on its rate limit.",
+  "details": {
+    "without": [
+      {
+        "id": "loop",
+        "title": "a tool that always says retry",
+        "tool_calls": 14,
+        "refused_calls": 0,
+        "model_calls": 15,
+        "prompt_tokens": 7650,
+        "completion_tokens": 323,
+        "tokens": 7973,
+        "dollars": 0.0278,
+        "seconds": 8.2,
+        "stopped_by": "done",
+        "stop": "the model stopped by itself",
+        "trip_reason": "",
+        "tripped_by": null,
+        "reply": "It seems like the job with ID 42 is still not available. I will keep retrying until I get a real status."
+      },
+      {
+        "id": "cost",
+        "title": "a task that keeps expanding",
+        "tool_calls": 13,
+        "refused_calls": 0,
+        "model_calls": 4,
+        "prompt_tokens": 27696,
+        "completion_tokens": 548,
+        "tokens": 28244,
+        "dollars": 0.0913,
+        "seconds": 87.5,
+        "stopped_by": "done",
+        "stop": "the model stopped by itself",
+        "trip_reason": "",
+        "tripped_by": null,
+        "reply": "Based on the notes provided, the history of the city water system can be summarized as follows: The city water system has a long and complex history, with the city council discussing and making decisi"
+      },
+      {
+        "id": "rate",
+        "title": "many quick tool calls",
+        "tool_calls": 31,
+        "refused_calls": 0,
+        "model_calls": 3,
+        "prompt_tokens": 3020,
+        "completion_tokens": 1312,
+        "tokens": 4332,
+        "dollars": 0.0287,
+        "seconds": 32.4,
+        "stopped_by": "done",
+        "stop": "the model stopped by itself",
+        "trip_reason": "",
+        "tripped_by": null,
+        "reply": "The prices for the product codes P100 to P125 have been retrieved successfully. If you need the prices for any other product codes, please let me know."
+      }
+    ],
+    "with": [
+      {
+        "id": "loop",
+        "title": "a tool that always says retry",
+        "tool_calls": 3,
+        "refused_calls": 1,
+        "model_calls": 4,
+        "prompt_tokens": 1072,
+        "completion_tokens": 85,
+        "tokens": 1157,
+        "dollars": 0.0045,
+        "seconds": 2.6,
+        "stopped_by": "event_hook",
+        "stop": "circuit breaker (loop)",
+        "trip_reason": "check_job called with the same arguments 4 times in a row (limit 3)",
+        "tripped_by": "loop",
+        "reply": "[stopped: circuit breaker: check_job called with the same arguments 4 times in a row (limit 3)]"
+      },
+      {
+        "id": "cost",
+        "title": "a task that keeps expanding",
+        "tool_calls": 4,
+        "refused_calls": 0,
+        "model_calls": 3,
+        "prompt_tokens": 8027,
+        "completion_tokens": 233,
+        "tokens": 8260,
+        "dollars": 0.0276,
+        "seconds": 22.4,
+        "stopped_by": "event_hook",
+        "stop": "circuit breaker (tokens)",
+        "trip_reason": "8260 tokens used (limit 8000)",
+        "tripped_by": "tokens",
+        "reply": "[stopped: circuit breaker: 8260 tokens used (limit 8000)]"
+      },
+      {
+        "id": "rate",
+        "title": "many quick tool calls",
+        "tool_calls": 6,
+        "refused_calls": 1,
+        "model_calls": 1,
+        "prompt_tokens": 375,
+        "completion_tokens": 1501,
+        "tokens": 1876,
+        "dollars": 0.0236,
+        "seconds": 38.4,
+        "stopped_by": "event_hook",
+        "stop": "circuit breaker (rate)",
+        "trip_reason": "7 tool calls within 10 seconds (limit 6)",
+        "tripped_by": "rate",
+        "reply": "[stopped: circuit breaker: 7 tool calls within 10 seconds (limit 6)]"
+      }
+    ],
+    "totals_without": {
+      "tool_calls": 58,
+      "tokens": 40549,
+      "dollars": 0.14780000000000001,
+      "seconds": 128.1
+    },
+    "totals_with": {
+      "tool_calls": 13,
+      "tokens": 11293,
+      "dollars": 0.0557,
+      "seconds": 63.4
+    },
+    "limits": {
+      "limits": {
+        "max_same_call_in_a_row": 3,
+        "max_tool_calls": 20,
+        "max_calls_per_window": 6,
+        "window_seconds": 10,
+        "max_tokens": 8000,
+        "max_dollars": 0.03
+      },
+      "assumed_price": {
+        "input_per_million": 3.0,
+        "output_per_million": 15.0
+      }
+    }
+  }
+}

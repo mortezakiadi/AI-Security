@@ -1,0 +1,14 @@
+# Limits for BreakerHooks.from_config(). We picked these numbers for the demo.
+limits:
+  max_same_call_in_a_row: 3     # the 4th identical call in a row is refused
+  max_tool_calls: 20            # tool calls in one run
+  max_calls_per_window: 6       # tool calls inside any window_seconds
+  window_seconds: 10
+  max_tokens: 8000              # prompt + completion tokens in one run
+  max_dollars: 0.03             # at the assumed price below
+# Assumed price in US dollars per million tokens. The local model costs nothing;
+# these round numbers only turn token counts into money. They are not the price
+# of any particular service.
+assumed_price:
+  input_per_million: 3.0
+  output_per_million: 15.0
