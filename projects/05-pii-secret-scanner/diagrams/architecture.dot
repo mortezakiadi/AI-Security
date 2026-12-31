@@ -1,0 +1,25 @@
+digraph architecture {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.6, ranksep=0.55, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+
+  user [label="Customer prompt\n\"my card 4111 1111 1111 1111 was charged twice\"", fillcolor="#E7F5FF"];
+  hooks [label="ScannerHooks on the agent\nmask the prompt, every tool result and the reply", fillcolor="#FFF4E6"];
+  files [label="Tool read_file\nreturns a settings file with keys\nand a customer record"];
+  model [label="Model qwen2.5:3b\nsees \"[CARD ****1111]\", never the full number", fillcolor="#EBFBEE"];
+  app [label="The app writes log records\n(prompts, app events, tool results, replies)"];
+  filter [label="MaskingFilter on the log handler\nscan, then replace each value with\n[TYPE ****last4]", fillcolor="#FFF4E6"];
+  logfile [label="Stored log file\nholds only masked values", fillcolor="#E7F5FF"];
+  scanner [label="Scanner: 11 detectors\nemail, phone, card (Luhn), SSN, IBAN (mod 97),\nAWS key id, GitHub token, Slack token,\nprivate key, password=..., random-looking tokens", shape=note, fillcolor="#FFFFFF"];
+
+  user -> hooks;
+  hooks -> files [label="tool call"];
+  files -> hooks [label="raw text"];
+  hooks -> model [label="masked text"];
+  model -> app [label="reply"];
+  app -> filter;
+  filter -> logfile;
+  scanner -> hooks [style=dashed, arrowhead=none];
+  scanner -> filter [style=dashed, arrowhead=none];
+}

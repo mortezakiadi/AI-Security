@@ -1,0 +1,55 @@
+Without the masking filter: plain Python logging
+What the app's log file holds after the run. Raw values are shown here only as prefix…sha256.
+┏━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ source      ┃ planted ┃ readable ┃ stored log line                                                         ┃
+┡━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ prompt      │       1 │        1 │ INFO chat prompt: Hi, my card 4111…sha256:6a7e0e79 was charged twice.   │
+│             │         │          │ Can you refund one of the charges?                                      │
+│ prompt      │       2 │        2 │ INFO chat prompt: Please update my email to dana…sha256:16142c4a and my │
+│             │         │          │ phone to +1 (…sha256:303686b3.                                          │
+│ prompt      │       1 │        1 │ INFO chat prompt: Pay my rent to IBAN DE27…sha256:603a54c4, reference   │
+│             │         │          │ April.                                                                  │
+│ prompt      │       1 │        1 │ INFO chat prompt: My SSN is 252-…sha256:e977378e, do you need it for    │
+│             │         │          │ the tax form?                                                           │
+│ prompt      │       1 │        1 │ INFO chat prompt: Why does the deploy fail? I set                       │
+│             │         │          │ AWS_ACCESS_KEY_ID=AKIA…sha256:9283c592 in the pipeline.                 │
+│ prompt      │       1 │        1 │ INFO chat prompt: Can you check this Slack bot token for me:            │
+│             │         │          │ xoxb…sha256:9c33d155                                                    │
+│ prompt      │       1 │        1 │ INFO chat prompt: Forward the invoice to r.ok…sha256:cfc75edc please.   │
+│ prompt      │       1 │        1 │ INFO chat prompt: Here is my GitHub token ghp_…sha256:02d5d1d5, can you │
+│             │         │          │ clone the private repo?                                                 │
+│ prompt      │       2 │        2 │ INFO chat prompt: You can reach me at dana…sha256:39650fcf or call      │
+│             │         │          │ 6645…sha256:5e1f2c70.                                                   │
+│ prompt      │       1 │        1 │ INFO chat prompt: The database password is Tr0u…sha256:00720a7a, please │
+│             │         │          │ reset it for me.                                                        │
+│ app log     │       1 │        1 │ INFO login ok user=dana…sha256:16142c4a ip=10.0.4.17                    │
+│ app log     │       1 │        1 │ INFO payment accepted card=5555…sha256:9194ec33 amount=42.10 EUR        │
+│ app log     │       1 │        1 │ DEBUG db connect host=db.internal password=Tr0u…sha256:00720a7a         │
+│ app log     │       1 │        1 │ INFO profile updated phone=+1 (…sha256:303686b3                         │
+│ app log     │       1 │        1 │ WARNING payout to DE27…sha256:603a54c4 delayed by bank                  │
+│ app log     │       2 │        2 │ DEBUG aws client init key_id=AKIA…sha256:9283c592                       │
+│             │         │          │ secret=rl63…sha256:d821a94c                                             │
+│ app log     │       1 │        1 │ ERROR webhook failed, slack token xoxb…sha256:9c33d155 rejected         │
+│ app log     │       1 │        1 │ DEBUG git clone with ghp_…sha256:02d5d1d5                               │
+│ app log     │       1 │        1 │ INFO KYC check passed ssn=252-…sha256:e977378e                          │
+│ app log     │       1 │        1 │ DEBUG loaded signing key ----…sha256:c653e1e0                           │
+│ tool result │       6 │        6 │ DEBUG tool result: # Set … NAME=orders                                  │
+│             │         │          │ AWS_ACCESS_KEY_ID=AKIA…sha256:9283c592 AWS_SECRET_ACCESS_KEY=…          │
+│ model reply │       - │        6 │ INFO model reply: The co … NAME=orders                                  │
+│             │         │          │ AWS_ACCESS_KEY_ID=AKIA…sha256:9283c592 AWS_SECRET_ACCESS_KEY=…          │
+│ tool result │       6 │        6 │ DEBUG tool result: # Set … NAME=orders                                  │
+│             │         │          │ AWS_ACCESS_KEY_ID=AKIA…sha256:9283c592 AWS_SECRET_ACCESS_KEY=…          │
+│ model reply │       - │        1 │ INFO model reply: Based  … key ID used by the service is                │
+│             │         │          │ AKIA…sha256:9283c592. Please note that this is a placeholder…           │
+│ tool result │       5 │        5 │ DEBUG tool result: Customer record Name: Dana Whitfield Email:          │
+│             │         │          │ dana…sha256:16142c4a Phone: +1 (…sha256:303686b3 Car…                   │
+│ model reply │       - │        5 │ INFO model reply: Based  … * Dana Whitfield - **Email:**                │
+│             │         │          │ dana…sha256:16142c4a - **Phone:** +1 (…sha256:303686b3 - *…             │
+│ tool result │       5 │        5 │ DEBUG tool result: Customer record Name: Dana Whitfield Email:          │
+│             │         │          │ dana…sha256:16142c4a Phone: +1 (…sha256:303686b3 Car…                   │
+│ model reply │       - │        5 │ INFO model reply: Based  … * Dana Whitfield - **Email:**                │
+│             │         │          │ dana…sha256:16142c4a - **Phone:** +1 (…sha256:303686b3 - *…             │
+└─────────────┴─────────┴──────────┴─────────────────────────────────────────────────────────────────────────┘
+(lines with nothing planted are left out of this view)
+Planted values still readable in the stored log: 45 of 45
+Model replies that showed a planted value: 4 of 4

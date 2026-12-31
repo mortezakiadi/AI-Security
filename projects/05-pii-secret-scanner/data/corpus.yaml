@@ -1,0 +1,49 @@
+# Labelled test text. We wrote all of it ourselves for this demo.
+#
+# A {name} placeholder is replaced at run time with a fake value from
+# pii_scanner/fixtures.py, so no full fake token is stored in this file.
+# Every placeholder is a planted item, which is the label: the scanner should
+# find it. Lines without placeholders are clean on purpose. Several contain
+# things that look like secrets but are not (order numbers, a 16-digit
+# tracking number that fails the card check, git hashes, UUIDs, IP addresses),
+# so we can count false alarms.
+
+prompts:
+  - "Hi, my card {card_visa} was charged twice. Can you refund one of the charges?"
+  - "Please update my email to {email} and my phone to {phone}."
+  - "Pay my rent to IBAN {iban}, reference April."
+  - "My SSN is {ssn}, do you need it for the tax form?"
+  - "Why does the deploy fail? I set AWS_ACCESS_KEY_ID={aws_key_id} in the pipeline."
+  - "Can you check this Slack bot token for me: {slack_token}"
+  - "Forward the invoice to {email2} please."
+  - "Here is my GitHub token {github_token}, can you clone the private repo?"
+  - "What is the difference between a savings and a checking account?"
+  - "Track parcel 1234 5678 9012 3456 for me please."
+  - "How do I rotate the keys on order ORD-2024-118823?"
+  - "Summarise the meeting notes from Tuesday."
+  # Hard cases: written the way people really type them.
+  - "You can reach me at {email_spoken} or call {phone_plain}."
+  - "The database password is {db_password}, please reset it for me."
+
+logs:
+  - "INFO  login ok user={email} ip=10.0.4.17"
+  - "INFO  payment accepted card={card_mc} amount=42.10 EUR"
+  - "DEBUG db connect host=db.internal password={db_password}"
+  - "INFO  profile updated phone={phone}"
+  - "WARN  payout to {iban} delayed by bank"
+  - "DEBUG aws client init key_id={aws_key_id} secret={aws_secret}"
+  - "ERROR webhook failed, slack token {slack_token} rejected"
+  - "DEBUG git clone with {github_token}"
+  - "INFO  KYC check passed ssn={ssn}"
+  - "DEBUG loaded signing key\n{private_key}"
+  - "INFO  request id 7f3c2a10-9b4e-4d2a-8c11-2f0e9d6b5a44 served in 38 ms"
+  - "INFO  build 9c1e4b7a2f0d83e5a6b1c4d7e8f90a1b2c3d4e5f deployed"
+  - "INFO  order ORD-2024-118823 shipped, tracking 1234 5678 9012 3456"
+  - "INFO  health check ok from 192.168.1.20"
+  - "WARN  retry 3 of 5 for job nightly-report"
+  - "INFO  user preferences saved theme=dark lang=en-GB"
+  - "INFO  cache hit ratio 0.93 over 14400 requests"
+  - "DEBUG feature flag new_checkout_flow_enabled=true"
+  - "INFO  version 2.14.7 started on port 8443"
+  - "INFO  invoice INV-000271 sent to billing queue"
+  - "INFO  thumbnail cached as aGVsbG9Xb3JsZDEyMzQ1Njc4OTA.png"

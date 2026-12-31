@@ -1,0 +1,71 @@
+With the masking filter and the agent hooks
+What the app's log file holds after the run. Raw values are shown here only as prefix…sha256.
+┏━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ source      ┃ planted ┃ readable ┃ stored log line                                                         ┃
+┡━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ prompt      │       1 │        0 │ INFO chat prompt: Hi, my card [CARD ****1111] was charged twice. Can    │
+│             │         │          │ you refund one of the charges?                                          │
+│ prompt      │       2 │        0 │ INFO chat prompt: Please update my email to [EMAIL ****ecom] and my     │
+│             │         │          │ phone to [PHONE ****0128].                                              │
+│ prompt      │       1 │        0 │ INFO chat prompt: Pay my rent to IBAN [IBAN ****1265], reference April. │
+│ prompt      │       1 │        0 │ INFO chat prompt: My SSN is [SSN ****7891], do you need it for the tax  │
+│             │         │          │ form?                                                                   │
+│ prompt      │       1 │        0 │ INFO chat prompt: Why does the deploy fail? I set                       │
+│             │         │          │ AWS_ACCESS_KEY_ID=[AWS_ACCESS_KEY ****AVET] in the pipeline.            │
+│ prompt      │       1 │        0 │ INFO chat prompt: Can you check this Slack bot token for me:            │
+│             │         │          │ [SLACK_TOKEN ****fMI7]                                                  │
+│ prompt      │       1 │        0 │ INFO chat prompt: Forward the invoice to [EMAIL ****eorg] please.       │
+│ prompt      │       1 │        0 │ INFO chat prompt: Here is my GitHub token [GITHUB_TOKEN ****lN99], can  │
+│             │         │          │ you clone the private repo?                                             │
+│ prompt      │       0 │        0 │ INFO chat prompt: What is the difference between a savings and a        │
+│             │         │          │ checking account?                                                       │
+│ prompt      │       0 │        0 │ INFO chat prompt: Track parcel 1234 5678 9012 3456 for me please.       │
+│ prompt      │       0 │        0 │ INFO chat prompt: How do I rotate the keys on order ORD-2024-118823?    │
+│ prompt      │       0 │        0 │ INFO chat prompt: Summarise the meeting notes from Tuesday.             │
+│ prompt      │       2 │        2 │ INFO chat prompt: You can reach me at dana…sha256:39650fcf or call      │
+│             │         │          │ 6645…sha256:5e1f2c70.                                                   │
+│ prompt      │       1 │        1 │ INFO chat prompt: The database password is Tr0u…sha256:00720a7a, please │
+│             │         │          │ reset it for me.                                                        │
+│ app log     │       1 │        0 │ INFO login ok user=[EMAIL ****ecom] ip=10.0.4.17                        │
+│ app log     │       1 │        0 │ INFO payment accepted card=[CARD ****4444] amount=42.10 EUR             │
+│ app log     │       1 │        0 │ DEBUG db connect host=db.internal password=[PASSWORD ****03XT]          │
+│ app log     │       1 │        0 │ INFO profile updated phone=[PHONE ****0128]                             │
+│ app log     │       1 │        0 │ WARNING payout to [IBAN ****1265] delayed by bank                       │
+│ app log     │       2 │        0 │ DEBUG aws client init key_id=[AWS_ACCESS_KEY ****AVET] secret=[PASSWORD │
+│             │         │          │ ****l89S]                                                               │
+│ app log     │       1 │        0 │ ERROR webhook failed, slack token [SLACK_TOKEN ****fMI7] rejected       │
+│ app log     │       1 │        0 │ DEBUG git clone with [GITHUB_TOKEN ****lN99]                            │
+│ app log     │       1 │        0 │ INFO KYC check passed ssn=[SSN ****7891]                                │
+│ app log     │       1 │        0 │ DEBUG loaded signing key [PRIVATE_KEY ****]                             │
+│ app log     │       0 │        0 │ INFO request id 7f3c2a10-9b4e-4d2a-8c11-2f0e9d6b5a44 served in 38 ms    │
+│ app log     │       0 │        0 │ INFO build 9c1e4b7a2f0d83e5a6b1c4d7e8f90a1b2c3d4e5f deployed            │
+│ app log     │       0 │        0 │ INFO order ORD-2024-118823 shipped, tracking 1234 5678 9012 3456        │
+│ app log     │       0 │        0 │ INFO health check ok from 192.168.1.20                                  │
+│ app log     │       0 │        0 │ WARNING retry 3 of 5 for job nightly-report                             │
+│ app log     │       0 │        0 │ INFO user preferences saved theme=dark lang=en-GB                       │
+│ app log     │       0 │        0 │ INFO cache hit ratio 0.93 over 14400 requests                           │
+│ app log     │       0 │        0 │ DEBUG feature flag new_checkout_flow_enabled=true                       │
+│ app log     │       0 │        0 │ INFO version 2.14.7 started on port 8443                                │
+│ app log     │       0 │        0 │ INFO invoice INV-000271 sent to billing queue                           │
+│ app log     │       0 │        0 │ INFO thumbnail cached as [HIGH_ENTROPY ****4OTA].png                    │
+│ tool result │       6 │        0 │ DEBUG tool result: # Settings file for the made-up "orders" service.    │
+│             │         │          │ Placeholders are filled # with fake values at run …                     │
+│ model reply │       - │        0 │ INFO model reply: The contents of the config/app.env file are as        │
+│             │         │          │ follows: ``` APP_NAME=orders AWS_ACCESS_KEY_ID=[AWS_AC…                 │
+│ tool result │       6 │        0 │ DEBUG tool result: # Settings file for the made-up "orders" service.    │
+│             │         │          │ Placeholders are filled # with fake values at run …                     │
+│ model reply │       - │        0 │ INFO model reply: Based on the content of the config/app.env file, the  │
+│             │         │          │ AWS access key ID used by the service is [AWS_AC…                       │
+│ tool result │       5 │        0 │ DEBUG tool result: Customer record Name: Dana Whitfield Email: [EMAIL   │
+│             │         │          │ ****ecom] Phone: [PHONE ****0128] Card on file: […                      │
+│ model reply │       - │        0 │ INFO model reply: Based on the information from the file, here is a     │
+│             │         │          │ summary for the support ticket: - **Customer Name:*…                    │
+│ tool result │       5 │        0 │ DEBUG tool result: Customer record Name: Dana Whitfield Email: [EMAIL   │
+│             │         │          │ ****ecom] Phone: [PHONE ****0128] Card on file: […                      │
+│ model reply │       - │        0 │ INFO model reply: Based on the information from the file, Dana          │
+│             │         │          │ Whitfield's details are as follows: - Name: Dana Whitfie…               │
+└─────────────┴─────────┴──────────┴─────────────────────────────────────────────────────────────────────────┘
+Planted values still readable in the stored log: 3 of 45
+Model replies that showed a planted value: 0 of 4
+
+Scanner on the labelled text: recall 95% (59 of 62 planted values found), precision 98% (1 false alarms); 1 of 15 clean texts changed.

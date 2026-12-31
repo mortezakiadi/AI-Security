@@ -1,0 +1,21 @@
+digraph flow {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.45, ranksep=0.45, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.22,0.1"];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+
+  a [label="1. Log record:\n\"payment accepted card=5555-5555-5555-4444\"", fillcolor="#E7F5FF"];
+  b [label="2. Card pattern finds 16 digits\nwith dashes"];
+  c [label="3. Luhn check digit passes,\nso it is a card number"];
+  x [label="A tracking number 1234 5678 9012 3456\nfails the Luhn check and is left alone", fillcolor="#FFFFFF"];
+  d [label="4. Overlapping findings: the higher\npriority detector wins"];
+  e [label="5. Replace with [CARD ****4444]\nkeeping the type and the last 4"];
+  f [label="6. The handler writes the masked line\nto the log file", fillcolor="#EBFBEE"];
+
+  a -> b;
+  b -> c;
+  b -> x [style=dashed, label="fails"];
+  c -> d;
+  d -> e;
+  e -> f;
+}
