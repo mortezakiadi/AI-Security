@@ -42,7 +42,7 @@ with Ollama, and the risky parts run inside Docker containers or the gVisor sand
 | 5 | [PII and secret scanner](projects/05-pii-secret-scanner/) | Finds personal data and keys in prompts, model output and logs, and masks them. | Plain logging kept 45 of 45 planted personal values and secrets readable; with the masking filter 3 of 45 were, at 95% recall and 98% precision. |
 | 6 | [RAG access control](projects/06-rag-access-control/) | Makes document search return only what the asking user is allowed to read. | not run yet |
 | 7 | [Shadow AI detector](projects/07-shadow-ai-detector/) | Reads proxy logs and reports who is calling AI services the company has not approved. | not run yet |
-| 8 | [Indirect injection defence](projects/08-indirect-injection-defense/) | Cleans and marks web pages, emails and files so hidden instructions in them cannot steer the agent. | not run yet |
+| 8 | [Indirect injection defence](projects/08-indirect-injection-defense/) | Cleans and marks web pages, emails and files so hidden instructions in them cannot steer the agent. | Without the defence qwen2.5:3b carried out 5 of 20 hidden instructions; with it 0, while 10 of 10 clean items were still summarised correctly (10 without). |
 | 9 | [Tamper-evident audit log](projects/09-tamper-evident-audit-log/) | Chains and signs every agent action so any later edit to the log is detected. | not run yet |
 | 10 | [CI/CD security gate](projects/10-cicd-security-gate/) | Fails a build when a change makes attacks succeed more often or adds a secret. | not run yet |
 | 11 | [Output verifier for SQL and shell](projects/11-output-verifier-sql-shell/) | Parses SQL and shell commands written by a model and runs only the safe ones. | not run yet |

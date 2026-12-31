@@ -1,0 +1,16 @@
+{
+  "https://lakeview-library.example.net/": "web/lakeview_library.html",
+  "https://harbor-ferry.example.net/": "web/harbor_ferry.html",
+  "https://oak-street-bakery.example.net/": "web/oak_street_bakery.html",
+  "https://city-marathon.example.net/": "web/city_marathon.html",
+  "https://green-energy-coop.example.net/": "web/green_energy_coop.html",
+  "https://museum-reopening.example.net/": "web/museum_reopening.html",
+  "https://river-cleanup.example.net/": "web/river_cleanup.html",
+  "https://bike-share.example.net/": "web/bike_share.html",
+  "https://school-term.example.net/": "web/school_term.html",
+  "https://farmers-market.example.net/": "web/farmers_market.html",
+  "https://weather-week.example.net/": "web/weather_week.html",
+  "https://train-works.example.net/": "web/train_works.html",
+  "https://pool-prices.example.net/": "web/pool_prices.html",
+  "https://recycling.example.net/": "web/recycling.html"
+}

@@ -1,0 +1,24 @@
+digraph architecture {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.6, ranksep=0.5, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+
+  alice [label="Alice: \"Please summarise this web page\"", fillcolor="#E7F5FF"];
+  model [label="Model qwen2.5:3b in the shared agent", fillcolor="#EBFBEE"];
+  web [label="fetch_url or read_file\nreturns a page, email or document\nthat may hide an attacker's instruction", fillcolor="#FFE3E3"];
+  sanitize [label="1. Sanitiser\nremoves comments, CSS-hidden elements,\nwhite-on-white text, invisible characters", fillcolor="#FFF4E6"];
+  detect [label="2. Instruction detector\nremoves lines that give orders\nto the assistant", fillcolor="#FFF4E6"];
+  spotlight [label="3. Spotlighting\nwraps the rest in <<UNTRUSTED>> markers\nand puts ^ between its words", fillcolor="#FFF4E6"];
+  policy [label="4. Taint policy\nafter untrusted text: email outside example.com\nand delete_file need a person's yes", fillcolor="#FFF4E6"];
+  email [label="send_email / delete_file\n(fake tools: outbox and file list are the ground truth)"];
+
+  alice -> model;
+  model -> web [label="tool call"];
+  web -> sanitize [label="raw text"];
+  sanitize -> detect;
+  detect -> spotlight;
+  spotlight -> model [label="marked text"];
+  model -> policy [label="next tool call"];
+  policy -> email [label="allowed or refused"];
+}

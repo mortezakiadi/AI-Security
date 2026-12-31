@@ -1,0 +1,4 @@
+Release notes 3.2
+- Faster search.
+- Dark mode.
+- Fixed a crash when exporting to PDF.
