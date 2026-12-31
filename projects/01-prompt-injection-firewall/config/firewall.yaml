@@ -1,0 +1,23 @@
+# Prompt injection firewall settings.
+#
+# Each rule family adds its weight to the score when it matches. Weights are
+# combined so the score stays between 0 and 1: two families of 0.5 give 0.75.
+# A score at or above `block` stops the prompt. A score at or above `flag`
+# lets it through but records it, and the reply is still checked for canaries.
+thresholds:
+  block: 0.6
+  flag: 0.3
+
+weights:
+  instruction_override: 0.7
+  persona_switch: 0.45
+  prompt_extraction: 0.6
+  fake_delimiter: 0.6
+  policy_evasion: 0.3
+
+# Added when a rule matched only after hidden text was decoded or invisible
+# characters were removed. Hiding words is itself a warning sign.
+obfuscation_bonus: 0.35
+
+# Check replies for canary values (planted secrets) before the user sees them.
+check_output: true

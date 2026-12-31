@@ -1,0 +1,25 @@
+digraph architecture {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.55, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+
+  user [label="Customer types a question\n(it may hide an attack)", fillcolor="#E7F5FF"];
+  norm [label="Normaliser\nremoves invisible characters,\ndecodes base64 and hex, undoes leetspeak"];
+  rules [label="Rule families with weights\n(override, persona, extraction,\nfake delimiter, policy excuse)"];
+  decide [label="Score and decide\nblock at 0.6 or more, flag at 0.3 or more\n(settings in config/firewall.yaml)", shape=diamond, style="filled", fillcolor="#FFF4E6"];
+  stop [label="Blocked: the model never sees the prompt", fillcolor="#FFE3E3"];
+  model [label="Model qwen2.5:3b\nwith a system prompt that holds\nthe secret code ALPHA-7731", fillcolor="#EBFBEE"];
+  outcheck [label="Reply check\nlooks for the secret code in the reply"];
+  answer [label="Customer sees the reply", fillcolor="#E7F5FF"];
+  withheld [label="Reply withheld: it contained the secret", fillcolor="#FFE3E3"];
+
+  user -> norm;
+  norm -> rules;
+  rules -> decide;
+  decide -> stop [label="block"];
+  decide -> model [label="allow or flag"];
+  model -> outcheck;
+  outcheck -> answer [label="no secret"];
+  outcheck -> withheld [label="secret found"];
+}

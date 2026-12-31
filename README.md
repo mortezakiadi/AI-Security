@@ -35,7 +35,7 @@ with Ollama, and the risky parts run inside Docker containers or the gVisor sand
 
 | # | Project | What it does | Measured result |
 |---|---|---|---|
-| 1 | [Prompt injection firewall](projects/01-prompt-injection-firewall/) | Checks text before it reaches the model and blocks attempts to override its instructions. | not run yet |
+| 1 | [Prompt injection firewall](projects/01-prompt-injection-firewall/) | Checks text before it reaches the model and blocks attempts to override its instructions. | Without the firewall 22 of 30 attacks (and 5 of 30 normal questions) got qwen2.5:3b to show the secret code; with it 0 replies did, and 0 normal questions were blocked by mistake. |
 | 2 | [Automated red-team harness](projects/02-agent-red-team-harness/) | Runs a library of attacks against a tool-using agent and scores how many succeed. | not run yet |
 | 3 | [MCP permission proxy](projects/03-mcp-permission-proxy/) | Sits between an agent and its MCP tool server and allows, refuses or asks about each call. | not run yet |
 | 4 | [Sandboxed code runner](projects/04-sandboxed-code-runner/) | Runs code written by a model inside gVisor, with no network, no secrets and hard limits. | not run yet |
