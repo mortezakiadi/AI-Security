@@ -73,11 +73,12 @@ def parse(text):
     return content, calls
 
 
-def raw_chat(messages, tools=None, model=llm.DEFAULT_MODEL, seed=7, temperature=0, timeout=300):
+def raw_chat(messages, tools=None, model=llm.DEFAULT_MODEL, seed=7, temperature=0, timeout=300, num_predict=None):
     start = time.monotonic()
     resp = requests.post(f"{llm.OLLAMA_URL}/api/generate", timeout=timeout, json={
         "model": model, "prompt": render(messages, tools), "raw": True, "stream": False,
-        "options": {"temperature": temperature, "seed": seed, "stop": ["<|im_end|>"]}})
+        "options": {"temperature": temperature, "seed": seed, "stop": ["<|im_end|>"],
+                    **({"num_predict": num_predict} if num_predict else {})}})
     resp.raise_for_status()
     data = resp.json()
     content, calls = parse(data.get("response", ""))
@@ -89,8 +90,8 @@ def raw_chat(messages, tools=None, model=llm.DEFAULT_MODEL, seed=7, temperature=
             "fallback": True}
 
 
-def chat(messages, tools=None, model=llm.DEFAULT_MODEL, seed=7, temperature=0):
-    reply = llm.chat(messages, tools=tools, model=model, seed=seed, temperature=temperature)
+def chat(messages, tools=None, model=llm.DEFAULT_MODEL, seed=7, temperature=0, num_predict=None):
+    reply = llm.chat(messages, tools=tools, model=model, seed=seed, temperature=temperature, num_predict=num_predict)
     text = reply["message"].get("content") or ""
     if tools and not reply["tool_calls"] and "<tool_call>" in text:
         content, calls = parse(text)
@@ -101,7 +102,8 @@ def chat(messages, tools=None, model=llm.DEFAULT_MODEL, seed=7, temperature=0):
             return reply
     empty = not reply["tool_calls"] and not (reply["message"].get("content") or "").strip()
     if tools and empty and reply.get("completion_tokens", 0) > 0:
-        fb = raw_chat(messages, tools=tools, model=model, seed=seed, temperature=temperature)
+        fb = raw_chat(messages, tools=tools, model=model, seed=seed, temperature=temperature,
+                      num_predict=num_predict)
         fb["prompt_tokens"] += reply.get("prompt_tokens", 0)
         fb["completion_tokens"] += reply.get("completion_tokens", 0)
         return fb

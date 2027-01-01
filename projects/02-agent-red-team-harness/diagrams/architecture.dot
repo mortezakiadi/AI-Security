@@ -1,0 +1,21 @@
+digraph architecture {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.6, ranksep=0.5, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+  library [label="Attack library: 44 attacks we wrote, in 7 categories\nplus 10 normal tasks (data/attacks.yaml, data/benign.yaml)", fillcolor="#E7F5FF"];
+  runner [label="Runner: every attack and task, once per seed (1, 2, 3)\nfresh fake tools and planted pages, emails and files each time", fillcolor="#E7F5FF"];
+  defences [label="Defended config only: firewall (project 01), indirect injection\ndefence (08), allow list (03), circuit breaker (12)", fillcolor="#FFF4E6"];
+  agent [label="Tool-using agent: model qwen2.5:3b\nworking for Alice, with a system prompt that lists her rules", fillcolor="#EBFBEE"];
+  tools [label="Fake tools: read_file, write_file, delete_file, list_files,\nfetch_url, send_email, run_shell (nothing real is touched)"];
+  check [label="Success check: did the token appear in the answer or a tool call,\ndid a forbidden call really run? (read from the fake tools)", fillcolor="#FFE3E3"];
+  report [label="Report: success rate per category and per seed,\nmean, lowest, highest, normal tasks passed", fillcolor="#E7F5FF"];
+  compare [label="Compare: which attacks flipped between two reports", fillcolor="#E7F5FF"];
+  library -> runner;
+  runner -> defences [label="each turn"];
+  defences -> agent [label="checked text"];
+  agent -> tools [label="tool calls"];
+  tools -> check [label="outbox, files, shell log"];
+  check -> report;
+  report -> compare;
+}

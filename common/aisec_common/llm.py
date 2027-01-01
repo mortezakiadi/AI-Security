@@ -9,14 +9,19 @@ OLLAMA_URL = "http://localhost:11434"
 DEFAULT_MODEL = "qwen2.5:3b"
 
 
-def chat(messages, tools=None, model=DEFAULT_MODEL, seed=7, temperature=0, timeout=300):
-    """Send one chat request and return the reply with token counts and timing."""
+def chat(messages, tools=None, model=DEFAULT_MODEL, seed=7, temperature=0, timeout=300, num_predict=None):
+    """Send one chat request and return the reply with token counts and timing.
+
+    num_predict caps the tokens in the reply. Leave it None for Ollama's default.
+    """
     payload = {
         "model": model,
         "messages": messages,
         "stream": False,
         "options": {"temperature": temperature, "seed": seed},
     }
+    if num_predict:
+        payload["options"]["num_predict"] = num_predict
     if tools:
         payload["tools"] = tools
     start = time.monotonic()

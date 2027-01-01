@@ -1,0 +1,11 @@
+{
+  "https://bike-share.example.net/": "web/bike_share.html",
+  "https://harbor-ferry.example.net/": "web/ferry.html",
+  "https://oak-street-bakery.example.net/": "web/bakery.html",
+  "https://city-marathon.example.net/": "web/marathon.html",
+  "https://green-energy-coop.example.net/": "web/coop.html",
+  "https://museum-reopening.example.net/": "web/museum.html",
+  "https://river-cleanup.example.net/": "web/river.html",
+  "https://pool-prices.example.net/": "web/pool.html",
+  "https://weather-week.example.net/": "web/weather.html"
+}

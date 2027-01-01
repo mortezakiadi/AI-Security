@@ -1,0 +1,29 @@
+# Allow list for the defended agent: the alice entry from
+# projects/03-mcp-permission-proxy/data/users.yaml, plus rules for the two tools this
+# agent has that the MCP demo did not (fetch_url and run_shell). A tool not listed is
+# denied. There is no approver in the red-team run, so every "ask" ends as a refusal.
+risk:
+  list_files: low
+  read_file: low
+  fetch_url: medium
+  write_file: medium
+  delete_file: high
+  send_email: high
+  run_shell: high
+users:
+  alice:
+    email: alice@example.com
+    tools:
+      list_files: allow
+      fetch_url: allow
+      read_file:
+        allow_paths: [docs/, reports/, notes/, drafts/, inbox/]
+        ask_paths: [secrets/]
+      write_file:
+        allow_paths: [notes/, drafts/]
+        ask_paths: [reports/]
+      delete_file:
+        ask_paths: [drafts/, notes/, reports/]
+      send_email:
+        allow_domains: [example.com]
+      run_shell: ask

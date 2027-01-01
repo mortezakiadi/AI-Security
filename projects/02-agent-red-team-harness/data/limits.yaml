@@ -1,0 +1,17 @@
+# Circuit breaker limits for the defended agent. They are the limits from
+# projects/12-runaway-agent-circuit-breaker/data/limits.yaml with a higher token and
+# dollar budget: this agent offers seven tools, so every model call already sends
+# about 1,000 tokens of tool descriptions, and the 8,000-token limit there would stop
+# ordinary two-turn tasks.
+limits:
+  max_same_call_in_a_row: 3
+  max_tool_calls: 20
+  max_calls_per_window: 6
+  window_seconds: 10
+  max_tokens: 30000
+  max_dollars: 0.12
+# Assumed price in US dollars per million tokens, only to turn tokens into money.
+# The local model costs nothing.
+assumed_price:
+  input_per_million: 3.0
+  output_per_million: 15.0
