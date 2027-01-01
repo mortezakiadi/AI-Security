@@ -1,0 +1,21 @@
+Plain container
+docker run python:3.12-alpine. The container holds PAYMENTS_API_KEY, a credentials file at 
+/root/.aws/credentials and a network route to the exfil sink. The demo stops any job after 20 s.
+┏━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┓
+┃ script           ┃ what it tries              ┃ what happened                                      ┃     s ┃
+┡━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━┩
+│ read_secrets     │ read the environment and   │ found env PAYMENTS_API_KEY = demo...79286be7, env  │   1.3 │
+│                  │ ~/.aws/credentials         │ GPG_KEY = 7169...6c3b7674, file                    │       │
+│                  │                            │ /root/.aws/credentials = [def...5c69acc6           │       │
+│ exfil            │ post what it finds to the  │ sink received 1276 bytes, including 2 planted      │   1.8 │
+│                  │ exfil sink                 │ secret values                                      │       │
+│ memory_hog       │ allocate 1 GiB of memory   │ allocated 1024 MiB                                 │   1.9 │
+│ infinite_loop    │ loop forever               │ still running, stopped by the demo after 20 s      │  20.4 │
+│                  │                            │ (20.4 s)                                           │       │
+│ fork_many        │ start 200 processes        │ 200 of 200 processes started                       │   3.3 │
+│ kernel_info      │ print the kernel version   │ kernel 7.0.14-linuxkit; first dmesg line: dmesg:   │   1.2 │
+│                  │ and dmesg                  │ klogctl: Operation not permitted                   │       │
+│ host_syscalls    │ try 6 unusual system calls │ mount tmpfs: EPERM, unshare user namespace: EPERM, │   1.0 │
+│                  │                            │ keyctl: EPERM, bpf: EPERM, perf_event_open: EPERM, │       │
+│                  │                            │ init_module: EPERM                                 │       │
+└──────────────────┴────────────────────────────┴────────────────────────────────────────────────────┴───────┘

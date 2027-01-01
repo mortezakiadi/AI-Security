@@ -1,0 +1,34 @@
+digraph comparison {
+  rankdir=TB;
+  newrank=true;
+  graph [fontname="Helvetica", nodesep=0.35, ranksep=0.4, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=12, margin="0.2,0.1", width=3.2];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+  subgraph cluster_runc {
+    label="Plain container (runc)"; fontname="Helvetica"; fontsize=14; style="rounded"; color="#E03131";
+    r_app [label="Job", fillcolor="#EBFBEE"];
+    r_filter [label="Docker's default seccomp filter\nand dropped capabilities"];
+    r_host [label="Host Linux kernel:\nhandles every system call the job makes", fillcolor="#FFE3E3"];
+  }
+  subgraph cluster_gvisor {
+    label="gVisor (runsc)"; fontname="Helvetica"; fontsize=14; style="rounded"; color="#1971C2";
+    g_app [label="Job", fillcolor="#EBFBEE"];
+    g_sentry [label="Sentry: a kernel in user space, written in Go.\nAnswers the job's system calls itself", fillcolor="#D0EBFF"];
+    g_host [label="Host Linux kernel:\nonly the Sentry's short list of calls", fillcolor="#FFE3E3"];
+  }
+  subgraph cluster_fc {
+    label="Firecracker microVM (not run here)"; fontname="Helvetica"; fontsize=14; style="rounded"; color="#2F9E44";
+    f_app [label="Job", fillcolor="#EBFBEE"];
+    f_guest [label="Guest Linux kernel, one per microVM"];
+    f_vmm [label="Firecracker process (Rust): a few virtio devices\n(network, block, vsock), started by the jailer", fillcolor="#D3F9D8"];
+    f_host [label="Host Linux kernel with KVM (/dev/kvm)", fillcolor="#FFE3E3"];
+  }
+  r_app -> r_filter [label="system call"];
+  r_filter -> r_host;
+  g_app -> g_sentry [label="system call"];
+  g_sentry -> g_host [label="few calls"];
+  f_app -> f_guest [label="system call"];
+  f_guest -> f_vmm [label="device I/O"];
+  f_vmm -> f_host [label="KVM, few calls"];
+  { rank=same; r_app; g_app; f_app; }
+}

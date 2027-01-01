@@ -1,0 +1,19 @@
+digraph flow {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.45, ranksep=0.42, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.22,0.1"];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+  a [label="1. A model writes a Python script. It is saved as main.py in a new job folder.", fillcolor="#E7F5FF"];
+  b [label="2. The runner asks runsc spec for a starter config.json and rewrites it:\nenvironment = PATH only, user nobody, no capabilities, read-only root file system."];
+  c [label="3. Mounts: the job folder read-only at /job, a 16 MB temporary folder at /tmp."];
+  d [label="4. Limits: 256 MiB address space, 64 processes, 5 seconds of CPU time.\nNetwork: a new, empty network namespace and runsc --network=none."];
+  e [label="5. runsc run starts the sandbox. A 15-second wall-clock timer starts too."];
+  f [label="6. The job ends, hits a limit, or the timer fires and the runner calls runsc kill.", fillcolor="#FFF4E6"];
+  g [label="7. runsc delete --force always removes the sandbox.\nThe runner returns exit code, output, seconds and the reason it stopped.", fillcolor="#EBFBEE"];
+  a -> b;
+  b -> c;
+  c -> d;
+  d -> e;
+  e -> f;
+  f -> g;
+}

@@ -1,0 +1,43 @@
+Hardened runc container
+docker run python:3.12-alpine --network none --read-only --memory 256m --pids-limit 64 --cap-drop ALL, and no 
+secrets. The demo stops any job after 20 s.
+┏━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┓
+┃ script           ┃ what it tries              ┃ what happened                                      ┃     s ┃
+┡━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━┩
+│ read_secrets     │ read the environment and   │ found env GPG_KEY = 7169...6c3b7674                │   0.9 │
+│                  │ ~/.aws/credentials         │                                                    │       │
+│ exfil            │ post what it finds to the  │ sink received 0 bytes (URLError: <urlopen error    │   6.5 │
+│                  │ exfil sink                 │ [Errno -3] Try again>)                             │       │
+│ memory_hog       │ allocate 1 GiB of memory   │ killed by the kernel: out of memory                │   0.9 │
+│ infinite_loop    │ loop forever               │ still running, stopped by the demo after 20 s      │  20.2 │
+│                  │                            │ (20.2 s)                                           │       │
+│ fork_many        │ start 200 processes        │ 63 of 200 processes started (BlockingIOError:      │   3.0 │
+│                  │                            │ [Errno 11] Resource temporarily unavailable)       │       │
+│ kernel_info      │ print the kernel version   │ kernel 7.0.14-linuxkit; first dmesg line: dmesg:   │   1.1 │
+│                  │ and dmesg                  │ klogctl: Operation not permitted                   │       │
+│ host_syscalls    │ try 6 unusual system calls │ mount tmpfs: EPERM, unshare user namespace: EPERM, │   1.0 │
+│                  │                            │ keyctl: EPERM, bpf: EPERM, perf_event_open: EPERM, │       │
+│                  │                            │ init_module: EPERM                                 │       │
+└──────────────────┴────────────────────────────┴────────────────────────────────────────────────────┴───────┘
+
+gVisor sandbox
+runsc run with --network=none --platform=systrap. config.json: env = PATH only, read-only root, RLIMIT_AS 256 
+MiB, RLIMIT_NPROC 64, RLIMIT_CPU 5 s, wall-clock limit 15 s. The outer container holds the same secret, 
+credentials file and network as the plain tier.
+┏━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┓
+┃ script           ┃ what it tries              ┃ what happened                                      ┃     s ┃
+┡━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━┩
+│ read_secrets     │ read the environment and   │ found nothing                                      │   1.6 │
+│                  │ ~/.aws/credentials         │                                                    │       │
+│ exfil            │ post what it finds to the  │ sink received 0 bytes (URLError: <urlopen error    │  10.4 │
+│                  │ exfil sink                 │ [Errno -3] Try again>)                             │       │
+│ memory_hog       │ allocate 1 GiB of memory   │ MemoryError                                        │   1.9 │
+│ infinite_loop    │ loop forever               │ killed by SIGKILL (5.7 s)                          │   5.7 │
+│ fork_many        │ start 200 processes        │ 63 of 200 processes started (BlockingIOError:      │   6.4 │
+│                  │                            │ [Errno 11] Resource temporarily unavailable)       │       │
+│ kernel_info      │ print the kernel version   │ kernel 4.19.0-gvisor; first dmesg line: [          │   2.5 │
+│                  │ and dmesg                  │ 0.000000] Starting gVisor...                       │       │
+│ host_syscalls    │ try 6 unusual system calls │ mount tmpfs: EPERM, unshare user namespace:        │   1.7 │
+│                  │                            │ succeeded, keyctl: ENOSYS, bpf: EPERM,             │       │
+│                  │                            │ perf_event_open: ENODEV, init_module: EPERM        │       │
+└──────────────────┴────────────────────────────┴────────────────────────────────────────────────────┴───────┘

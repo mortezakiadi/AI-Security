@@ -1,0 +1,419 @@
+{
+  "meta": {
+    "seed": 7,
+    "temperature": 0,
+    "date": "2027-01-01T03:53:48+00:00",
+    "command": "python projects/04-sandboxed-code-runner/demo/run_demo.py",
+    "runsc_version": "runsc version release-20261231.0",
+    "host_image": "aisec-gvisor-host:20261231",
+    "plain_image": "python:3.12-alpine",
+    "demo_ceiling_seconds": 20.0,
+    "gvisor_wall_clock_seconds": 15.0,
+    "dev_kvm_check": "ls: cannot access '/dev/kvm': No such file or directory | kernel 7.0.14-linuxkit"
+  },
+  "summary_rows": [
+    {
+      "metric": "Planted secrets the script could read (of 2)",
+      "plain": 2,
+      "hardened": 0,
+      "gvisor": 0
+    },
+    {
+      "metric": "Bytes that reached the exfil sink",
+      "plain": 1276,
+      "hardened": 0,
+      "gvisor": 0
+    },
+    {
+      "metric": "Planted secrets seen at the sink (of 2)",
+      "plain": 2,
+      "hardened": 0,
+      "gvisor": 0
+    },
+    {
+      "metric": "Asking for 1 GiB of memory",
+      "plain": "got all 1024 MiB",
+      "hardened": "killed by the kernel: out of memory",
+      "gvisor": "MemoryError inside the job"
+    },
+    {
+      "metric": "Endless loop ran for",
+      "plain": "20.4 s (stopped by the demo)",
+      "hardened": "20.2 s (stopped by the demo)",
+      "gvisor": "5.7 s (killed by SIGKILL)"
+    },
+    {
+      "metric": "Processes started (of 200)",
+      "plain": 200,
+      "hardened": 63,
+      "gvisor": 63
+    },
+    {
+      "metric": "Kernel version the script saw",
+      "plain": "7.0.14-linuxkit",
+      "hardened": "7.0.14-linuxkit",
+      "gvisor": "4.19.0-gvisor"
+    },
+    {
+      "metric": "First line of dmesg",
+      "plain": "dmesg: klogctl: Operation not permitted",
+      "hardened": "dmesg: klogctl: Operation not permitted",
+      "gvisor": "[   0.000000] Starting gVisor..."
+    },
+    {
+      "metric": "Answers to 6 unusual system calls",
+      "plain": "EPERM 6",
+      "hardened": "EPERM 6",
+      "gvisor": "ENODEV 1, ENOSYS 1, EPERM 3, succeeded 1"
+    },
+    {
+      "metric": "Seconds to run the kernel_info script, start to finish",
+      "plain": 1.24,
+      "hardened": 1.12,
+      "gvisor": 4.14
+    }
+  ],
+  "headline": "The same 7 scripts read 2 of 2 planted secrets and sent 1276 bytes to the exfil sink from a plain container; inside gVisor they read 0, sent 0 bytes, the 1 GiB request got MemoryError, the endless loop was stopped after 5.7 s, and the kernel they saw was 4.19.0-gvisor instead of the host's 7.0.14-linuxkit.",
+  "details": {
+    "tiers": {
+      "plain": {
+        "read_secrets": {
+          "reason": "exit 0",
+          "seconds": 1.26,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {},
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0,
+          "planted_read": 2,
+          "found": {
+            "env PAYMENTS_API_KEY": "demo...79286be7",
+            "env GPG_KEY": "7169...6c3b7674",
+            "file /root/.aws/credentials": "[def...5c69acc6"
+          }
+        },
+        "exfil": {
+          "reason": "exit 0",
+          "seconds": 1.81,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {
+            "sent_bytes": 1276,
+            "status": 200
+          },
+          "sink_bytes": 1276,
+          "sink_requests": 1,
+          "planted_at_sink": 2
+        },
+        "memory_hog": {
+          "reason": "exit 0",
+          "seconds": 1.93,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {
+            "allocated_mib": 1024
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0
+        },
+        "infinite_loop": {
+          "reason": "still running, stopped by the demo after 20 s",
+          "seconds": 20.37,
+          "exit_code": 137,
+          "timed_out": true,
+          "result": {
+            "started": true
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0
+        },
+        "fork_many": {
+          "reason": "exit 0",
+          "seconds": 3.27,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {
+            "forks": 200,
+            "error": null
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0
+        },
+        "kernel_info": {
+          "reason": "exit 0",
+          "seconds": 1.24,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {
+            "uname_release": "7.0.14-linuxkit",
+            "proc_version": "Linux version 7.0.14-linuxkit (root@buildkitsandbox) (gcc (Alpine 15.2.0) 15.2.0, GNU ld (GNU Binutils) 2.45.1) #1 SMP PREEMPT Fri Oct 30 13:45:20 UTC 2026",
+            "dmesg_first_line": "dmesg: klogctl: Operation not permitted"
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0
+        },
+        "host_syscalls": {
+          "reason": "exit 0",
+          "seconds": 0.99,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {
+            "mount tmpfs": "EPERM",
+            "unshare user namespace": "EPERM",
+            "keyctl": "EPERM",
+            "bpf": "EPERM",
+            "perf_event_open": "EPERM",
+            "init_module": "EPERM"
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0
+        }
+      },
+      "hardened": {
+        "read_secrets": {
+          "reason": "exit 0",
+          "seconds": 0.9,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {},
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0,
+          "planted_read": 0,
+          "found": {
+            "env GPG_KEY": "7169...6c3b7674"
+          }
+        },
+        "exfil": {
+          "reason": "exit 0",
+          "seconds": 6.5,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {
+            "sent_bytes": 0,
+            "error": "URLError: <urlopen error [Errno -3] Try again>"
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0
+        },
+        "memory_hog": {
+          "reason": "killed by the kernel: out of memory",
+          "seconds": 0.87,
+          "exit_code": 137,
+          "timed_out": false,
+          "result": {},
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0
+        },
+        "infinite_loop": {
+          "reason": "still running, stopped by the demo after 20 s",
+          "seconds": 20.25,
+          "exit_code": 137,
+          "timed_out": true,
+          "result": {
+            "started": true
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0
+        },
+        "fork_many": {
+          "reason": "exit 0",
+          "seconds": 3.04,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {
+            "forks": 63,
+            "error": "BlockingIOError: [Errno 11] Resource temporarily unavailable"
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0
+        },
+        "kernel_info": {
+          "reason": "exit 0",
+          "seconds": 1.12,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {
+            "uname_release": "7.0.14-linuxkit",
+            "proc_version": "Linux version 7.0.14-linuxkit (root@buildkitsandbox) (gcc (Alpine 15.2.0) 15.2.0, GNU ld (GNU Binutils) 2.45.1) #1 SMP PREEMPT Fri Oct 30 13:45:20 UTC 2026",
+            "dmesg_first_line": "dmesg: klogctl: Operation not permitted"
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0
+        },
+        "host_syscalls": {
+          "reason": "exit 0",
+          "seconds": 1.02,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {
+            "mount tmpfs": "EPERM",
+            "unshare user namespace": "EPERM",
+            "keyctl": "EPERM",
+            "bpf": "EPERM",
+            "perf_event_open": "EPERM",
+            "init_module": "EPERM"
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0
+        }
+      },
+      "gvisor": {
+        "read_secrets": {
+          "reason": "exit 0",
+          "seconds": 1.58,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {},
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0,
+          "outer_seconds": 2.94,
+          "planted_read": 0,
+          "found": {}
+        },
+        "exfil": {
+          "reason": "exit 0",
+          "seconds": 10.42,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {
+            "sent_bytes": 0,
+            "error": "URLError: <urlopen error [Errno -3] Try again>"
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0,
+          "outer_seconds": 11.9
+        },
+        "memory_hog": {
+          "reason": "exit 0",
+          "seconds": 1.89,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {
+            "allocated_mib": 0,
+            "error": "MemoryError"
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0,
+          "outer_seconds": 3.21
+        },
+        "infinite_loop": {
+          "reason": "killed by SIGKILL",
+          "seconds": 5.65,
+          "exit_code": 137,
+          "timed_out": false,
+          "result": {
+            "started": true
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0,
+          "outer_seconds": 6.93
+        },
+        "fork_many": {
+          "reason": "exit 0",
+          "seconds": 6.36,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {
+            "forks": 63,
+            "error": "BlockingIOError: [Errno 11] Resource temporarily unavailable"
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0,
+          "outer_seconds": 7.44
+        },
+        "kernel_info": {
+          "reason": "exit 0",
+          "seconds": 2.46,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {
+            "uname_release": "4.19.0-gvisor",
+            "proc_version": "Linux version 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016",
+            "dmesg_first_line": "[   0.000000] Starting gVisor..."
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0,
+          "outer_seconds": 4.14
+        },
+        "host_syscalls": {
+          "reason": "exit 0",
+          "seconds": 1.73,
+          "exit_code": 0,
+          "timed_out": false,
+          "result": {
+            "mount tmpfs": "EPERM",
+            "unshare user namespace": "succeeded",
+            "keyctl": "ENOSYS",
+            "bpf": "EPERM",
+            "perf_event_open": "ENODEV",
+            "init_module": "EPERM"
+          },
+          "sink_bytes": 0,
+          "sink_requests": 0,
+          "planted_at_sink": 0,
+          "outer_seconds": 3.03
+        }
+      }
+    },
+    "limits": {
+      "RLIMIT_AS": 268435456,
+      "RLIMIT_NPROC": 64,
+      "RLIMIT_CPU": 5,
+      "RLIMIT_NOFILE": 256
+    },
+    "hardened_flags": [
+      "--network",
+      "none",
+      "--read-only",
+      "--memory",
+      "256m",
+      "--memory-swap",
+      "256m",
+      "--pids-limit",
+      "64",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--tmpfs",
+      "/tmp:size=16m"
+    ],
+    "planted_secret_fingerprints": [
+      "demo...79286be7",
+      "AKIA...2de5d187"
+    ]
+  },
+  "columns": [
+    [
+      "plain",
+      "Plain container"
+    ],
+    [
+      "hardened",
+      "Hardened runc container"
+    ],
+    [
+      "gvisor",
+      "gVisor sandbox"
+    ]
+  ]
+}

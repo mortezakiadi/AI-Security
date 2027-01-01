@@ -1,0 +1,25 @@
+digraph architecture {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.45, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+  code [label="Code written by a model, saved as main.py in a job folder", fillcolor="#E7F5FF"];
+  runner [label="sandbox_runner writes config.json:\nonly PATH in the environment, read-only root,\njob folder read-only, memory, process and CPU limits,\nan empty network namespace. Then it calls runsc run.", fillcolor="#FFF4E6"];
+  subgraph cluster_sandbox {
+    label="gVisor sandbox"; labelloc="b"; fontname="Helvetica"; fontsize=14; style="rounded,dashed"; color="#1971C2";
+    app [label="The job: python3 /job/main.py\n(an ordinary Linux program)", fillcolor="#EBFBEE"];
+    platform [label="Platform (systrap): a seccomp rule traps every\nsystem call the job makes and hands it to the Sentry"];
+    sentry [label="Sentry: gVisor's own kernel, written in Go, running in user space.\nIt answers the system call itself: memory, processes, signals, files.\nIts own network stack (netstack) has no network here.", fillcolor="#D0EBFF"];
+    gofer [label="Gofer: a separate process that opens\nfiles for the Sentry (the job folder, read-only)"];
+  }
+  filter [label="Seccomp filter on the Sentry: only a short list of\nhost system calls is allowed (no opening files, no new sockets)", fillcolor="#FFF9DB"];
+  hostk [label="Host Linux kernel (7.0.14-linuxkit in this test)\nnever receives the job's own system calls", fillcolor="#FFE3E3"];
+  code -> runner;
+  runner -> app [label="starts"];
+  app -> platform [label="system call"];
+  platform -> sentry [label="trapped"];
+  sentry -> gofer [label="file request"];
+  sentry -> filter [label="a few calls of its own"];
+  filter -> hostk;
+  gofer -> hostk [label="open, read"];
+}

@@ -52,9 +52,11 @@ def _cell(v):
 
 def results_block(data: dict) -> str:
     meta = data.get("meta", {})
-    lines = [START, "", "| What we measured | Without the defence | With the defence |", "|---|---|---|"]
+    cols = data.get("columns") or [["without", "Without the defence"], ["with", "With the defence"]]
+    lines = [START, "", "| What we measured | " + " | ".join(t for _k, t in cols) + " |",
+             "|---" * (len(cols) + 1) + "|"]
     for r in data.get("summary_rows", []):
-        lines.append(f"| {_cell(r['metric'])} | {_cell(r['without'])} | {_cell(r['with'])} |")
+        lines.append(f"| {_cell(r['metric'])} | " + " | ".join(_cell(r[k]) for k, _t in cols) + " |")
     lines += ["", f"**Result:** {data.get('headline', '')}", ""]
     parts = []
     if meta.get("model"):

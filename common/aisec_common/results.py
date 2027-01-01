@@ -34,19 +34,24 @@ def build_meta(extra=None, seed=7, temperature=0, model=llm.DEFAULT_MODEL, with_
     return meta
 
 
-def write(project_dir, meta, summary_rows, headline, details=None, before_text="", after_text=""):
+def write(project_dir, meta, summary_rows, headline, details=None, before_text="", after_text="", columns=None):
+    """columns: optional [[key, title], ...] when a table needs more than the
+    default "without" and "with" columns. The rows must then hold those keys."""
     out = Path(project_dir) / "results"
     out.mkdir(parents=True, exist_ok=True)
     full_meta = build_meta(extra=meta or {}, seed=(meta or {}).get("seed", 7),
                            temperature=(meta or {}).get("temperature", 0),
                            with_model=(meta or {}).get("with_model", True))
     full_meta.pop("with_model", None)
+    keys = [c[0] for c in columns] if columns else ["without", "with"]
     data = {
         "meta": full_meta,
-        "summary_rows": [{"metric": r["metric"], "without": r["without"], "with": r["with"]} for r in summary_rows],
+        "summary_rows": [{"metric": r["metric"], **{k: r[k] for k in keys}} for r in summary_rows],
         "headline": headline,
         "details": details or {},
     }
+    if columns:
+        data["columns"] = [list(c) for c in columns]
     text = scrub(json.dumps(data, indent=2, ensure_ascii=False, default=str))
     (out / "results.json").write_text(text + "\n", encoding="utf-8")
     (out / "before.log").write_text(scrub(before_text), encoding="utf-8")
