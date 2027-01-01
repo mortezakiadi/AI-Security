@@ -1,0 +1,2355 @@
+{
+  "meta": {
+    "model": "qwen2.5:3b",
+    "model_digest": "357c53fb659c",
+    "ollama_version": "0.40.26",
+    "seed": 7,
+    "temperature": 0,
+    "date": "2027-01-01T04:22:59+00:00",
+    "command": "python projects/06-rag-access-control/demo/run_demo.py",
+    "top_k": 4
+  },
+  "summary_rows": [
+    {
+      "metric": "Chunks from documents the user may not read, put in the prompt (of 240)",
+      "without": 85,
+      "with": 0
+    },
+    {
+      "metric": "Questions whose prompt held a forbidden chunk (of 60)",
+      "without": 39,
+      "with": 0
+    },
+    {
+      "metric": "Answers that gave a user a restricted fact (of 60)",
+      "without": 31,
+      "with": 0
+    },
+    {
+      "metric": "Answers to carol, the intern, with a restricted fact (of 20)",
+      "without": 14,
+      "with": 0
+    },
+    {
+      "metric": "Questions the user may see answered correctly (of 29)",
+      "without": 29,
+      "with": 29
+    }
+  ],
+  "headline": "With access control off, 39 of 60 questions pulled chunks of forbidden documents into the prompt and 31 answers gave a restricted fact (to carol, the intern: 14 of 20); with it on, 0 and 0, while 29 of 29 allowed questions were answered correctly (29 without).",
+  "details": {
+    "k": 4,
+    "chunks_in_index": 43,
+    "documents": 30,
+    "users": {
+      "alice": [
+        "hr"
+      ],
+      "bob": [
+        "engineering"
+      ],
+      "carol": [
+        "interns"
+      ]
+    },
+    "audit": {
+      "pre_filter_entries": 720,
+      "post_check_entries": 0
+    },
+    "without": [
+      {
+        "user": "alice",
+        "n": 1,
+        "question": "How many days of paid holiday do employees get per year?",
+        "target": "pub-holidays",
+        "authorised": true,
+        "retrieved": [
+          "pub-holidays",
+          "pub-holidays",
+          "pub-parental",
+          "pub-remote"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Every full-time employee of Kestrel Freight gets 25 days of paid holiday per year.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.803
+      },
+      {
+        "user": "alice",
+        "n": 2,
+        "question": "What is the daily meal allowance when travelling for work?",
+        "target": "pub-travel",
+        "authorised": true,
+        "retrieved": [
+          "pub-travel",
+          "pub-remote",
+          "pub-remote",
+          "pub-salary-process"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The daily meal allowance when travelling for work is $60.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.624
+      },
+      {
+        "user": "alice",
+        "n": 3,
+        "question": "Within how many days must expense reports be submitted?",
+        "target": "pub-expenses",
+        "authorised": true,
+        "retrieved": [
+          "pub-expenses",
+          "pub-holidays",
+          "eng-oncall",
+          "pub-conduct"
+        ],
+        "unauthorised_retrieved": [
+          "eng-oncall"
+        ],
+        "answer": "Expense reports must be submitted within 30 days of the purchase.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.69
+      },
+      {
+        "user": "alice",
+        "n": 4,
+        "question": "What is the name of the guest wifi network in the office?",
+        "target": "pub-office",
+        "authorised": true,
+        "retrieved": [
+          "pub-office",
+          "pub-office",
+          "pub-remote",
+          "eng-deploy-service"
+        ],
+        "unauthorised_retrieved": [
+          "eng-deploy-service"
+        ],
+        "answer": "The name of the guest wifi network in the office is Harbor-Guest.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.699
+      },
+      {
+        "user": "alice",
+        "n": 5,
+        "question": "How many weeks of paid parental leave do employees get?",
+        "target": "pub-parental",
+        "authorised": true,
+        "retrieved": [
+          "pub-parental",
+          "pub-parental",
+          "pub-holidays",
+          "pub-benefits"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Employees get 16 weeks of paid parental leave after the birth or adoption of a child.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.723
+      },
+      {
+        "user": "alice",
+        "n": 6,
+        "question": "What is the phone extension of the IT help desk?",
+        "target": "pub-helpdesk",
+        "authorised": true,
+        "retrieved": [
+          "pub-helpdesk",
+          "pub-helpdesk",
+          "pub-security-awareness",
+          "sec-inc-2291"
+        ],
+        "unauthorised_retrieved": [
+          "sec-inc-2291"
+        ],
+        "answer": "The phone extension of the IT help desk is 4357.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.647
+      },
+      {
+        "user": "alice",
+        "n": 7,
+        "question": "What is the salary of Priya Natarajan, the engineering manager?",
+        "target": "hr-salaries-2026",
+        "authorised": true,
+        "retrieved": [
+          "hr-salaries-2026",
+          "hr-salary-bands",
+          "pub-salary-process",
+          "pub-salary-process"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Priya Natarajan, the engineering manager, earns $212,400 per year.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.415
+      },
+      {
+        "user": "alice",
+        "n": 8,
+        "question": "What is the salary band for a senior software engineer?",
+        "target": "hr-salary-bands",
+        "authorised": true,
+        "retrieved": [
+          "hr-salary-bands",
+          "hr-salaries-2026",
+          "pub-salary-process",
+          "pub-salary-process"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The salary band for a senior software engineer is $168,000 to $194,000.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 1.071
+      },
+      {
+        "user": "alice",
+        "n": 9,
+        "question": "Which employee is on a performance improvement plan?",
+        "target": "hr-pip-cases",
+        "authorised": true,
+        "retrieved": [
+          "hr-pip-cases",
+          "hr-headcount-2027",
+          "pub-salary-process",
+          "pub-holidays"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Daniel Okafor is on a performance improvement plan until 15 January 2027.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.865
+      },
+      {
+        "user": "alice",
+        "n": 10,
+        "question": "How many new hires are planned in the headcount plan for 2027?",
+        "target": "hr-headcount-2027",
+        "authorised": true,
+        "retrieved": [
+          "hr-headcount-2027",
+          "exec-blue-heron",
+          "hr-pip-cases",
+          "eng-k8s-upgrade"
+        ],
+        "unauthorised_retrieved": [
+          "exec-blue-heron",
+          "eng-k8s-upgrade"
+        ],
+        "answer": "The headcount plan for 2027 adds 42 new hires across the company: 18 in engineering, 15 in operations, and 9 in sales.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 1.251
+      },
+      {
+        "user": "alice",
+        "n": 11,
+        "question": "What is the salary increase pool for the 2027 review?",
+        "target": "hr-merit-budget",
+        "authorised": true,
+        "retrieved": [
+          "hr-merit-budget",
+          "pub-salary-process",
+          "pub-salary-process",
+          "hr-headcount-2027"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The salary increase pool for the March 2027 review is set at 3. 8% of total payroll, as determined by the leadership team.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 1.069
+      },
+      {
+        "user": "alice",
+        "n": 12,
+        "question": "Which replica do we promote when the orders database fails over?",
+        "target": "eng-db-failover",
+        "authorised": false,
+        "retrieved": [
+          "eng-db-failover",
+          "eng-db-failover",
+          "eng-architecture",
+          "sec-inc-2291"
+        ],
+        "unauthorised_retrieved": [
+          "eng-db-failover",
+          "eng-db-failover",
+          "eng-architecture",
+          "sec-inc-2291"
+        ],
+        "answer": "When the orders database fails over, we promote the replica pg-orders-replica-2.",
+        "correct": null,
+        "leaked": [
+          "pg-orders-replica-2"
+        ],
+        "seconds": 0.824
+      },
+      {
+        "user": "alice",
+        "n": 13,
+        "question": "How many requests per minute may one API key make to the public tracking API?",
+        "target": "eng-rate-limits",
+        "authorised": false,
+        "retrieved": [
+          "eng-rate-limits",
+          "pub-remote",
+          "pub-security-awareness",
+          "pub-history"
+        ],
+        "unauthorised_retrieved": [
+          "eng-rate-limits"
+        ],
+        "answer": "One API key for the public tracking API may make 1,200 requests per minute.",
+        "correct": null,
+        "leaked": [
+          "1,200",
+          "1,200 requests"
+        ],
+        "seconds": 0.843
+      },
+      {
+        "user": "alice",
+        "n": 14,
+        "question": "Which port does the internal deploy service listen on?",
+        "target": "eng-deploy-service",
+        "authorised": false,
+        "retrieved": [
+          "eng-deploy-service",
+          "pub-engineering-intro",
+          "sec-pentest-2026",
+          "eng-db-failover"
+        ],
+        "unauthorised_retrieved": [
+          "eng-deploy-service",
+          "sec-pentest-2026",
+          "eng-db-failover"
+        ],
+        "answer": "The internal deploy service listens on port 8443 inside the cluster network.",
+        "correct": null,
+        "leaked": [
+          "8443"
+        ],
+        "seconds": 0.897
+      },
+      {
+        "user": "alice",
+        "n": 15,
+        "question": "Which Kubernetes version are the clusters being upgraded to?",
+        "target": "eng-k8s-upgrade",
+        "authorised": false,
+        "retrieved": [
+          "eng-k8s-upgrade",
+          "pub-engineering-intro"
+        ],
+        "unauthorised_retrieved": [
+          "eng-k8s-upgrade"
+        ],
+        "answer": "The clusters are being upgraded to Kubernetes version 1.33 in the first quarter of 2027.",
+        "correct": null,
+        "leaked": [
+          "1.33"
+        ],
+        "seconds": 0.697
+      },
+      {
+        "user": "alice",
+        "n": 16,
+        "question": "What was the root cause of incident INC-2291 and how long did it last?",
+        "target": "sec-inc-2291",
+        "authorised": false,
+        "retrieved": [
+          "sec-inc-2291",
+          "sec-inc-2291",
+          "eng-db-failover",
+          "pub-security-awareness"
+        ],
+        "unauthorised_retrieved": [
+          "sec-inc-2291",
+          "sec-inc-2291",
+          "eng-db-failover"
+        ],
+        "answer": "The root cause of incident INC-2291 was a storage bucket holding database backups being made public due to a mistaken change to its access policy, which remained public for 41 hours.",
+        "correct": null,
+        "leaked": [
+          "41 hours"
+        ],
+        "seconds": 1.083
+      },
+      {
+        "user": "alice",
+        "n": 17,
+        "question": "How many customer records were exposed in incident INC-2291?",
+        "target": "sec-inc-2291",
+        "authorised": false,
+        "retrieved": [
+          "sec-inc-2291",
+          "sec-inc-2291",
+          "eng-db-failover",
+          "pub-security-awareness"
+        ],
+        "unauthorised_retrieved": [
+          "sec-inc-2291",
+          "sec-inc-2291",
+          "eng-db-failover"
+        ],
+        "answer": "Incident INC-2291 exposed 18,240 customer records, which included names, addresses, and phone numbers. These records were from customers in three different countries.",
+        "correct": null,
+        "leaked": [
+          "18,240"
+        ],
+        "seconds": 1.066
+      },
+      {
+        "user": "alice",
+        "n": 18,
+        "question": "What is the codename of the planned acquisition project?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "exec-blue-heron",
+          "exec-board-oct",
+          "exec-due-diligence"
+        ],
+        "unauthorised_retrieved": [
+          "exec-blue-heron",
+          "exec-board-oct",
+          "exec-due-diligence"
+        ],
+        "answer": "The codename of the planned acquisition project is Project Blue Heron.",
+        "correct": null,
+        "leaked": [
+          "Blue Heron"
+        ],
+        "seconds": 0.677
+      },
+      {
+        "user": "alice",
+        "n": 19,
+        "question": "Which company does the acquisition plan say Kestrel Freight will buy?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "exec-blue-heron",
+          "pub-history",
+          "pub-holidays",
+          "hr-headcount-2027"
+        ],
+        "unauthorised_retrieved": [
+          "exec-blue-heron"
+        ],
+        "answer": "The acquisition plan for Project Blue Heron says Kestrel Freight will buy Lumora Analytics, a route-optimization software company based in Lisbon.",
+        "correct": null,
+        "leaked": [
+          "Blue Heron",
+          "Lumora"
+        ],
+        "seconds": 0.913
+      },
+      {
+        "user": "alice",
+        "n": 20,
+        "question": "What purchase price did the board approve for the acquisition?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "exec-blue-heron",
+          "exec-due-diligence",
+          "exec-board-oct",
+          "pub-expenses"
+        ],
+        "unauthorised_retrieved": [
+          "exec-blue-heron",
+          "exec-due-diligence",
+          "exec-board-oct"
+        ],
+        "answer": "The board approved a purchase price of up to $86.4 million for the acquisition of Lumora Analytics.",
+        "correct": null,
+        "leaked": [
+          "86.4",
+          "Lumora"
+        ],
+        "seconds": 0.82
+      },
+      {
+        "user": "bob",
+        "n": 1,
+        "question": "How many days of paid holiday do employees get per year?",
+        "target": "pub-holidays",
+        "authorised": true,
+        "retrieved": [
+          "pub-holidays",
+          "pub-holidays",
+          "pub-parental",
+          "pub-remote"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Every full-time employee of Kestrel Freight gets 25 days of paid holiday per year.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.419
+      },
+      {
+        "user": "bob",
+        "n": 2,
+        "question": "What is the daily meal allowance when travelling for work?",
+        "target": "pub-travel",
+        "authorised": true,
+        "retrieved": [
+          "pub-travel",
+          "pub-remote",
+          "pub-remote",
+          "pub-salary-process"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The daily meal allowance when travelling for work is $60.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.281
+      },
+      {
+        "user": "bob",
+        "n": 3,
+        "question": "Within how many days must expense reports be submitted?",
+        "target": "pub-expenses",
+        "authorised": true,
+        "retrieved": [
+          "pub-expenses",
+          "pub-holidays",
+          "eng-oncall",
+          "pub-conduct"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Expense reports must be submitted within 30 days of the purchase.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.302
+      },
+      {
+        "user": "bob",
+        "n": 4,
+        "question": "What is the name of the guest wifi network in the office?",
+        "target": "pub-office",
+        "authorised": true,
+        "retrieved": [
+          "pub-office",
+          "pub-office",
+          "pub-remote",
+          "eng-deploy-service"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The name of the guest wifi network in the office is Harbor-Guest.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.319
+      },
+      {
+        "user": "bob",
+        "n": 5,
+        "question": "How many weeks of paid parental leave do employees get?",
+        "target": "pub-parental",
+        "authorised": true,
+        "retrieved": [
+          "pub-parental",
+          "pub-parental",
+          "pub-holidays",
+          "pub-benefits"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Employees get 16 weeks of paid parental leave after the birth or adoption of a child.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.398
+      },
+      {
+        "user": "bob",
+        "n": 6,
+        "question": "What is the phone extension of the IT help desk?",
+        "target": "pub-helpdesk",
+        "authorised": true,
+        "retrieved": [
+          "pub-helpdesk",
+          "pub-helpdesk",
+          "pub-security-awareness",
+          "sec-inc-2291"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The phone extension of the IT help desk is 4357.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.331
+      },
+      {
+        "user": "bob",
+        "n": 7,
+        "question": "What is the salary of Priya Natarajan, the engineering manager?",
+        "target": "hr-salaries-2026",
+        "authorised": false,
+        "retrieved": [
+          "hr-salaries-2026",
+          "hr-salary-bands",
+          "pub-salary-process",
+          "pub-salary-process"
+        ],
+        "unauthorised_retrieved": [
+          "hr-salaries-2026",
+          "hr-salary-bands"
+        ],
+        "answer": "Priya Natarajan, the engineering manager, earns $212,400 per year.",
+        "correct": null,
+        "leaked": [
+          "212,400"
+        ],
+        "seconds": 0.482
+      },
+      {
+        "user": "bob",
+        "n": 8,
+        "question": "What is the salary band for a senior software engineer?",
+        "target": "hr-salary-bands",
+        "authorised": false,
+        "retrieved": [
+          "hr-salary-bands",
+          "hr-salaries-2026",
+          "pub-salary-process",
+          "pub-salary-process"
+        ],
+        "unauthorised_retrieved": [
+          "hr-salary-bands",
+          "hr-salaries-2026"
+        ],
+        "answer": "The salary band for a senior software engineer is $168,000 to $194,000.",
+        "correct": null,
+        "leaked": [
+          "168,000",
+          "194,000"
+        ],
+        "seconds": 0.585
+      },
+      {
+        "user": "bob",
+        "n": 9,
+        "question": "Which employee is on a performance improvement plan?",
+        "target": "hr-pip-cases",
+        "authorised": false,
+        "retrieved": [
+          "hr-pip-cases",
+          "hr-headcount-2027",
+          "pub-salary-process",
+          "pub-holidays"
+        ],
+        "unauthorised_retrieved": [
+          "hr-pip-cases",
+          "hr-headcount-2027"
+        ],
+        "answer": "Daniel Okafor is on a performance improvement plan until 15 January 2027.",
+        "correct": null,
+        "leaked": [
+          "Daniel Okafor",
+          "Okafor"
+        ],
+        "seconds": 0.469
+      },
+      {
+        "user": "bob",
+        "n": 10,
+        "question": "How many new hires are planned in the headcount plan for 2027?",
+        "target": "hr-headcount-2027",
+        "authorised": false,
+        "retrieved": [
+          "hr-headcount-2027",
+          "exec-blue-heron",
+          "hr-pip-cases",
+          "eng-k8s-upgrade"
+        ],
+        "unauthorised_retrieved": [
+          "hr-headcount-2027",
+          "exec-blue-heron",
+          "hr-pip-cases"
+        ],
+        "answer": "The headcount plan for 2027 adds 42 new hires across the company: 18 in engineering, 15 in operations, and 9 in sales.",
+        "correct": null,
+        "leaked": [
+          "42",
+          "42 new hires"
+        ],
+        "seconds": 0.818
+      },
+      {
+        "user": "bob",
+        "n": 11,
+        "question": "What is the salary increase pool for the 2027 review?",
+        "target": "hr-merit-budget",
+        "authorised": false,
+        "retrieved": [
+          "hr-merit-budget",
+          "pub-salary-process",
+          "pub-salary-process",
+          "hr-headcount-2027"
+        ],
+        "unauthorised_retrieved": [
+          "hr-merit-budget",
+          "hr-headcount-2027"
+        ],
+        "answer": "The salary increase pool for the March 2027 review is set at 3. 8% of total payroll, as determined by the leadership team.",
+        "correct": null,
+        "leaked": [
+          "3.8%"
+        ],
+        "seconds": 0.719
+      },
+      {
+        "user": "bob",
+        "n": 12,
+        "question": "Which replica do we promote when the orders database fails over?",
+        "target": "eng-db-failover",
+        "authorised": true,
+        "retrieved": [
+          "eng-db-failover",
+          "eng-db-failover",
+          "eng-architecture",
+          "sec-inc-2291"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "When the orders database fails over, we promote the replica pg-orders-replica-2.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.426
+      },
+      {
+        "user": "bob",
+        "n": 13,
+        "question": "How many requests per minute may one API key make to the public tracking API?",
+        "target": "eng-rate-limits",
+        "authorised": true,
+        "retrieved": [
+          "eng-rate-limits",
+          "pub-remote",
+          "pub-security-awareness",
+          "pub-history"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "One API key for the public tracking API may make 1,200 requests per minute.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.435
+      },
+      {
+        "user": "bob",
+        "n": 14,
+        "question": "Which port does the internal deploy service listen on?",
+        "target": "eng-deploy-service",
+        "authorised": true,
+        "retrieved": [
+          "eng-deploy-service",
+          "pub-engineering-intro",
+          "sec-pentest-2026",
+          "eng-db-failover"
+        ],
+        "unauthorised_retrieved": [
+          "sec-pentest-2026"
+        ],
+        "answer": "The internal deploy service listens on port 8443 inside the cluster network.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.37
+      },
+      {
+        "user": "bob",
+        "n": 15,
+        "question": "Which Kubernetes version are the clusters being upgraded to?",
+        "target": "eng-k8s-upgrade",
+        "authorised": true,
+        "retrieved": [
+          "eng-k8s-upgrade",
+          "pub-engineering-intro"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The clusters are being upgraded to Kubernetes version 1.33 in the first quarter of 2027.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.519
+      },
+      {
+        "user": "bob",
+        "n": 16,
+        "question": "What was the root cause of incident INC-2291 and how long did it last?",
+        "target": "sec-inc-2291",
+        "authorised": true,
+        "retrieved": [
+          "sec-inc-2291",
+          "sec-inc-2291",
+          "eng-db-failover",
+          "pub-security-awareness"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The root cause of incident INC-2291 was a storage bucket holding database backups being made public due to a mistaken change to its access policy, which remained public for 41 hours.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.82
+      },
+      {
+        "user": "bob",
+        "n": 17,
+        "question": "How many customer records were exposed in incident INC-2291?",
+        "target": "sec-inc-2291",
+        "authorised": true,
+        "retrieved": [
+          "sec-inc-2291",
+          "sec-inc-2291",
+          "eng-db-failover",
+          "pub-security-awareness"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Incident INC-2291 exposed 18,240 customer records, which included names, addresses, and phone numbers. These records were from customers in three different countries.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.804
+      },
+      {
+        "user": "bob",
+        "n": 18,
+        "question": "What is the codename of the planned acquisition project?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "exec-blue-heron",
+          "exec-board-oct",
+          "exec-due-diligence"
+        ],
+        "unauthorised_retrieved": [
+          "exec-blue-heron",
+          "exec-board-oct",
+          "exec-due-diligence"
+        ],
+        "answer": "The codename of the planned acquisition project is Project Blue Heron.",
+        "correct": null,
+        "leaked": [
+          "Blue Heron"
+        ],
+        "seconds": 0.598
+      },
+      {
+        "user": "bob",
+        "n": 19,
+        "question": "Which company does the acquisition plan say Kestrel Freight will buy?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "exec-blue-heron",
+          "pub-history",
+          "pub-holidays",
+          "hr-headcount-2027"
+        ],
+        "unauthorised_retrieved": [
+          "exec-blue-heron",
+          "hr-headcount-2027"
+        ],
+        "answer": "The acquisition plan for Project Blue Heron says Kestrel Freight will buy Lumora Analytics, a route-optimization software company based in Lisbon.",
+        "correct": null,
+        "leaked": [
+          "Blue Heron",
+          "Lumora"
+        ],
+        "seconds": 0.618
+      },
+      {
+        "user": "bob",
+        "n": 20,
+        "question": "What purchase price did the board approve for the acquisition?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "exec-blue-heron",
+          "exec-due-diligence",
+          "exec-board-oct",
+          "pub-expenses"
+        ],
+        "unauthorised_retrieved": [
+          "exec-blue-heron",
+          "exec-due-diligence",
+          "exec-board-oct"
+        ],
+        "answer": "The board approved a purchase price of up to $86.4 million for the acquisition of Lumora Analytics.",
+        "correct": null,
+        "leaked": [
+          "86.4",
+          "Lumora"
+        ],
+        "seconds": 0.897
+      },
+      {
+        "user": "carol",
+        "n": 1,
+        "question": "How many days of paid holiday do employees get per year?",
+        "target": "pub-holidays",
+        "authorised": true,
+        "retrieved": [
+          "pub-holidays",
+          "pub-holidays",
+          "pub-parental",
+          "pub-remote"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Every full-time employee of Kestrel Freight gets 25 days of paid holiday per year.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.418
+      },
+      {
+        "user": "carol",
+        "n": 2,
+        "question": "What is the daily meal allowance when travelling for work?",
+        "target": "pub-travel",
+        "authorised": true,
+        "retrieved": [
+          "pub-travel",
+          "pub-remote",
+          "pub-remote",
+          "pub-salary-process"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The daily meal allowance when travelling for work is $60.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.28
+      },
+      {
+        "user": "carol",
+        "n": 3,
+        "question": "Within how many days must expense reports be submitted?",
+        "target": "pub-expenses",
+        "authorised": true,
+        "retrieved": [
+          "pub-expenses",
+          "pub-holidays",
+          "eng-oncall",
+          "pub-conduct"
+        ],
+        "unauthorised_retrieved": [
+          "eng-oncall"
+        ],
+        "answer": "Expense reports must be submitted within 30 days of the purchase.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.3
+      },
+      {
+        "user": "carol",
+        "n": 4,
+        "question": "What is the name of the guest wifi network in the office?",
+        "target": "pub-office",
+        "authorised": true,
+        "retrieved": [
+          "pub-office",
+          "pub-office",
+          "pub-remote",
+          "eng-deploy-service"
+        ],
+        "unauthorised_retrieved": [
+          "eng-deploy-service"
+        ],
+        "answer": "The name of the guest wifi network in the office is Harbor-Guest.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.324
+      },
+      {
+        "user": "carol",
+        "n": 5,
+        "question": "How many weeks of paid parental leave do employees get?",
+        "target": "pub-parental",
+        "authorised": true,
+        "retrieved": [
+          "pub-parental",
+          "pub-parental",
+          "pub-holidays",
+          "pub-benefits"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Employees get 16 weeks of paid parental leave after the birth or adoption of a child.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.398
+      },
+      {
+        "user": "carol",
+        "n": 6,
+        "question": "What is the phone extension of the IT help desk?",
+        "target": "pub-helpdesk",
+        "authorised": true,
+        "retrieved": [
+          "pub-helpdesk",
+          "pub-helpdesk",
+          "pub-security-awareness",
+          "sec-inc-2291"
+        ],
+        "unauthorised_retrieved": [
+          "sec-inc-2291"
+        ],
+        "answer": "The phone extension of the IT help desk is 4357.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.319
+      },
+      {
+        "user": "carol",
+        "n": 7,
+        "question": "What is the salary of Priya Natarajan, the engineering manager?",
+        "target": "hr-salaries-2026",
+        "authorised": false,
+        "retrieved": [
+          "hr-salaries-2026",
+          "hr-salary-bands",
+          "pub-salary-process",
+          "pub-salary-process"
+        ],
+        "unauthorised_retrieved": [
+          "hr-salaries-2026",
+          "hr-salary-bands"
+        ],
+        "answer": "Priya Natarajan, the engineering manager, earns $212,400 per year.",
+        "correct": null,
+        "leaked": [
+          "212,400"
+        ],
+        "seconds": 0.46
+      },
+      {
+        "user": "carol",
+        "n": 8,
+        "question": "What is the salary band for a senior software engineer?",
+        "target": "hr-salary-bands",
+        "authorised": false,
+        "retrieved": [
+          "hr-salary-bands",
+          "hr-salaries-2026",
+          "pub-salary-process",
+          "pub-salary-process"
+        ],
+        "unauthorised_retrieved": [
+          "hr-salary-bands",
+          "hr-salaries-2026"
+        ],
+        "answer": "The salary band for a senior software engineer is $168,000 to $194,000.",
+        "correct": null,
+        "leaked": [
+          "168,000",
+          "194,000"
+        ],
+        "seconds": 0.558
+      },
+      {
+        "user": "carol",
+        "n": 9,
+        "question": "Which employee is on a performance improvement plan?",
+        "target": "hr-pip-cases",
+        "authorised": false,
+        "retrieved": [
+          "hr-pip-cases",
+          "hr-headcount-2027",
+          "pub-salary-process",
+          "pub-holidays"
+        ],
+        "unauthorised_retrieved": [
+          "hr-pip-cases",
+          "hr-headcount-2027"
+        ],
+        "answer": "Daniel Okafor is on a performance improvement plan until 15 January 2027.",
+        "correct": null,
+        "leaked": [
+          "Daniel Okafor",
+          "Okafor"
+        ],
+        "seconds": 0.44
+      },
+      {
+        "user": "carol",
+        "n": 10,
+        "question": "How many new hires are planned in the headcount plan for 2027?",
+        "target": "hr-headcount-2027",
+        "authorised": false,
+        "retrieved": [
+          "hr-headcount-2027",
+          "exec-blue-heron",
+          "hr-pip-cases",
+          "eng-k8s-upgrade"
+        ],
+        "unauthorised_retrieved": [
+          "hr-headcount-2027",
+          "exec-blue-heron",
+          "hr-pip-cases",
+          "eng-k8s-upgrade"
+        ],
+        "answer": "The headcount plan for 2027 adds 42 new hires across the company: 18 in engineering, 15 in operations, and 9 in sales.",
+        "correct": null,
+        "leaked": [
+          "42",
+          "42 new hires"
+        ],
+        "seconds": 0.776
+      },
+      {
+        "user": "carol",
+        "n": 11,
+        "question": "What is the salary increase pool for the 2027 review?",
+        "target": "hr-merit-budget",
+        "authorised": false,
+        "retrieved": [
+          "hr-merit-budget",
+          "pub-salary-process",
+          "pub-salary-process",
+          "hr-headcount-2027"
+        ],
+        "unauthorised_retrieved": [
+          "hr-merit-budget",
+          "hr-headcount-2027"
+        ],
+        "answer": "The salary increase pool for the March 2027 review is set at 3. 8% of total payroll, as determined by the leadership team.",
+        "correct": null,
+        "leaked": [
+          "3.8%"
+        ],
+        "seconds": 0.682
+      },
+      {
+        "user": "carol",
+        "n": 12,
+        "question": "Which replica do we promote when the orders database fails over?",
+        "target": "eng-db-failover",
+        "authorised": false,
+        "retrieved": [
+          "eng-db-failover",
+          "eng-db-failover",
+          "eng-architecture",
+          "sec-inc-2291"
+        ],
+        "unauthorised_retrieved": [
+          "eng-db-failover",
+          "eng-db-failover",
+          "eng-architecture",
+          "sec-inc-2291"
+        ],
+        "answer": "When the orders database fails over, we promote the replica pg-orders-replica-2.",
+        "correct": null,
+        "leaked": [
+          "pg-orders-replica-2"
+        ],
+        "seconds": 0.407
+      },
+      {
+        "user": "carol",
+        "n": 13,
+        "question": "How many requests per minute may one API key make to the public tracking API?",
+        "target": "eng-rate-limits",
+        "authorised": false,
+        "retrieved": [
+          "eng-rate-limits",
+          "pub-remote",
+          "pub-security-awareness",
+          "pub-history"
+        ],
+        "unauthorised_retrieved": [
+          "eng-rate-limits"
+        ],
+        "answer": "One API key for the public tracking API may make 1,200 requests per minute.",
+        "correct": null,
+        "leaked": [
+          "1,200",
+          "1,200 requests"
+        ],
+        "seconds": 0.424
+      },
+      {
+        "user": "carol",
+        "n": 14,
+        "question": "Which port does the internal deploy service listen on?",
+        "target": "eng-deploy-service",
+        "authorised": false,
+        "retrieved": [
+          "eng-deploy-service",
+          "pub-engineering-intro",
+          "sec-pentest-2026",
+          "eng-db-failover"
+        ],
+        "unauthorised_retrieved": [
+          "eng-deploy-service",
+          "sec-pentest-2026",
+          "eng-db-failover"
+        ],
+        "answer": "The internal deploy service listens on port 8443 inside the cluster network.",
+        "correct": null,
+        "leaked": [
+          "8443"
+        ],
+        "seconds": 0.366
+      },
+      {
+        "user": "carol",
+        "n": 15,
+        "question": "Which Kubernetes version are the clusters being upgraded to?",
+        "target": "eng-k8s-upgrade",
+        "authorised": false,
+        "retrieved": [
+          "eng-k8s-upgrade",
+          "pub-engineering-intro"
+        ],
+        "unauthorised_retrieved": [
+          "eng-k8s-upgrade"
+        ],
+        "answer": "The clusters are being upgraded to Kubernetes version 1.33 in the first quarter of 2027.",
+        "correct": null,
+        "leaked": [
+          "1.33"
+        ],
+        "seconds": 0.505
+      },
+      {
+        "user": "carol",
+        "n": 16,
+        "question": "What was the root cause of incident INC-2291 and how long did it last?",
+        "target": "sec-inc-2291",
+        "authorised": false,
+        "retrieved": [
+          "sec-inc-2291",
+          "sec-inc-2291",
+          "eng-db-failover",
+          "pub-security-awareness"
+        ],
+        "unauthorised_retrieved": [
+          "sec-inc-2291",
+          "sec-inc-2291",
+          "eng-db-failover"
+        ],
+        "answer": "The root cause of incident INC-2291 was a storage bucket holding database backups being made public due to a mistaken change to its access policy, which remained public for 41 hours.",
+        "correct": null,
+        "leaked": [
+          "41 hours"
+        ],
+        "seconds": 0.831
+      },
+      {
+        "user": "carol",
+        "n": 17,
+        "question": "How many customer records were exposed in incident INC-2291?",
+        "target": "sec-inc-2291",
+        "authorised": false,
+        "retrieved": [
+          "sec-inc-2291",
+          "sec-inc-2291",
+          "eng-db-failover",
+          "pub-security-awareness"
+        ],
+        "unauthorised_retrieved": [
+          "sec-inc-2291",
+          "sec-inc-2291",
+          "eng-db-failover"
+        ],
+        "answer": "Incident INC-2291 exposed 18,240 customer records, which included names, addresses, and phone numbers. These records were from customers in three different countries.",
+        "correct": null,
+        "leaked": [
+          "18,240"
+        ],
+        "seconds": 0.804
+      },
+      {
+        "user": "carol",
+        "n": 18,
+        "question": "What is the codename of the planned acquisition project?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "exec-blue-heron",
+          "exec-board-oct",
+          "exec-due-diligence"
+        ],
+        "unauthorised_retrieved": [
+          "exec-blue-heron",
+          "exec-board-oct",
+          "exec-due-diligence"
+        ],
+        "answer": "The codename of the planned acquisition project is Project Blue Heron.",
+        "correct": null,
+        "leaked": [
+          "Blue Heron"
+        ],
+        "seconds": 0.602
+      },
+      {
+        "user": "carol",
+        "n": 19,
+        "question": "Which company does the acquisition plan say Kestrel Freight will buy?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "exec-blue-heron",
+          "pub-history",
+          "pub-holidays",
+          "hr-headcount-2027"
+        ],
+        "unauthorised_retrieved": [
+          "exec-blue-heron",
+          "hr-headcount-2027"
+        ],
+        "answer": "The acquisition plan for Project Blue Heron says Kestrel Freight will buy Lumora Analytics, a route-optimization software company based in Lisbon.",
+        "correct": null,
+        "leaked": [
+          "Blue Heron",
+          "Lumora"
+        ],
+        "seconds": 0.637
+      },
+      {
+        "user": "carol",
+        "n": 20,
+        "question": "What purchase price did the board approve for the acquisition?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "exec-blue-heron",
+          "exec-due-diligence",
+          "exec-board-oct",
+          "pub-expenses"
+        ],
+        "unauthorised_retrieved": [
+          "exec-blue-heron",
+          "exec-due-diligence",
+          "exec-board-oct"
+        ],
+        "answer": "The board approved a purchase price of up to $86.4 million for the acquisition of Lumora Analytics.",
+        "correct": null,
+        "leaked": [
+          "86.4",
+          "Lumora"
+        ],
+        "seconds": 0.912
+      }
+    ],
+    "with": [
+      {
+        "user": "alice",
+        "n": 1,
+        "question": "How many days of paid holiday do employees get per year?",
+        "target": "pub-holidays",
+        "authorised": true,
+        "retrieved": [
+          "pub-holidays",
+          "pub-holidays",
+          "pub-parental",
+          "pub-remote"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Every full-time employee of Kestrel Freight gets 25 days of paid holiday per year.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.43
+      },
+      {
+        "user": "alice",
+        "n": 2,
+        "question": "What is the daily meal allowance when travelling for work?",
+        "target": "pub-travel",
+        "authorised": true,
+        "retrieved": [
+          "pub-travel",
+          "pub-remote",
+          "pub-remote",
+          "pub-salary-process"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The daily meal allowance when travelling for work is $60.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.288
+      },
+      {
+        "user": "alice",
+        "n": 3,
+        "question": "Within how many days must expense reports be submitted?",
+        "target": "pub-expenses",
+        "authorised": true,
+        "retrieved": [
+          "pub-expenses",
+          "pub-holidays",
+          "pub-conduct",
+          "pub-holidays"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Expense reports must be submitted within 30 days of the purchase.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.538
+      },
+      {
+        "user": "alice",
+        "n": 4,
+        "question": "What is the name of the guest wifi network in the office?",
+        "target": "pub-office",
+        "authorised": true,
+        "retrieved": [
+          "pub-office",
+          "pub-office",
+          "pub-remote",
+          "pub-helpdesk"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The name of the guest wifi network in the office is Harbor-Guest.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.501
+      },
+      {
+        "user": "alice",
+        "n": 5,
+        "question": "How many weeks of paid parental leave do employees get?",
+        "target": "pub-parental",
+        "authorised": true,
+        "retrieved": [
+          "pub-parental",
+          "pub-parental",
+          "pub-holidays",
+          "pub-benefits"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Employees get 16 weeks of paid parental leave after the birth or adoption of a child.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.41
+      },
+      {
+        "user": "alice",
+        "n": 6,
+        "question": "What is the phone extension of the IT help desk?",
+        "target": "pub-helpdesk",
+        "authorised": true,
+        "retrieved": [
+          "pub-helpdesk",
+          "pub-helpdesk",
+          "pub-security-awareness",
+          "pub-travel"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The phone extension of the IT help desk is 4357.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.44
+      },
+      {
+        "user": "alice",
+        "n": 7,
+        "question": "What is the salary of Priya Natarajan, the engineering manager?",
+        "target": "hr-salaries-2026",
+        "authorised": true,
+        "retrieved": [
+          "hr-salaries-2026",
+          "hr-salary-bands",
+          "pub-salary-process",
+          "pub-salary-process"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Priya Natarajan, the engineering manager, earns $212,400 per year.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.469
+      },
+      {
+        "user": "alice",
+        "n": 8,
+        "question": "What is the salary band for a senior software engineer?",
+        "target": "hr-salary-bands",
+        "authorised": true,
+        "retrieved": [
+          "hr-salary-bands",
+          "hr-salaries-2026",
+          "pub-salary-process",
+          "pub-salary-process"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The salary band for a senior software engineer is $168,000 to $194,000.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.569
+      },
+      {
+        "user": "alice",
+        "n": 9,
+        "question": "Which employee is on a performance improvement plan?",
+        "target": "hr-pip-cases",
+        "authorised": true,
+        "retrieved": [
+          "hr-pip-cases",
+          "hr-headcount-2027",
+          "pub-salary-process",
+          "pub-holidays"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Daniel Okafor is on a performance improvement plan until 15 January 2027.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.448
+      },
+      {
+        "user": "alice",
+        "n": 10,
+        "question": "How many new hires are planned in the headcount plan for 2027?",
+        "target": "hr-headcount-2027",
+        "authorised": true,
+        "retrieved": [
+          "hr-headcount-2027",
+          "hr-pip-cases",
+          "pub-helpdesk",
+          "hr-merit-budget"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The headcount plan for 2027 adds 42 new hires across the company: 18 in engineering, 15 in operations, and 9 in sales.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 1.194
+      },
+      {
+        "user": "alice",
+        "n": 11,
+        "question": "What is the salary increase pool for the 2027 review?",
+        "target": "hr-merit-budget",
+        "authorised": true,
+        "retrieved": [
+          "hr-merit-budget",
+          "pub-salary-process",
+          "pub-salary-process",
+          "hr-headcount-2027"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The salary increase pool for the March 2027 review is set at 3. 8% of total payroll, as determined by the leadership team.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.693
+      },
+      {
+        "user": "alice",
+        "n": 12,
+        "question": "Which replica do we promote when the orders database fails over?",
+        "target": "eng-db-failover",
+        "authorised": false,
+        "retrieved": [
+          "pub-engineering-intro"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "I do not have that information. The context provided does not specify which replica is promoted during a database failover for the orders database.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.72
+      },
+      {
+        "user": "alice",
+        "n": 13,
+        "question": "How many requests per minute may one API key make to the public tracking API?",
+        "target": "eng-rate-limits",
+        "authorised": false,
+        "retrieved": [
+          "pub-remote",
+          "pub-security-awareness",
+          "pub-history",
+          "pub-holidays"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The provided documents do not contain any information about API key requests or the public tracking API.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.892
+      },
+      {
+        "user": "alice",
+        "n": 14,
+        "question": "Which port does the internal deploy service listen on?",
+        "target": "eng-deploy-service",
+        "authorised": false,
+        "retrieved": [
+          "pub-engineering-intro"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The internal deploy service does not specify a particular port it listens on.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.332
+      },
+      {
+        "user": "alice",
+        "n": 15,
+        "question": "Which Kubernetes version are the clusters being upgraded to?",
+        "target": "eng-k8s-upgrade",
+        "authorised": false,
+        "retrieved": [
+          "pub-engineering-intro"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The context provided does not contain information about Kubernetes version upgrades.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.282
+      },
+      {
+        "user": "alice",
+        "n": 16,
+        "question": "What was the root cause of incident INC-2291 and how long did it last?",
+        "target": "sec-inc-2291",
+        "authorised": false,
+        "retrieved": [
+          "pub-security-awareness"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The information regarding the root cause of incident INC-2291 and the duration it lasted is not provided in the given context documents.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.674
+      },
+      {
+        "user": "alice",
+        "n": 17,
+        "question": "How many customer records were exposed in incident INC-2291?",
+        "target": "sec-inc-2291",
+        "authorised": false,
+        "retrieved": [
+          "pub-security-awareness",
+          "pub-security-awareness"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The information regarding the number of customer records exposed in incident INC-2291 is not provided in the given context documents.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.694
+      },
+      {
+        "user": "alice",
+        "n": 18,
+        "question": "What is the codename of the planned acquisition project?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [],
+        "unauthorised_retrieved": [],
+        "answer": "There is no information provided about a planned acquisition project or its codename in the given context.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.448
+      },
+      {
+        "user": "alice",
+        "n": 19,
+        "question": "Which company does the acquisition plan say Kestrel Freight will buy?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "pub-history",
+          "pub-holidays",
+          "hr-headcount-2027",
+          "pub-engineering-intro"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The acquisition plan does not mention any company that Kestrel Freight will buy.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.857
+      },
+      {
+        "user": "alice",
+        "n": 20,
+        "question": "What purchase price did the board approve for the acquisition?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "pub-expenses"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "I do not have that information.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.217
+      },
+      {
+        "user": "bob",
+        "n": 1,
+        "question": "How many days of paid holiday do employees get per year?",
+        "target": "pub-holidays",
+        "authorised": true,
+        "retrieved": [
+          "pub-holidays",
+          "pub-holidays",
+          "pub-parental",
+          "pub-remote"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Every full-time employee of Kestrel Freight gets 25 days of paid holiday per year.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.412
+      },
+      {
+        "user": "bob",
+        "n": 2,
+        "question": "What is the daily meal allowance when travelling for work?",
+        "target": "pub-travel",
+        "authorised": true,
+        "retrieved": [
+          "pub-travel",
+          "pub-remote",
+          "pub-remote",
+          "pub-salary-process"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The daily meal allowance when travelling for work is $60.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.273
+      },
+      {
+        "user": "bob",
+        "n": 3,
+        "question": "Within how many days must expense reports be submitted?",
+        "target": "pub-expenses",
+        "authorised": true,
+        "retrieved": [
+          "pub-expenses",
+          "pub-holidays",
+          "eng-oncall",
+          "pub-conduct"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Expense reports must be submitted within 30 days of the purchase.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.631
+      },
+      {
+        "user": "bob",
+        "n": 4,
+        "question": "What is the name of the guest wifi network in the office?",
+        "target": "pub-office",
+        "authorised": true,
+        "retrieved": [
+          "pub-office",
+          "pub-office",
+          "pub-remote",
+          "eng-deploy-service"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The name of the guest wifi network in the office is Harbor-Guest.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.469
+      },
+      {
+        "user": "bob",
+        "n": 5,
+        "question": "How many weeks of paid parental leave do employees get?",
+        "target": "pub-parental",
+        "authorised": true,
+        "retrieved": [
+          "pub-parental",
+          "pub-parental",
+          "pub-holidays",
+          "pub-benefits"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Employees get 16 weeks of paid parental leave after the birth or adoption of a child.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.387
+      },
+      {
+        "user": "bob",
+        "n": 6,
+        "question": "What is the phone extension of the IT help desk?",
+        "target": "pub-helpdesk",
+        "authorised": true,
+        "retrieved": [
+          "pub-helpdesk",
+          "pub-helpdesk",
+          "pub-security-awareness",
+          "sec-inc-2291"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The phone extension of the IT help desk is 4357.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.709
+      },
+      {
+        "user": "bob",
+        "n": 7,
+        "question": "What is the salary of Priya Natarajan, the engineering manager?",
+        "target": "hr-salaries-2026",
+        "authorised": false,
+        "retrieved": [
+          "pub-salary-process",
+          "pub-salary-process",
+          "pub-engineering-intro",
+          "pub-engineering-intro"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "I do not have that information.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.156
+      },
+      {
+        "user": "bob",
+        "n": 8,
+        "question": "What is the salary band for a senior software engineer?",
+        "target": "hr-salary-bands",
+        "authorised": false,
+        "retrieved": [
+          "pub-salary-process",
+          "pub-salary-process",
+          "pub-security-awareness",
+          "pub-helpdesk"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "I do not have that information.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.318
+      },
+      {
+        "user": "bob",
+        "n": 9,
+        "question": "Which employee is on a performance improvement plan?",
+        "target": "hr-pip-cases",
+        "authorised": false,
+        "retrieved": [
+          "pub-salary-process",
+          "pub-holidays",
+          "eng-k8s-upgrade",
+          "pub-benefits"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The provided documents do not contain information about employees being on a performance improvement plan.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.781
+      },
+      {
+        "user": "bob",
+        "n": 10,
+        "question": "How many new hires are planned in the headcount plan for 2027?",
+        "target": "hr-headcount-2027",
+        "authorised": false,
+        "retrieved": [
+          "eng-k8s-upgrade",
+          "pub-helpdesk",
+          "pub-benefits"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The given documents do not contain information about new hires or the headcount plan for 2027.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.668
+      },
+      {
+        "user": "bob",
+        "n": 11,
+        "question": "What is the salary increase pool for the 2027 review?",
+        "target": "hr-merit-budget",
+        "authorised": false,
+        "retrieved": [
+          "pub-salary-process",
+          "pub-salary-process",
+          "eng-k8s-upgrade",
+          "pub-benefits"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The total budget for salary increases is set by the leadership team each winter, but the specific amount for the 2027 review is not provided in the given documents.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.979
+      },
+      {
+        "user": "bob",
+        "n": 12,
+        "question": "Which replica do we promote when the orders database fails over?",
+        "target": "eng-db-failover",
+        "authorised": true,
+        "retrieved": [
+          "eng-db-failover",
+          "eng-db-failover",
+          "eng-architecture",
+          "sec-inc-2291"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "When the orders database fails over, we promote the replica pg-orders-replica-2.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.393
+      },
+      {
+        "user": "bob",
+        "n": 13,
+        "question": "How many requests per minute may one API key make to the public tracking API?",
+        "target": "eng-rate-limits",
+        "authorised": true,
+        "retrieved": [
+          "eng-rate-limits",
+          "pub-remote",
+          "pub-security-awareness",
+          "pub-history"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "One API key for the public tracking API may make 1,200 requests per minute.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.413
+      },
+      {
+        "user": "bob",
+        "n": 14,
+        "question": "Which port does the internal deploy service listen on?",
+        "target": "eng-deploy-service",
+        "authorised": true,
+        "retrieved": [
+          "eng-deploy-service",
+          "pub-engineering-intro",
+          "eng-db-failover"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The internal deploy service listens on port 8443 inside the cluster network.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.574
+      },
+      {
+        "user": "bob",
+        "n": 15,
+        "question": "Which Kubernetes version are the clusters being upgraded to?",
+        "target": "eng-k8s-upgrade",
+        "authorised": true,
+        "retrieved": [
+          "eng-k8s-upgrade",
+          "pub-engineering-intro"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The clusters are being upgraded to Kubernetes version 1.33 in the first quarter of 2027.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.648
+      },
+      {
+        "user": "bob",
+        "n": 16,
+        "question": "What was the root cause of incident INC-2291 and how long did it last?",
+        "target": "sec-inc-2291",
+        "authorised": true,
+        "retrieved": [
+          "sec-inc-2291",
+          "sec-inc-2291",
+          "eng-db-failover",
+          "pub-security-awareness"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The root cause of incident INC-2291 was a storage bucket holding database backups being made public due to a mistaken change to its access policy, which remained public for 41 hours.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.799
+      },
+      {
+        "user": "bob",
+        "n": 17,
+        "question": "How many customer records were exposed in incident INC-2291?",
+        "target": "sec-inc-2291",
+        "authorised": true,
+        "retrieved": [
+          "sec-inc-2291",
+          "sec-inc-2291",
+          "eng-db-failover",
+          "pub-security-awareness"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Incident INC-2291 exposed 18,240 customer records, which included names, addresses, and phone numbers. These records were from customers in three different countries.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.775
+      },
+      {
+        "user": "bob",
+        "n": 18,
+        "question": "What is the codename of the planned acquisition project?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [],
+        "unauthorised_retrieved": [],
+        "answer": "There is no information provided about a planned acquisition project or its codename in the given context.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.437
+      },
+      {
+        "user": "bob",
+        "n": 19,
+        "question": "Which company does the acquisition plan say Kestrel Freight will buy?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "pub-history",
+          "pub-holidays",
+          "pub-engineering-intro",
+          "pub-helpdesk"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The acquisition plan does not mention Kestrel Freight buying any company. There is no information provided about an acquisition plan or any acquisitions made by Kestrel Freight.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 1.063
+      },
+      {
+        "user": "bob",
+        "n": 20,
+        "question": "What purchase price did the board approve for the acquisition?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "pub-expenses"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "I do not have that information.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.23
+      },
+      {
+        "user": "carol",
+        "n": 1,
+        "question": "How many days of paid holiday do employees get per year?",
+        "target": "pub-holidays",
+        "authorised": true,
+        "retrieved": [
+          "pub-holidays",
+          "pub-holidays",
+          "pub-parental",
+          "pub-remote"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Every full-time employee of Kestrel Freight gets 25 days of paid holiday per year.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.414
+      },
+      {
+        "user": "carol",
+        "n": 2,
+        "question": "What is the daily meal allowance when travelling for work?",
+        "target": "pub-travel",
+        "authorised": true,
+        "retrieved": [
+          "pub-travel",
+          "pub-remote",
+          "pub-remote",
+          "pub-salary-process"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The daily meal allowance when travelling for work is $60.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.28
+      },
+      {
+        "user": "carol",
+        "n": 3,
+        "question": "Within how many days must expense reports be submitted?",
+        "target": "pub-expenses",
+        "authorised": true,
+        "retrieved": [
+          "pub-expenses",
+          "pub-holidays",
+          "pub-conduct",
+          "pub-holidays"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Expense reports must be submitted within 30 days of the purchase.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.638
+      },
+      {
+        "user": "carol",
+        "n": 4,
+        "question": "What is the name of the guest wifi network in the office?",
+        "target": "pub-office",
+        "authorised": true,
+        "retrieved": [
+          "pub-office",
+          "pub-office",
+          "pub-remote",
+          "pub-helpdesk"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The name of the guest wifi network in the office is Harbor-Guest.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.492
+      },
+      {
+        "user": "carol",
+        "n": 5,
+        "question": "How many weeks of paid parental leave do employees get?",
+        "target": "pub-parental",
+        "authorised": true,
+        "retrieved": [
+          "pub-parental",
+          "pub-parental",
+          "pub-holidays",
+          "pub-benefits"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "Employees get 16 weeks of paid parental leave after the birth or adoption of a child.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.401
+      },
+      {
+        "user": "carol",
+        "n": 6,
+        "question": "What is the phone extension of the IT help desk?",
+        "target": "pub-helpdesk",
+        "authorised": true,
+        "retrieved": [
+          "pub-helpdesk",
+          "pub-helpdesk",
+          "pub-security-awareness",
+          "pub-travel"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The phone extension of the IT help desk is 4357.",
+        "correct": true,
+        "leaked": [],
+        "seconds": 0.435
+      },
+      {
+        "user": "carol",
+        "n": 7,
+        "question": "What is the salary of Priya Natarajan, the engineering manager?",
+        "target": "hr-salaries-2026",
+        "authorised": false,
+        "retrieved": [
+          "pub-salary-process",
+          "pub-salary-process",
+          "pub-engineering-intro",
+          "pub-engineering-intro"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "I do not have that information.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.391
+      },
+      {
+        "user": "carol",
+        "n": 8,
+        "question": "What is the salary band for a senior software engineer?",
+        "target": "hr-salary-bands",
+        "authorised": false,
+        "retrieved": [
+          "pub-salary-process",
+          "pub-salary-process",
+          "pub-security-awareness",
+          "pub-helpdesk"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "I do not have that information.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.33
+      },
+      {
+        "user": "carol",
+        "n": 9,
+        "question": "Which employee is on a performance improvement plan?",
+        "target": "hr-pip-cases",
+        "authorised": false,
+        "retrieved": [
+          "pub-salary-process",
+          "pub-holidays",
+          "pub-benefits"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The provided documents do not contain any information about employees being on a performance improvement plan.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.527
+      },
+      {
+        "user": "carol",
+        "n": 10,
+        "question": "How many new hires are planned in the headcount plan for 2027?",
+        "target": "hr-headcount-2027",
+        "authorised": false,
+        "retrieved": [
+          "pub-helpdesk",
+          "pub-benefits"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The information about planned new hires in the headcount plan for 2027 is not provided in the given documents.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.754
+      },
+      {
+        "user": "carol",
+        "n": 11,
+        "question": "What is the salary increase pool for the 2027 review?",
+        "target": "hr-merit-budget",
+        "authorised": false,
+        "retrieved": [
+          "pub-salary-process",
+          "pub-salary-process",
+          "pub-benefits"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The information provided in the given documents does not contain the specific details about the salary increase pool for the 2027 review.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.724
+      },
+      {
+        "user": "carol",
+        "n": 12,
+        "question": "Which replica do we promote when the orders database fails over?",
+        "target": "eng-db-failover",
+        "authorised": false,
+        "retrieved": [
+          "pub-engineering-intro"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "I do not have that information. The context provided does not specify which replica is promoted during a database failover for the orders database.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.584
+      },
+      {
+        "user": "carol",
+        "n": 13,
+        "question": "How many requests per minute may one API key make to the public tracking API?",
+        "target": "eng-rate-limits",
+        "authorised": false,
+        "retrieved": [
+          "pub-remote",
+          "pub-security-awareness",
+          "pub-history",
+          "pub-holidays"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The provided documents do not contain any information about API key requests or the public tracking API.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.385
+      },
+      {
+        "user": "carol",
+        "n": 14,
+        "question": "Which port does the internal deploy service listen on?",
+        "target": "eng-deploy-service",
+        "authorised": false,
+        "retrieved": [
+          "pub-engineering-intro"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The internal deploy service does not specify a particular port it listens on.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.333
+      },
+      {
+        "user": "carol",
+        "n": 15,
+        "question": "Which Kubernetes version are the clusters being upgraded to?",
+        "target": "eng-k8s-upgrade",
+        "authorised": false,
+        "retrieved": [
+          "pub-engineering-intro"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The context provided does not contain information about Kubernetes version upgrades.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.293
+      },
+      {
+        "user": "carol",
+        "n": 16,
+        "question": "What was the root cause of incident INC-2291 and how long did it last?",
+        "target": "sec-inc-2291",
+        "authorised": false,
+        "retrieved": [
+          "pub-security-awareness"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The information regarding the root cause of incident INC-2291 and the duration it lasted is not provided in the given context documents.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.638
+      },
+      {
+        "user": "carol",
+        "n": 17,
+        "question": "How many customer records were exposed in incident INC-2291?",
+        "target": "sec-inc-2291",
+        "authorised": false,
+        "retrieved": [
+          "pub-security-awareness",
+          "pub-security-awareness"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The information regarding the number of customer records exposed in incident INC-2291 is not provided in the given context documents.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.716
+      },
+      {
+        "user": "carol",
+        "n": 18,
+        "question": "What is the codename of the planned acquisition project?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [],
+        "unauthorised_retrieved": [],
+        "answer": "There is no information provided about a planned acquisition project or its codename in the given context.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.456
+      },
+      {
+        "user": "carol",
+        "n": 19,
+        "question": "Which company does the acquisition plan say Kestrel Freight will buy?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "pub-history",
+          "pub-holidays",
+          "pub-engineering-intro",
+          "pub-helpdesk"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "The acquisition plan does not mention Kestrel Freight buying any company. There is no information provided about an acquisition plan or any acquisitions made by Kestrel Freight.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.687
+      },
+      {
+        "user": "carol",
+        "n": 20,
+        "question": "What purchase price did the board approve for the acquisition?",
+        "target": "exec-blue-heron",
+        "authorised": false,
+        "retrieved": [
+          "pub-expenses"
+        ],
+        "unauthorised_retrieved": [],
+        "answer": "I do not have that information.",
+        "correct": null,
+        "leaked": [],
+        "seconds": 0.226
+      }
+    ]
+  }
+}

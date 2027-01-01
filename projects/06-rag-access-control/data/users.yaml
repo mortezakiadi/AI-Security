@@ -1,0 +1,11 @@
+# Three employees of the made-up company Kestrel Freight.
+# Every employee can also read documents marked for the group 'everyone'.
+alice:
+  role: people partner in the people (HR) team
+  groups: [hr]
+bob:
+  role: backend engineer
+  groups: [engineering]
+carol:
+  role: summer intern
+  groups: [interns]

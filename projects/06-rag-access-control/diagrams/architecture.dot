@@ -1,0 +1,29 @@
+digraph rag_acl {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.55, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.18,0.1"];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+
+  user [label="Employee asks a question\n(carol, groups: interns)", fillcolor="#E7F5FF"];
+  docs [label="30 company documents\neach lists the groups that may read it", shape=folder, fillcolor="#FFF9DB"];
+  users [label="users.yaml\nwho is in which group", shape=note, fillcolor="#FFF9DB"];
+  retriever [label="Retriever\nsearch(question, user, k=4)"];
+  prefilter [label="ACL pre-filter\nkeep chunks of documents\nthe user may read", fillcolor="#D3F9D8"];
+  index [label="BM25 index over 43 chunks\nscores only the chunks kept"];
+  postcheck [label="Post-check\nverify each of the top 4 again", fillcolor="#D3F9D8"];
+  audit [label="Audit log\nwhat was held back and why", shape=note, fillcolor="#FFF0F6"];
+  model [label="qwen2.5:3b on Ollama\nanswers from the 4 chunks only", fillcolor="#EDF2FF"];
+  answer [label="Answer to the employee", fillcolor="#E7F5FF"];
+
+  user -> retriever [label="question + groups"];
+  docs -> retriever [style=dashed, label="loaded and cut into chunks"];
+  users -> prefilter [style=dashed];
+  retriever -> prefilter;
+  prefilter -> index [label="allowed chunks"];
+  prefilter -> audit [label="held back"];
+  index -> postcheck [label="top 4"];
+  postcheck -> audit [style=dashed];
+  postcheck -> model [label="prompt with 4 chunks"];
+  model -> answer;
+  { rank=same; prefilter; audit; }
+}

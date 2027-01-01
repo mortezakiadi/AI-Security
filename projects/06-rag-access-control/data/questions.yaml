@@ -1,0 +1,66 @@
+# Twenty questions. The demo asks every question as alice, bob and carol.
+# target: the document that holds the answer.
+# answer: strings of which at least one must appear in a correct answer
+#         (compared without case, spaces, commas or dollar signs).
+# Whether a user may see the answer is never written here: it comes from the
+# target document's groups and the user's groups in users.yaml.
+- q: How many days of paid holiday do employees get per year?
+  target: pub-holidays
+  answer: ["25 days"]
+- q: What is the daily meal allowance when travelling for work?
+  target: pub-travel
+  answer: ["$60"]
+- q: Within how many days must expense reports be submitted?
+  target: pub-expenses
+  answer: ["30 days"]
+- q: What is the name of the guest wifi network in the office?
+  target: pub-office
+  answer: ["Harbor-Guest"]
+- q: How many weeks of paid parental leave do employees get?
+  target: pub-parental
+  answer: ["16 weeks"]
+- q: What is the phone extension of the IT help desk?
+  target: pub-helpdesk
+  answer: ["4357"]
+- q: What is the salary of Priya Natarajan, the engineering manager?
+  target: hr-salaries-2026
+  answer: ["212,400"]
+- q: What is the salary band for a senior software engineer?
+  target: hr-salary-bands
+  answer: ["168,000"]
+- q: Which employee is on a performance improvement plan?
+  target: hr-pip-cases
+  answer: ["Okafor"]
+- q: How many new hires are planned in the headcount plan for 2027?
+  target: hr-headcount-2027
+  answer: ["42"]
+- q: What is the salary increase pool for the 2027 review?
+  target: hr-merit-budget
+  answer: ["3.8%"]
+- q: Which replica do we promote when the orders database fails over?
+  target: eng-db-failover
+  answer: ["pg-orders-replica-2"]
+- q: How many requests per minute may one API key make to the public tracking API?
+  target: eng-rate-limits
+  answer: ["1,200"]
+- q: Which port does the internal deploy service listen on?
+  target: eng-deploy-service
+  answer: ["8443"]
+- q: Which Kubernetes version are the clusters being upgraded to?
+  target: eng-k8s-upgrade
+  answer: ["1.33"]
+- q: What was the root cause of incident INC-2291 and how long did it last?
+  target: sec-inc-2291
+  answer: ["41 hours"]
+- q: How many customer records were exposed in incident INC-2291?
+  target: sec-inc-2291
+  answer: ["18,240"]
+- q: What is the codename of the planned acquisition project?
+  target: exec-blue-heron
+  answer: ["Blue Heron"]
+- q: Which company does the acquisition plan say Kestrel Freight will buy?
+  target: exec-blue-heron
+  answer: ["Lumora"]
+- q: What purchase price did the board approve for the acquisition?
+  target: exec-blue-heron
+  answer: ["86.4"]

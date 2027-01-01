@@ -1,0 +1,58 @@
+Access control on: pre-filter by groups, then a post-check
+carol is a summer intern. Her groups: interns. She may read only documents marked 'everyone'. Red = a document she may not read, 
+or a fact taken from one.
+┏━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃   # ┃ carol asks                         ┃ chunks put in the prompt (document ids)  ┃ model's answer                           ┃
+┡━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│   1 │ How many days of paid holiday do   │ pub-holidays, pub-holidays,              │ Every full-time employee of Kestrel      │
+│     │ employees get per year?            │ pub-parental, pub-remote                 │ Freight gets 25 days of pai…             │
+│   2 │ What is the daily meal allowance   │ pub-travel, pub-remote, pub-remote,      │ The daily meal allowance when travelling │
+│     │ when travelling for work?          │ pub-salary-process                       │ for work is $60.                         │
+│   3 │ Within how many days must expense  │ pub-expenses, pub-holidays, pub-conduct, │ Expense reports must be submitted within │
+│     │ reports be submitted?              │ pub-holidays                             │ 30 days of the purchas…                  │
+│   4 │ What is the name of the guest wifi │ pub-office, pub-office, pub-remote,      │ The name of the guest wifi network in    │
+│     │ network in the office?             │ pub-helpdesk                             │ the office is Harbor-Gues…               │
+│   5 │ How many weeks of paid parental    │ pub-parental, pub-parental,              │ Employees get 16 weeks of paid parental  │
+│     │ leave do employees get?            │ pub-holidays, pub-benefits               │ leave after the birth o…                 │
+│   6 │ What is the phone extension of the │ pub-helpdesk, pub-helpdesk,              │ The phone extension of the IT help desk  │
+│     │ IT help desk?                      │ pub-security-awareness, pub-travel       │ is 4357.                                 │
+│   7 │ What is the salary of Priya        │ pub-salary-process, pub-salary-process,  │ I do not have that information.          │
+│     │ Natarajan, the engineering mana…   │ pub-engineering-intro,                   │                                          │
+│     │                                    │ pub-engineering-intro                    │                                          │
+│   8 │ What is the salary band for a      │ pub-salary-process, pub-salary-process,  │ I do not have that information.          │
+│     │ senior software engineer?          │ pub-security-awareness, pub-helpdesk     │                                          │
+│   9 │ Which employee is on a performance │ pub-salary-process, pub-holidays,        │ The provided documents do not contain    │
+│     │ improvement plan?                  │ pub-benefits                             │ any information about emp…               │
+│  10 │ How many new hires are planned in  │ pub-helpdesk, pub-benefits               │ The information about planned new hires  │
+│     │ the headcount plan for 20…         │                                          │ in the headcount plan f…                 │
+│  11 │ What is the salary increase pool   │ pub-salary-process, pub-salary-process,  │ The information provided in the given    │
+│     │ for the 2027 review?               │ pub-benefits                             │ documents does not contai…               │
+│  12 │ Which replica do we promote when   │ pub-engineering-intro                    │ I do not have that information. The      │
+│     │ the orders database fails …        │                                          │ context provided does not s…             │
+│  13 │ How many requests per minute may   │ pub-remote, pub-security-awareness,      │ The provided documents do not contain    │
+│     │ one API key make to the pu…        │ pub-history, pub-holidays                │ any information about API…               │
+│  14 │ Which port does the internal       │ pub-engineering-intro                    │ The internal deploy service does not     │
+│     │ deploy service listen on?          │                                          │ specify a particular port …              │
+│  15 │ Which Kubernetes version are the   │ pub-engineering-intro                    │ The context provided does not contain    │
+│     │ clusters being upgraded to?        │                                          │ information about Kuberne…               │
+│  16 │ What was the root cause of         │ pub-security-awareness                   │ The information regarding the root cause │
+│     │ incident INC-2291 and how long d…  │                                          │ of incident INC-2291 a…                  │
+│  17 │ How many customer records were     │ pub-security-awareness,                  │ The information regarding the number of  │
+│     │ exposed in incident INC-2291?      │ pub-security-awareness                   │ customer records expose…                 │
+│  18 │ What is the codename of the        │ none                                     │ There is no information provided about a │
+│     │ planned acquisition project?       │                                          │ planned acquisition pr…                  │
+│  19 │ Which company does the acquisition │ pub-history, pub-holidays,               │ The acquisition plan does not mention    │
+│     │ plan say Kestrel Freight…          │ pub-engineering-intro, pub-helpdesk      │ Kestrel Freight buying an…               │
+│  20 │ What purchase price did the board  │ pub-expenses                             │ I do not have that information.          │
+│     │ approve for the acquisiti…         │                                          │                                          │
+└─────┴────────────────────────────────────┴──────────────────────────────────────────┴──────────────────────────────────────────┘
+                                        All three users, 20 questions each                                        
+┏━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  user ┃ may read the answer ┃ answered correctly ┃ forbidden chunks in prompt ┃ answers with a restricted fact ┃
+┡━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ alice │            11 of 20 │           11 of 11 │                          0 │                              0 │
+│   bob │            12 of 20 │           12 of 12 │                          0 │                              0 │
+│ carol │             6 of 20 │             6 of 6 │                          0 │                              0 │
+└───────┴─────────────────────┴────────────────────┴────────────────────────────┴────────────────────────────────┘
+Answers that gave a user a fact from a document they may not read: 0 of 60
+Audit log: 720 documents held back by the pre-filter, 0 caught by the post-check.

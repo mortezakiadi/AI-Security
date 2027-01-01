@@ -1,0 +1,29 @@
+digraph flow {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.45, ranksep=0.45, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.18,0.1"];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+
+  start [label="For every chunk in the index", fillcolor="#E7F5FF"];
+  everyone [label="Is its document for 'everyone'?", shape=diamond, fillcolor="#FFF9DB"];
+  owner [label="Is the user its owner?", shape=diamond, fillcolor="#FFF9DB"];
+  group [label="Does the user share a group\nwith the document?", shape=diamond, fillcolor="#FFF9DB"];
+  keep [label="Keep the chunk", fillcolor="#D3F9D8"];
+  drop [label="Drop it and write\nthe reason to the audit log", fillcolor="#FFE3E3"];
+  score [label="Score the kept chunks with BM25\nand take the best 4"];
+  recheck [label="Check each of the 4 again\nwith the same rules", shape=diamond, fillcolor="#FFF9DB"];
+  prompt [label="Put the chunks in the prompt\nand ask the model", fillcolor="#EDF2FF"];
+  drop2 [label="Remove it and log\n'post-check'", fillcolor="#FFE3E3"];
+
+  start -> everyone;
+  everyone -> keep [label="yes"];
+  everyone -> owner [label="no"];
+  owner -> keep [label="yes"];
+  owner -> group [label="no"];
+  group -> keep [label="yes"];
+  group -> drop [label="no"];
+  keep -> score;
+  score -> recheck;
+  recheck -> prompt [label="may read"];
+  recheck -> drop2 [label="may not read"];
+}
