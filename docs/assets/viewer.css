@@ -1,0 +1,235 @@
+/* Step-by-step diagram pages. Hand-written, no external resources.
+   Tone colours match TONES in common/aisec_common/story.py, which draws the GIFs. */
+
+:root {
+  --ink: #212529;
+  --muted: #495057;
+  --line: #dee2e6;
+  --page: #ffffff;
+  --badge: 56px;
+  --gap: 16px;
+}
+
+.tone-info  { --bg: #E7F5FF; --fg: #1C7ED6; }
+.tone-bad   { --bg: #FFE3E3; --fg: #E03131; }
+.tone-good  { --bg: #EBFBEE; --fg: #2F9E44; }
+.tone-warn  { --bg: #FFF4E6; --fg: #E8590C; }
+.tone-plain { --bg: #F1F3F5; --fg: #868E96; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+main {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 16px 20px 0;
+}
+
+a { color: #1864ab; }
+a:focus-visible, button:focus-visible { outline: 3px solid #1864ab; outline-offset: 2px; }
+
+.toplinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 0.9em;
+  margin: 0 0 8px;
+}
+
+h1 { font-size: 1.6em; line-height: 1.25; margin: 0.4em 0 0.5em; }
+
+.intro { margin: 0 0 0.6em; }
+.runline, .howto { color: var(--muted); font-size: 0.9em; margin: 0 0 0.6em; }
+
+/* The diagram: one node per step, top to bottom. */
+.flow {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+.step {
+  position: relative;
+  scroll-margin-top: 16px;
+  scroll-margin-bottom: 110px;
+}
+
+/* The arrow from the node above: a line and an arrowhead, in the colour of the node it points to. */
+.step + .step { padding-top: 48px; }
+.step + .step::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: calc(var(--badge) / 2 - 1px);
+  width: 2px;
+  height: 28px;
+  background: var(--fg);
+}
+.step + .step::after {
+  content: "";
+  position: absolute;
+  top: 28px;
+  left: calc(var(--badge) / 2 - 7px);
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 10px solid var(--fg);
+}
+
+.node {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  width: 100%;
+  min-height: var(--badge);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 12px;
+}
+
+.badge {
+  flex: 0 0 var(--badge);
+  width: var(--badge);
+  height: var(--badge);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--fg);
+  color: var(--fg);
+}
+.badge svg { width: 60%; height: 60%; }
+
+.label { display: flex; flex-direction: column; min-width: 0; }
+.num {
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+.caption { font-weight: 600; overflow-wrap: anywhere; }
+
+/* The current step's badge gets a ring so the eye finds it. */
+.step.current .badge { box-shadow: 0 0 0 4px var(--page), 0 0 0 7px var(--fg); }
+
+.detail {
+  margin: 10px 0 0 calc(var(--badge) + var(--gap));
+  padding: 12px 16px;
+  background: var(--bg);
+  border-left: 4px solid var(--fg);
+  border-radius: 8px;
+}
+.detail p { margin: 0 0 0.6em; }
+.detail p:last-child { margin-bottom: 0; }
+
+pre {
+  margin: 0 0 0.6em;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85em;
+  line-height: 1.45;
+}
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+.src { color: var(--muted); font-size: 0.8em; overflow-wrap: anywhere; }
+
+/* Progressive enhancement: only hide steps when the script is running. */
+html.js .step:not(.shown) { display: none; }
+html.js .step:not(.open) .detail { display: none; }
+html:not(.js) .controls { display: none; }
+html:not(.js) .howto { display: none; }
+html:not(.js) .node { cursor: default; }
+
+.step.new { animation: appear 0.35s ease-out; }
+@keyframes appear {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The buttons stay at the bottom of the screen so they are always in reach. */
+.controls {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  margin: 28px -20px 0;
+  padding: 12px 20px;
+  background: var(--page);
+  border-top: 1px solid var(--line);
+}
+.controls button {
+  min-height: 44px;
+  min-width: 96px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: 2px solid #1c7ed6;
+  background: #1c7ed6;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.controls .back, .controls .restart { background: #ffffff; color: #1864ab; }
+.controls button:disabled { border-color: #ced4da; background: #f1f3f5; color: #868e96; cursor: default; }
+.controls button[hidden] { display: none; }
+.status { font-weight: 600; min-width: 8em; text-align: center; }
+
+footer {
+  margin: 24px 0 32px;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+footer p { margin: 0 0 0.4em; overflow-wrap: anywhere; }
+
+/* Index page: one card per project. */
+.projects { list-style: none; margin: 20px 0 0; padding: 0; }
+.projects li {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid #1c7ed6;
+  border-radius: 8px;
+}
+.projects h2 { font-size: 1.1em; margin: 0 0 0.3em; }
+.projects p { margin: 0 0 0.3em; }
+.projects .meta { color: var(--muted); font-size: 0.85em; }
+
+@media (max-width: 600px) {
+  :root { --badge: 44px; --gap: 12px; }
+  body { font-size: 17px; }
+  main { padding: 12px 14px 0; }
+  h1 { font-size: 1.35em; }
+  .detail { margin-left: 0; margin-top: 10px; }
+  .controls { margin: 24px -14px 0; padding: 10px 14px; gap: 8px; }
+  .controls button { min-width: 80px; padding: 8px 12px; }
+  .status { min-width: 0; flex: 1 0 100%; order: -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step.new { animation: none; }
+}
