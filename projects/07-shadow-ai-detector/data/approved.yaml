@@ -1,0 +1,6 @@
+# AI services the (made-up) company has approved. A request to a host that
+# matches one of these patterns is never reported.
+approved:
+  - pattern: bedrock-runtime.us-east-1.amazonaws.com
+    vendor: AWS Bedrock
+    why: company account in us-east-1, passed the security review

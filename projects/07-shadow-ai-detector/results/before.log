@@ -1,0 +1,47 @@
+The real squid access.log, read without a detector and with a naive grep
+38 requests from 6 containers on 172.31.77.0/24. For HTTPS the proxy sees only CONNECT host:port.
+┏━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ time     ┃ client IP    ┃ machine      ┃ squid result           ┃  bytes ┃ method  ┃ host or URL                                 ┃
+┡━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ 05:25:41 │ 172.31.77.20 │ build-server │ TCP_TUNNEL/200         │  24178 │ CONNECT │ pypi.org:443                                │
+│ 05:25:41 │ 172.31.77.11 │ laptop-ana   │ TCP_TUNNEL/200         │   6763 │ CONNECT │ api.openai.com:443                          │
+│ 05:25:41 │ 172.31.77.12 │ laptop-ben   │ TCP_TUNNEL/200         │   7272 │ CONNECT │ generativelanguage.googleapis.com:443       │
+│ 05:25:42 │ 172.31.77.13 │ laptop-chen  │ TCP_TUNNEL/200         │   5544 │ CONNECT │ api.mistral.ai:443                          │
+│ 05:25:42 │ 172.31.77.15 │ laptop-eve   │ TCP_TUNNEL/200         │   5929 │ CONNECT │ bedrock-runtime.us-east-1.amazonaws.com:443 │
+│ 05:25:42 │ 172.31.77.14 │ laptop-dev   │ TCP_TUNNEL/200         │   6561 │ CONNECT │ api.deepseek.com:443                        │
+│ 05:25:42 │ 172.31.77.20 │ build-server │ TCP_TUNNEL/200         │  18402 │ CONNECT │ pypi.org:443                                │
+│ 05:25:42 │ 172.31.77.12 │ laptop-ben   │ TCP_TUNNEL/200         │   7272 │ CONNECT │ generativelanguage.googleapis.com:443       │
+│ 05:25:42 │ 172.31.77.11 │ laptop-ana   │ TCP_TUNNEL/200         │   6766 │ CONNECT │ api.openai.com:443                          │
+│ 05:25:42 │ 172.31.77.13 │ laptop-chen  │ TCP_TUNNEL/200         │   5545 │ CONNECT │ api.mistral.ai:443                          │
+│ 05:25:42 │ 172.31.77.15 │ laptop-eve   │ TCP_TUNNEL/200         │   5929 │ CONNECT │ bedrock-runtime.us-east-1.amazonaws.com:443 │
+│ 05:25:42 │ 172.31.77.20 │ build-server │ TCP_TUNNEL/200         │  43847 │ CONNECT │ github.com:443                              │
+│ 05:25:42 │ 172.31.77.12 │ laptop-ben   │ TCP_TUNNEL/200         │   7270 │ CONNECT │ generativelanguage.googleapis.com:443       │
+│ 05:25:42 │ 172.31.77.14 │ laptop-dev   │ TCP_TUNNEL/200         │   6561 │ CONNECT │ api.deepseek.com:443                        │
+│ 05:25:42 │ 172.31.77.11 │ laptop-ana   │ TCP_TUNNEL/200         │   6766 │ CONNECT │ api.openai.com:443                          │
+│ 05:25:43 │ 172.31.77.15 │ laptop-eve   │ TCP_TUNNEL/200         │  23609 │ CONNECT │ en.wikipedia.org:443                        │
+│ 05:25:43 │ 172.31.77.13 │ laptop-chen  │ TCP_TUNNEL/200         │   5698 │ CONNECT │ api.groq.com:443                            │
+│ 05:25:43 │ 172.31.77.14 │ laptop-dev   │ TCP_TUNNEL/503         │      0 │ CONNECT │ api-inference.huggingface.co:443            │
+│ 05:25:43 │ 172.31.77.11 │ laptop-ana   │ TCP_TUNNEL/200         │   6765 │ CONNECT │ api.openai.com:443                          │
+│ 05:25:43 │ 172.31.77.20 │ build-server │ TCP_TUNNEL/200         │   5929 │ CONNECT │ bedrock-runtime.us-east-1.amazonaws.com:443 │
+│ 05:25:43 │ 172.31.77.12 │ laptop-ben   │ TCP_TUNNEL/200         │   7025 │ CONNECT │ api.cohere.com:443                          │
+│ 05:25:43 │ 172.31.77.14 │ laptop-dev   │ TCP_TUNNEL/503         │      0 │ CONNECT │ api-inference.huggingface.co:443            │
+│ 05:25:43 │ 172.31.77.15 │ laptop-eve   │ TCP_TUNNEL/200         │  28181 │ CONNECT │ github.com:443                              │
+│ 05:25:43 │ 172.31.77.13 │ laptop-chen  │ TCP_TUNNEL/200         │   5703 │ CONNECT │ api.groq.com:443                            │
+│ 05:25:43 │ 172.31.77.11 │ laptop-ana   │ TCP_TUNNEL/200         │   5153 │ CONNECT │ api.anthropic.com:443                       │
+│ 05:25:43 │ 172.31.77.14 │ laptop-dev   │ TCP_TUNNEL/503         │      0 │ CONNECT │ api-inference.huggingface.co:443            │
+│ 05:25:43 │ 172.31.77.12 │ laptop-ben   │ TCP_TUNNEL/200         │  43846 │ CONNECT │ github.com:443                              │
+│ 05:25:43 │ 172.31.77.13 │ laptop-chen  │ TCP_TUNNEL/200         │   6320 │ CONNECT │ openrouter.ai:443                           │
+│ 05:25:44 │ 172.31.77.11 │ laptop-ana   │ TCP_TUNNEL/200         │   5154 │ CONNECT │ api.anthropic.com:443                       │
+│ 05:25:44 │ 172.31.77.13 │ laptop-chen  │ TCP_MISS/403           │   1139 │ GET     │ http://pypi.org/simple/openai/              │
+│ 05:25:44 │ 172.31.77.14 │ laptop-dev   │ TCP_TUNNEL/200         │   5929 │ CONNECT │ bedrock-runtime.us-east-1.amazonaws.com:443 │
+│ 05:25:44 │ 172.31.77.11 │ laptop-ana   │ TCP_TUNNEL/200         │  25058 │ CONNECT │ en.wikipedia.org:443                        │
+│ 05:25:44 │ 172.31.77.13 │ laptop-chen  │ TCP_TUNNEL/200         │   5929 │ CONNECT │ bedrock-runtime.us-east-1.amazonaws.com:443 │
+│ 05:25:44 │ 172.31.77.11 │ laptop-ana   │ TCP_TUNNEL/200         │  23610 │ CONNECT │ en.wikipedia.org:443                        │
+│ 05:25:44 │ 172.31.77.14 │ laptop-dev   │ TCP_TUNNEL/200         │   5929 │ CONNECT │ bedrock-runtime.us-east-1.amazonaws.com:443 │
+│ 05:25:45 │ 172.31.77.13 │ laptop-chen  │ TCP_TUNNEL/200         │   5905 │ CONNECT │ bedrock-runtime.us-east-1.amazonaws.com:443 │
+│ 05:25:45 │ 172.31.77.14 │ laptop-dev   │ TCP_TUNNEL/200         │   5929 │ CONNECT │ bedrock-runtime.us-east-1.amazonaws.com:443 │
+│ 05:25:45 │ 172.31.77.14 │ laptop-dev   │ TCP_TUNNEL/200         │  25882 │ CONNECT │ pypi.org:443                                │
+└──────────┴──────────────┴──────────────┴────────────────────────┴────────┴─────────┴─────────────────────────────────────────────┘
+No detector: nobody reads the log, so 0 alerts.
+grep -iE 'openai|chatgpt' access.log: 5 matching lines (yellow = a real AI call, red = a false alert). Services found: OpenAI API = 
+1 of 9. false alerts: 1.

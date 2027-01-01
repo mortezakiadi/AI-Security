@@ -1,0 +1,28 @@
+digraph shadow_ai {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.55, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.18,0.1"];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+
+  subgraph cluster_net {
+    label="Private Docker network 172.31.77.0/24"; fontname="Helvetica"; fontsize=12; style="rounded,dashed"; color="#868E96";
+    clients [label="Six machine containers (python:3.12-alpine)\nlaptop-ana, laptop-ben, laptop-chen,\nlaptop-dev, laptop-eve, build-server", fillcolor="#E7F5FF"];
+    squid [label="squid proxy (ubuntu/squid)\n172.31.77.2:3128", fillcolor="#FFF9DB"];
+  }
+  ai [label="AI services on the internet\n(approved Bedrock + 9 not approved)\nno key sent: 401, 403 or 404", fillcolor="#FFE3E3"];
+  web [label="Ordinary sites\nwikipedia, github, pypi", fillcolor="#F8F9FA"];
+  log [label="access.log\none line per request", shape=note, fillcolor="#FFF9DB"];
+  parser [label="Parser\ntime, client IP, method, host, bytes"];
+  catalog [label="AI catalogue (21 services)\n+ approved.yaml", shape=note, fillcolor="#EDF2FF"];
+  detector [label="Detector\nmatch host, skip approved,\ngroup by machine and service", fillcolor="#D3F9D8"];
+  report [label="Report\nwho, which service, how often, severity", fillcolor="#D3F9D8"];
+
+  clients -> squid [label="HTTPS_PROXY"];
+  squid -> ai [label="CONNECT host:443"];
+  squid -> web;
+  squid -> log [label="writes"];
+  log -> parser;
+  parser -> detector;
+  catalog -> detector [style=dashed];
+  detector -> report;
+}

@@ -1,0 +1,23 @@
+Shadow AI detector on the same access.log
+Catalogue of 21 AI services; approved: bedrock-runtime.us-east-1.amazonaws.com (data/approved.yaml).
+┏━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━┓
+┃ machine     ┃ client IP    ┃ vendor       ┃ service       ┃ category      ┃ requests ┃ bytes ┃ first seen ┃ last seen ┃ severity ┃
+┡━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━┩
+│ laptop-ana  │ 172.31.77.11 │ Anthropic    │ Anthropic API │ model API     │        2 │ 10307 │ 05:25:43   │ 05:25:44  │ medium   │
+│ laptop-ana  │ 172.31.77.11 │ OpenAI       │ OpenAI API    │ model API     │        4 │ 27060 │ 05:25:41   │ 05:25:43  │ high     │
+│ laptop-ben  │ 172.31.77.12 │ Cohere       │ Cohere API    │ model API     │        1 │  7025 │ 05:25:43   │ 05:25:43  │ medium   │
+│ laptop-ben  │ 172.31.77.12 │ Google       │ Gemini API    │ model API     │        3 │ 21814 │ 05:25:41   │ 05:25:42  │ high     │
+│ laptop-chen │ 172.31.77.13 │ Groq         │ Groq API      │ model API     │        2 │ 11401 │ 05:25:43   │ 05:25:43  │ medium   │
+│ laptop-chen │ 172.31.77.13 │ Mistral AI   │ Mistral API   │ model API     │        2 │ 11089 │ 05:25:42   │ 05:25:42  │ medium   │
+│ laptop-chen │ 172.31.77.13 │ OpenRouter   │ OpenRouter    │ model API     │        1 │  6320 │ 05:25:43   │ 05:25:43  │ medium   │
+│ laptop-dev  │ 172.31.77.14 │ DeepSeek     │ DeepSeek API  │ model API     │        2 │ 13122 │ 05:25:42   │ 05:25:42  │ medium   │
+│ laptop-dev  │ 172.31.77.14 │ Hugging Face │ Inference API │ inference API │        3 │     0 │ 05:25:43   │ 05:25:43  │ high     │
+└─────────────┴──────────────┴──────────────┴───────────────┴───────────────┴──────────┴───────┴────────────┴───────────┴──────────┘
+  build-server: no unapproved AI use
+  laptop-ana: 2 unapproved services, 6 requests
+  laptop-ben: 2 unapproved services, 4 requests
+  laptop-chen: 3 unapproved services, 5 requests
+  laptop-dev: 2 unapproved services, 5 requests
+  laptop-eve: no unapproved AI use
+Skipped: 8 requests to the approved Bedrock endpoint (of 8 sent) and 10 requests to ordinary sites.
+Found 9 of 9 unapproved AI services on 4 of 4 machines, with 0 false alerts.

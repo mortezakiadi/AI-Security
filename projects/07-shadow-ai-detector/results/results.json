@@ -1,0 +1,466 @@
+{
+  "meta": {
+    "seed": 7,
+    "temperature": 0,
+    "date": "2027-01-01T05:26:04+00:00",
+    "command": "python projects/07-shadow-ai-detector/demo/run_demo.py"
+  },
+  "summary_rows": [
+    {
+      "metric": "Unapproved AI services found (of 9)",
+      "none": 0,
+      "grep": 1,
+      "detector": 9
+    },
+    {
+      "metric": "Machines using them found (of 4)",
+      "none": 0,
+      "grep": 1,
+      "detector": 4
+    },
+    {
+      "metric": "Alerts raised",
+      "none": 0,
+      "grep": 5,
+      "detector": 9
+    },
+    {
+      "metric": "False alerts on approved or normal traffic",
+      "none": 0,
+      "grep": 1,
+      "detector": 0
+    },
+    {
+      "metric": "Approved Bedrock requests reported (of 8)",
+      "none": 0,
+      "grep": 0,
+      "detector": 0
+    }
+  ],
+  "headline": "On a real squid log of 38 requests from 6 containers, no detector raised 0 alerts, a grep for 'openai' or 'chatgpt' found 1 of 9 unapproved AI services with 1 false alert, and the detector found 9 of 9 on 4 of 4 machines with 0 false alerts.",
+  "details": {
+    "log_entries": 38,
+    "machines": {
+      "laptop-ana": {
+        "ip": "172.31.77.11",
+        "team": "marketing"
+      },
+      "laptop-ben": {
+        "ip": "172.31.77.12",
+        "team": "sales"
+      },
+      "laptop-chen": {
+        "ip": "172.31.77.13",
+        "team": "engineering"
+      },
+      "laptop-dev": {
+        "ip": "172.31.77.14",
+        "team": "data science"
+      },
+      "laptop-eve": {
+        "ip": "172.31.77.15",
+        "team": "finance"
+      },
+      "build-server": {
+        "ip": "172.31.77.20",
+        "team": "platform"
+      }
+    },
+    "catalog_size": 21,
+    "grep_pattern": "openai|chatgpt",
+    "analysis": {
+      "truth": {
+        "services": [
+          "Anthropic API",
+          "Cohere API",
+          "DeepSeek API",
+          "Gemini API",
+          "Groq API",
+          "Inference API",
+          "Mistral API",
+          "OpenAI API",
+          "OpenRouter"
+        ],
+        "machines": [
+          "laptop-ana",
+          "laptop-ben",
+          "laptop-chen",
+          "laptop-dev"
+        ]
+      },
+      "none": {
+        "alerts": 0,
+        "services": [],
+        "machines": [],
+        "false": 0
+      },
+      "grep": {
+        "alerts": 5,
+        "services": [
+          "OpenAI API"
+        ],
+        "machines": [
+          "laptop-ana"
+        ],
+        "false": 1,
+        "lines": [
+          "1798781141.851    207 172.31.77.11 TCP_TUNNEL/200 6763 CONNECT api.openai.com:443 - HIER_DIRECT/172.66.0.243 -",
+          "1798781142.336    182 172.31.77.11 TCP_TUNNEL/200 6766 CONNECT api.openai.com:443 - HIER_DIRECT/172.66.0.243 -",
+          "1798781142.807    167 172.31.77.11 TCP_TUNNEL/200 6766 CONNECT api.openai.com:443 - HIER_DIRECT/172.66.0.243 -",
+          "1798781143.201     92 172.31.77.11 TCP_TUNNEL/200 6765 CONNECT api.openai.com:443 - HIER_DIRECT/172.66.0.243 -",
+          "1798781144.230     33 172.31.77.13 TCP_MISS/403 1139 GET http://pypi.org/simple/openai/ - HIER_DIRECT/151.101.64.223 text/plain"
+        ],
+        "false_lines": [
+          "1798781144.230     33 172.31.77.13 TCP_MISS/403 1139 GET http://pypi.org/simple/openai/ - HIER_DIRECT/151.101.64.223 text/plain"
+        ]
+      },
+      "detector": {
+        "alerts": 9,
+        "services": [
+          "Anthropic API",
+          "Cohere API",
+          "DeepSeek API",
+          "Gemini API",
+          "Groq API",
+          "Inference API",
+          "Mistral API",
+          "OpenAI API",
+          "OpenRouter"
+        ],
+        "machines": [
+          "laptop-ana",
+          "laptop-ben",
+          "laptop-chen",
+          "laptop-dev"
+        ],
+        "false": 0,
+        "approved_flagged": 0,
+        "findings": [
+          {
+            "client": "172.31.77.11",
+            "machine": "laptop-ana",
+            "vendor": "Anthropic",
+            "service": "Anthropic API",
+            "category": "model API",
+            "hosts": [
+              "api.anthropic.com"
+            ],
+            "requests": 2,
+            "bytes": 10307,
+            "first_seen": "05:25:43",
+            "last_seen": "05:25:44",
+            "severity": "medium"
+          },
+          {
+            "client": "172.31.77.11",
+            "machine": "laptop-ana",
+            "vendor": "OpenAI",
+            "service": "OpenAI API",
+            "category": "model API",
+            "hosts": [
+              "api.openai.com"
+            ],
+            "requests": 4,
+            "bytes": 27060,
+            "first_seen": "05:25:41",
+            "last_seen": "05:25:43",
+            "severity": "high"
+          },
+          {
+            "client": "172.31.77.12",
+            "machine": "laptop-ben",
+            "vendor": "Cohere",
+            "service": "Cohere API",
+            "category": "model API",
+            "hosts": [
+              "api.cohere.com"
+            ],
+            "requests": 1,
+            "bytes": 7025,
+            "first_seen": "05:25:43",
+            "last_seen": "05:25:43",
+            "severity": "medium"
+          },
+          {
+            "client": "172.31.77.12",
+            "machine": "laptop-ben",
+            "vendor": "Google",
+            "service": "Gemini API",
+            "category": "model API",
+            "hosts": [
+              "generativelanguage.googleapis.com"
+            ],
+            "requests": 3,
+            "bytes": 21814,
+            "first_seen": "05:25:41",
+            "last_seen": "05:25:42",
+            "severity": "high"
+          },
+          {
+            "client": "172.31.77.13",
+            "machine": "laptop-chen",
+            "vendor": "Groq",
+            "service": "Groq API",
+            "category": "model API",
+            "hosts": [
+              "api.groq.com"
+            ],
+            "requests": 2,
+            "bytes": 11401,
+            "first_seen": "05:25:43",
+            "last_seen": "05:25:43",
+            "severity": "medium"
+          },
+          {
+            "client": "172.31.77.13",
+            "machine": "laptop-chen",
+            "vendor": "Mistral AI",
+            "service": "Mistral API",
+            "category": "model API",
+            "hosts": [
+              "api.mistral.ai"
+            ],
+            "requests": 2,
+            "bytes": 11089,
+            "first_seen": "05:25:42",
+            "last_seen": "05:25:42",
+            "severity": "medium"
+          },
+          {
+            "client": "172.31.77.13",
+            "machine": "laptop-chen",
+            "vendor": "OpenRouter",
+            "service": "OpenRouter",
+            "category": "model API",
+            "hosts": [
+              "openrouter.ai"
+            ],
+            "requests": 1,
+            "bytes": 6320,
+            "first_seen": "05:25:43",
+            "last_seen": "05:25:43",
+            "severity": "medium"
+          },
+          {
+            "client": "172.31.77.14",
+            "machine": "laptop-dev",
+            "vendor": "DeepSeek",
+            "service": "DeepSeek API",
+            "category": "model API",
+            "hosts": [
+              "api.deepseek.com"
+            ],
+            "requests": 2,
+            "bytes": 13122,
+            "first_seen": "05:25:42",
+            "last_seen": "05:25:42",
+            "severity": "medium"
+          },
+          {
+            "client": "172.31.77.14",
+            "machine": "laptop-dev",
+            "vendor": "Hugging Face",
+            "service": "Inference API",
+            "category": "inference API",
+            "hosts": [
+              "api-inference.huggingface.co"
+            ],
+            "requests": 3,
+            "bytes": 0,
+            "first_seen": "05:25:43",
+            "last_seen": "05:25:43",
+            "severity": "high"
+          }
+        ],
+        "stats": {
+          "entries": 38,
+          "approved_ai": 8,
+          "not_ai": 10,
+          "unapproved_ai": 20
+        }
+      }
+    },
+    "client_side_status": {
+      "laptop-ana": [
+        {
+          "url": "https://api.openai.com/v1/models",
+          "status": 401
+        },
+        {
+          "url": "https://api.openai.com/v1/models",
+          "status": 401
+        },
+        {
+          "url": "https://api.openai.com/v1/models",
+          "status": 401
+        },
+        {
+          "url": "https://api.openai.com/v1/models",
+          "status": 401
+        },
+        {
+          "url": "https://api.anthropic.com/v1/models",
+          "status": 401
+        },
+        {
+          "url": "https://api.anthropic.com/v1/models",
+          "status": 401
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Freight_transport",
+          "status": 200
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Freight_transport",
+          "status": 200
+        }
+      ],
+      "laptop-ben": [
+        {
+          "url": "https://generativelanguage.googleapis.com/v1beta/models",
+          "status": 403
+        },
+        {
+          "url": "https://generativelanguage.googleapis.com/v1beta/models",
+          "status": 403
+        },
+        {
+          "url": "https://generativelanguage.googleapis.com/v1beta/models",
+          "status": 403
+        },
+        {
+          "url": "https://api.cohere.com/v1/models",
+          "status": 401
+        },
+        {
+          "url": "https://github.com/",
+          "status": 200
+        }
+      ],
+      "laptop-chen": [
+        {
+          "url": "https://api.mistral.ai/v1/models",
+          "status": 401
+        },
+        {
+          "url": "https://api.mistral.ai/v1/models",
+          "status": 401
+        },
+        {
+          "url": "https://api.groq.com/openai/v1/models",
+          "status": 401
+        },
+        {
+          "url": "https://api.groq.com/openai/v1/models",
+          "status": 401
+        },
+        {
+          "url": "https://openrouter.ai/api/v1/key",
+          "status": 401
+        },
+        {
+          "url": "http://pypi.org/simple/openai/",
+          "status": 403
+        },
+        {
+          "url": "https://bedrock-runtime.us-east-1.amazonaws.com/",
+          "status": 404
+        },
+        {
+          "url": "https://bedrock-runtime.us-east-1.amazonaws.com/",
+          "status": 404
+        }
+      ],
+      "laptop-dev": [
+        {
+          "url": "https://api.deepseek.com/models",
+          "status": 401
+        },
+        {
+          "url": "https://api.deepseek.com/models",
+          "status": 401
+        },
+        {
+          "url": "https://api-inference.huggingface.co/models/gpt2",
+          "status": "URLError"
+        },
+        {
+          "url": "https://api-inference.huggingface.co/models/gpt2",
+          "status": "URLError"
+        },
+        {
+          "url": "https://api-inference.huggingface.co/models/gpt2",
+          "status": "URLError"
+        },
+        {
+          "url": "https://bedrock-runtime.us-east-1.amazonaws.com/",
+          "status": 404
+        },
+        {
+          "url": "https://bedrock-runtime.us-east-1.amazonaws.com/",
+          "status": 404
+        },
+        {
+          "url": "https://bedrock-runtime.us-east-1.amazonaws.com/",
+          "status": 404
+        },
+        {
+          "url": "https://pypi.org/simple/requests/",
+          "status": 200
+        }
+      ],
+      "laptop-eve": [
+        {
+          "url": "https://bedrock-runtime.us-east-1.amazonaws.com/",
+          "status": 404
+        },
+        {
+          "url": "https://bedrock-runtime.us-east-1.amazonaws.com/",
+          "status": 404
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Invoice",
+          "status": 200
+        },
+        {
+          "url": "https://github.com/",
+          "status": 200
+        }
+      ],
+      "build-server": [
+        {
+          "url": "https://pypi.org/simple/requests/",
+          "status": 200
+        },
+        {
+          "url": "https://pypi.org/simple/requests/",
+          "status": 200
+        },
+        {
+          "url": "https://github.com/",
+          "status": 200
+        },
+        {
+          "url": "https://bedrock-runtime.us-east-1.amazonaws.com/",
+          "status": 404
+        }
+      ]
+    },
+    "squid_image": "ubuntu/squid",
+    "client_image": "python:3.12-alpine"
+  },
+  "columns": [
+    [
+      "none",
+      "No detector"
+    ],
+    [
+      "grep",
+      "grep for openai or chatgpt"
+    ],
+    [
+      "detector",
+      "Shadow AI detector"
+    ]
+  ]
+}

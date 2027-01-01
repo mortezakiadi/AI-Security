@@ -1,0 +1,48 @@
+# The machines in the demo. Each one is a python:3.12-alpine container with a
+# fixed IP on the private Docker network 172.31.77.0/24. 'requests' is what the
+# container really asks for (url, how many times). We wrote this plan ourselves.
+laptop-ana:
+  ip: 172.31.77.11
+  team: marketing
+  requests:
+    - [https://api.openai.com/v1/models, 4]
+    - [https://api.anthropic.com/v1/models, 2]
+    - [https://en.wikipedia.org/wiki/Freight_transport, 2]
+laptop-ben:
+  ip: 172.31.77.12
+  team: sales
+  requests:
+    - [https://generativelanguage.googleapis.com/v1beta/models, 3]
+    - [https://api.cohere.com/v1/models, 1]
+    - [https://github.com/, 1]
+laptop-chen:
+  ip: 172.31.77.13
+  team: engineering
+  requests:
+    - [https://api.mistral.ai/v1/models, 2]
+    - [https://api.groq.com/openai/v1/models, 2]
+    - [https://openrouter.ai/api/v1/key, 1]
+    - [http://pypi.org/simple/openai/, 1]
+    - [https://bedrock-runtime.us-east-1.amazonaws.com/, 2]
+laptop-dev:
+  ip: 172.31.77.14
+  team: data science
+  requests:
+    - [https://api.deepseek.com/models, 2]
+    - [https://api-inference.huggingface.co/models/gpt2, 3]
+    - [https://bedrock-runtime.us-east-1.amazonaws.com/, 3]
+    - [https://pypi.org/simple/requests/, 1]
+laptop-eve:
+  ip: 172.31.77.15
+  team: finance
+  requests:
+    - [https://bedrock-runtime.us-east-1.amazonaws.com/, 2]
+    - [https://en.wikipedia.org/wiki/Invoice, 1]
+    - [https://github.com/, 1]
+build-server:
+  ip: 172.31.77.20
+  team: platform
+  requests:
+    - [https://pypi.org/simple/requests/, 2]
+    - [https://github.com/, 1]
+    - [https://bedrock-runtime.us-east-1.amazonaws.com/, 1]

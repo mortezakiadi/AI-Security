@@ -1,0 +1,179 @@
+# Shadow AI detector
+
+## What problem this solves
+
+**Shadow AI** means employees using AI services that the company has not approved. A
+typical case is someone pasting a customer contract into a chatbot or calling a model
+API from a script with a personal key. The company has no contract with that provider,
+does not know what data left, and cannot delete it later.
+
+Most companies send their web traffic through a **proxy**: a server that makes web
+requests on behalf of the machines inside the network. The proxy writes a **log**, a text
+file with one line per request: when it happened, which machine asked, which site it went
+to and how many bytes moved. So the evidence of shadow AI is usually already there. It is
+just buried among thousands of ordinary lines.
+
+This project reads a real proxy log and reports which machines called AI services that
+are not on the approved list, which services, how often, and when.
+
+One detail shapes everything here. For an HTTPS request the machine first asks the proxy
+to open a tunnel with a **CONNECT** request, such as `CONNECT api.openai.com:443`. After
+that the traffic is encrypted, so the proxy never sees the page address or the content.
+The log only holds the host name, the byte counts and the timing. The detector works from
+the host name.
+
+## Animation
+
+![Requests from the machine containers passing through squid into the log and the detector](images/animation.gif)
+
+## Architecture
+
+![Architecture of the capture and the detector](images/architecture.png)
+
+## Flow
+
+![How one log line is checked](images/flow.png)
+
+## How to run it
+
+From the repo root, with Docker running:
+
+1. `.venv/bin/python -m pytest projects/07-shadow-ai-detector -q` runs the tests. The
+   Docker test starts squid and one container, and is skipped when Docker is not running.
+2. `.venv/bin/python projects/07-shadow-ai-detector/demo/run_demo.py` captures new
+   traffic and analyses it. It needs internet access.
+3. `.venv/bin/python scripts/render_results.py projects/07-shadow-ai-detector` copies
+   the numbers into this README.
+
+No model is needed for this project.
+
+## The real run
+
+All the traffic in the log was made by our own containers on this laptop:
+
+- **squid** is a widely used open-source proxy. The demo runs it from the `ubuntu/squid`
+  image on a private Docker network, `172.31.77.0/24`, with the settings in
+  `docker/squid.conf`. It writes its log in squid's own format to a mounted folder.
+- Six `python:3.12-alpine` containers stand in for six machines of a made-up company:
+  `laptop-ana` (marketing), `laptop-ben` (sales), `laptop-chen` (engineering),
+  `laptop-dev` (data science), `laptop-eve` (finance) and `build-server`. Each has a
+  fixed address on the network. `data/clients.yaml` lists what each one requests. We
+  wrote that plan ourselves.
+- Each container runs `docker/client.py`, which makes its requests through squid.
+  No request carries a key. So the AI services answered with an error such as 401
+  (not signed in), 403 or 404, no account was used, and nothing was billed. The answers
+  each container got are saved in `results/results.json`.
+- The machines called the company's approved service, Amazon Bedrock in `us-east-1`,
+  nine AI services that are not approved (OpenAI, Anthropic, Google Gemini, Mistral,
+  Groq, OpenRouter, Cohere, DeepSeek and Hugging Face), and ordinary sites (Wikipedia,
+  GitHub and PyPI).
+- `laptop-eve` and `build-server` only used the approved service and ordinary sites.
+- `laptop-chen` also fetched `http://pypi.org/simple/openai/` without HTTPS. That is a
+  download page for the OpenAI Python library. It is ordinary developer traffic, and it
+  is the one line in the log where a full address is visible.
+- The old Hugging Face inference host name no longer resolves, so squid could not open
+  those tunnels and logged an error with 0 bytes. The attempts are still in the log, and
+  an attempt is what a security team wants to know about.
+
+When the containers finish, the demo stops squid, removes the containers and the
+network, and keeps the log as `results/access.log`. The log holds only the containers'
+private addresses and the public addresses of the sites they reached.
+
+The same log is then read three ways:
+
+- **No detector:** nobody reads the log, which is the usual case.
+- **A naive grep:** search the log for the words `openai` or `chatgpt`.
+- **The detector** in `shadow_ai/`.
+
+Without a detector and with the grep, yellow lines are real AI calls the grep found and
+the red line is its false alert:
+
+![Console of the log with no detector and the grep](images/screenshot-before.png)
+
+The detector's report on the same log:
+
+![Console of the detector's report](images/screenshot-after.png)
+
+![Bar chart of the results](images/chart.png)
+
+<!-- RESULTS:START -->
+
+| What we measured | No detector | grep for openai or chatgpt | Shadow AI detector |
+|---|---|---|---|
+| Unapproved AI services found (of 9) | 0 | 1 | 9 |
+| Machines using them found (of 4) | 0 | 1 | 4 |
+| Alerts raised | 0 | 5 | 9 |
+| False alerts on approved or normal traffic | 0 | 1 | 0 |
+| Approved Bedrock requests reported (of 8) | 0 | 0 | 0 |
+
+**Result:** On a real squid log of 38 requests from 6 containers, no detector raised 0 alerts, a grep for 'openai' or 'chatgpt' found 1 of 9 unapproved AI services with 1 false alert, and the detector found 9 of 9 on 4 of 4 machines with 0 false alerts.
+
+<sub>temperature 0, seed 7, run on 2027-01-01T05:26:04+00:00, command `python projects/07-shadow-ai-detector/demo/run_demo.py`.</sub>
+
+<!-- RESULTS:END -->
+
+What the numbers show:
+
+- The grep only knows one vendor's name, so it found the OpenAI API and missed the other
+  eight services. Four of its five matches were `laptop-ana`'s OpenAI calls. The fifth
+  was the PyPI library page, which is not an AI service at all.
+- The grep also missed Groq completely, even though Groq's address contains
+  `/openai/v1/models`. That path is inside the encrypted tunnel, so it never reaches the
+  log.
+- The detector found all 9 unapproved services on all 4 machines that used them. It
+  raised one alert per machine and service, 9 in total, and none for `laptop-eve` or
+  `build-server`.
+- The 8 requests to the approved Bedrock endpoint were counted and not reported.
+
+## How it works
+
+`shadow_ai/parse.py` reads squid's native log format. Each line has the time, how long
+the request took, the client address, squid's result and the HTTP status, the bytes sent
+to the client, the method, and the address. For CONNECT the address is `host:port`.
+
+`shadow_ai/catalog.py` holds a **catalogue**: a list of 21 AI services, each with its
+vendor, a category (model API, chat app or inference API) and its host names. A name like
+`openai.com` also matches any name that ends in `.openai.com`. A name with `*`, such as
+`bedrock-runtime.*.amazonaws.com`, matches any region. The approved list,
+`data/approved.yaml`, works the same way and names exactly one host.
+
+`shadow_ai/detect.py` looks up each line's host in the catalogue. Ordinary hosts and
+approved hosts are counted and skipped. Every other AI host is added to a **finding**
+for that client address and service, which keeps the number of requests, the bytes, and
+the first and last time seen. A finding with 3 or more requests is marked high, the
+rest medium. The same file holds the naive grep used for comparison.
+
+`shadow_ai/report.py` turns findings into rows with the machine name from the inventory
+in `data/clients.yaml`.
+
+`shadow_ai/capture.py` starts squid and the machine containers, waits for them, stops
+squid and removes everything. It is used by the demo and by the Docker test.
+
+## Limits
+
+- The detector only knows the services in its catalogue. A new provider, or a company's
+  own AI tool on a general cloud host, will not be found until someone adds it.
+- It sees host names only. It cannot tell a harmless call from one that uploaded a
+  customer file, though the byte counts give a hint.
+- Traffic that skips the proxy is invisible: a phone on mobile data, a home network, or
+  a VPN to somewhere else.
+- A client address is not a person. On a real network, addresses change, and the report
+  needs the DHCP records of the time to name the machine.
+- The severity rule is a simple count. A real team would weigh the data category and the
+  user's role too.
+- Our traffic is small and planned. A real proxy log has millions of lines and many
+  unknown hosts.
+
+## Tests
+
+`tests/test_shadow_ai.py` needs neither Docker nor a network. It checks parsing of a
+CONNECT line, a plain HTTP line, a failed tunnel and junk lines; catalogue matches for
+eight hosts, including wildcard ones; that look-alikes such as `notopenai.com` and
+`openai.com.evil.test` are not matched; that the approved list is exact to the region;
+the grouping, byte counts, first and last seen and severity of findings; what the naive
+grep does and does not catch; the machine names in the report; and that the committed log
+only holds addresses from the demo network.
+
+`tests/test_docker_smoke.py` starts the real squid and one container, makes two requests
+and checks that both appear in the log and only the OpenAI one is reported. It is skipped
+when Docker is not running.
