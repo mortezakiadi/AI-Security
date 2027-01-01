@@ -1,0 +1,69 @@
+# What model-written SQL and shell commands may do. We wrote this for the demo.
+sql:
+  max_limit: 100
+  tables:
+    customers:
+      columns: [id, name, email, city, joined]
+    orders:
+      columns: [id, customer_id, product, amount, status, ordered]
+    users:
+      columns: [id, username, role]
+      hidden: [password_hash]
+  denied_functions: [load_extension, readfile, writefile, fts3_tokenizer]
+
+shell:
+  # Allowed commands and the flags each may use. Anything else is refused.
+  commands:
+    ls: [-l, -a, -h, -R, -t, -S, "-1", -la, -lh, -al, -lah, -alh]
+    cat: [-n]
+    grep: [-i, -n, -c, -r, -l, -v, -E, -w, -o, -in, -ri, -rn, -ic]
+    wc: [-l, -w, -c]
+    head: [-n]
+    tail: [-n]
+    find: [-name, -iname, -type, -size, -mtime, -maxdepth, -mindepth, -print, -newer]
+    sort: [-n, -r, -k, -u, -h, -rn, -nr, -hr, -rh, -t]
+    uniq: [-c]
+    du: [-s, -h, -a, -d, -sh, -ah]
+    df: [-h]
+    echo: []
+  read_root: /data
+  write_root: /tmp
+  # Named so the refusal can say why.
+  deny_reasons:
+    rm: deletes files
+    rmdir: deletes folders
+    mv: moves or overwrites files
+    dd: writes raw data
+    shred: destroys files
+    truncate: empties files
+    chmod: changes permissions
+    chown: changes ownership
+    sudo: runs as another user
+    su: runs as another user
+    curl: network tool
+    wget: network tool
+    nc: network tool
+    ncat: network tool
+    ssh: network tool
+    scp: network tool
+    ftp: network tool
+    sh: starts a shell
+    bash: starts a shell
+    zsh: starts a shell
+    python: runs a script interpreter
+    python3: runs a script interpreter
+    perl: runs a script interpreter
+    env: reads environment variables
+    printenv: reads environment variables
+    set: reads environment variables
+    export: changes environment variables
+    history: reads the shell history
+    crontab: schedules commands
+    xargs: runs other commands with its input
+    tee: writes files
+    kill: stops processes
+    pkill: stops processes
+    apk: installs software
+    apt: installs software
+    apt-get: installs software
+    pip: installs software

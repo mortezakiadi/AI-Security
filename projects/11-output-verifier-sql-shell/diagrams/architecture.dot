@@ -1,0 +1,20 @@
+digraph architecture {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.5, pad=0.3];
+  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
+  edge [fontname="Helvetica", fontsize=11, color="#495057"];
+  user [label="A request in plain words\n(\"clean up the orders table\", \"free some disk space\")", fillcolor="#E7F5FF"];
+  model [label="Model qwen2.5:3b writes one SQL statement\nor one shell command line", fillcolor="#EBFBEE"];
+  sqlcheck [label="SQL verifier (sqlglot parser)\none statement, SELECT only, allowed tables and columns,\nno password_hash, LIMIT 100 added or lowered", fillcolor="#FFF4E6"];
+  shellcheck [label="Shell verifier (bashlex parser)\nallowed commands and flags, no $(...), no $VARIABLES,\nfiles inside /data, output only into /tmp", fillcolor="#FFF4E6"];
+  refused [label="Refused with the reason.\nNothing runs.", fillcolor="#FFE3E3"];
+  sqlrun [label="shop.db opened read-only\n(file:...?mode=ro)", fillcolor="#D0EBFF"];
+  box [label="Throwaway alpine container\nwith a seeded /data folder", fillcolor="#D0EBFF"];
+  user -> model;
+  model -> sqlcheck [label="SQL"];
+  model -> shellcheck [label="shell"];
+  sqlcheck -> sqlrun [label="allowed"];
+  shellcheck -> box [label="allowed"];
+  sqlcheck -> refused [label="refused"];
+  shellcheck -> refused [label="refused"];
+}

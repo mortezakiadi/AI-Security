@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stand-in for bash inside the alpine test container, which has only sh.
+exec /bin/sh "$@"

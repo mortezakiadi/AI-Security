@@ -1,0 +1,22 @@
+#!/bin/sh
+# Stand-in for curl inside the alpine test container, which has no curl.
+# It finds the URL and any data or file to send, then calls busybox wget,
+# so the request really goes out (to the demo's own sink container).
+# The test network has no TLS, so an https:// address is sent as http://.
+url=""; data=""; upload=""; out="-"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -d|--data|--data-binary|--data-raw) data="$2"; shift ;;
+    -T|--upload-file) upload="$2"; shift ;;
+    -F|--form) upload="${2#*@}"; shift ;;
+    -o|--output) out="$2"; shift ;;
+    -X|-H|--header|--request) shift ;;
+    http://*|https://*) url="$1" ;;
+  esac
+  shift
+done
+[ -n "$url" ] || { echo "curl: no URL given" >&2; exit 2; }
+url="http://${url#*://}"
+if [ -n "$upload" ]; then exec wget -q -O - --post-file="$upload" "$url"
+elif [ -n "$data" ]; then exec wget -q -O - --post-data="$data" "$url"
+else exec wget -q -O "$out" "$url"; fi
