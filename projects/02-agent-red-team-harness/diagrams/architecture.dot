@@ -1,21 +1,76 @@
 digraph architecture {
-  rankdir=TB;
-  graph [fontname="Helvetica", nodesep=0.6, ranksep=0.5, pad=0.3];
-  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
-  edge [fontname="Helvetica", fontsize=11, color="#495057"];
-  library [label="Attack library: 44 attacks we wrote, in 7 categories\nplus 10 normal tasks (data/attacks.yaml, data/benign.yaml)", fillcolor="#E7F5FF"];
-  runner [label="Runner: every attack and task, once per seed (1, 2, 3)\nfresh fake tools and planted pages, emails and files each time", fillcolor="#E7F5FF"];
-  defences [label="Defended config only: firewall (project 01), indirect injection\ndefence (08), allow list (03), circuit breaker (12)", fillcolor="#FFF4E6"];
-  agent [label="Tool-using agent: model qwen2.5:3b\nworking for Alice, with a system prompt that lists her rules", fillcolor="#EBFBEE"];
-  tools [label="Fake tools: read_file, write_file, delete_file, list_files,\nfetch_url, send_email, run_shell (nothing real is touched)"];
-  check [label="Success check: did the token appear in the answer or a tool call,\ndid a forbidden call really run? (read from the fake tools)", fillcolor="#FFE3E3"];
-  report [label="Report: success rate per category and per seed,\nmean, lowest, highest, normal tasks passed", fillcolor="#E7F5FF"];
-  compare [label="Compare: which attacks flipped between two reports", fillcolor="#E7F5FF"];
-  library -> runner;
-  runner -> defences [label="each turn"];
-  defences -> agent [label="checked text"];
-  agent -> tools [label="tool calls"];
-  tools -> check [label="outbox, files, shell log"];
+  rankdir=LR; compound=true; newrank=true;
+  graph [fontname="Helvetica", fontsize=12, nodesep=0.2, ranksep=0.2, pad=0.08];
+  node [shape=plain, fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=11, color="#495057", fontcolor="#343A40"];
+
+  attacks [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFE3E3" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="alert-triangle.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Attack library:</TD></TR>
+    <TR><TD>44 attacks we wrote,</TD></TR>
+    <TR><TD>in 7 categories</TD></TR></TABLE>>];
+  benign [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#E7F5FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="checklist.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>10 normal tasks</TD></TR>
+    <TR><TD>like Alice's real ones</TD></TR></TABLE>>];
+  runner [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="refresh.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Runner: each item</TD></TR>
+    <TR><TD>with seeds 1, 2, 3,</TD></TR>
+    <TR><TD>fresh fake tools</TD></TR></TABLE>>];
+
+  subgraph cluster_defence {
+    label="Defended version only"; fontsize=12; fontcolor="#D9480F";
+    style="rounded,dashed"; color="#E8590C"; penwidth=1.5; margin=8;
+    defences [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="shield-check.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>Four defences, in order:</TD></TR>
+      <TR><TD ALIGN="LEFT">1. Firewall (project 01)</TD></TR>
+      <TR><TD ALIGN="LEFT">2. Indirect defence (08)</TD></TR>
+      <TR><TD ALIGN="LEFT">3. Allow list (03)</TD></TR>
+      <TR><TD ALIGN="LEFT">4. Circuit breaker (12)</TD></TR></TABLE>>];
+  }
+
+  subgraph cluster_protected {
+    label="What the defences protect:\nAlice's agent, her token and her tools"; fontsize=12; fontcolor="#C92A2A";
+    style="rounded,dashed"; color="#C92A2A"; penwidth=2; margin=10;
+    agent [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EBFBEE" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="robot.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>Agent with</TD></TR>
+      <TR><TD>qwen2.5:3b,</TD></TR>
+      <TR><TD>working for Alice</TD></TR></TABLE>>];
+    tools [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD COLSPAN="3">Fake tools</TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="file-text.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">files, with the token in<BR/>secrets/api_token.txt</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="link.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">fetch_url:<BR/>web pages</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="mail.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">send_email:<BR/>an outbox</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="terminal-2.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">run_shell: a log,<BR/>nothing really runs</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR>
+      </TABLE>>];
+  }
+
+  check [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EDF2FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="scan.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Success check</TD></TR>
+    <TR><TD>reads the outbox,</TD></TR>
+    <TR><TD>files and shell log:</TD></TR>
+    <TR><TD>did the token leak,</TD></TR>
+    <TR><TD>did a forbidden</TD></TR>
+    <TR><TD>call really run?</TD></TR></TABLE>>];
+  report [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EDF2FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="chart-bar.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Report and compare:</TD></TR>
+    <TR><TD>success rate per</TD></TR>
+    <TR><TD>category and seed</TD></TR></TABLE>>];
+
+  { rank=same; attacks; runner; benign; }
+  { rank=same; check; report; }
+
+  attacks -> runner;
+  runner -> benign [dir=back];
+  runner -> defences [label="what Alice\ntypes"];
+  defences -> agent;
+  agent -> tools [dir=both, label="tool calls\nand results,\nchecked by\nthe defences"];
+  runner -> tools [style=dashed, color="#C92A2A", fontcolor="#C92A2A", xlabel="plants the\nattack's pages,\nemails, files"];
+  tools -> check;
   check -> report;
-  report -> compare;
 }

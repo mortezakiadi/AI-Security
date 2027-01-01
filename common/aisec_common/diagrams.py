@@ -28,12 +28,33 @@ def pad_edge_labels(dot_source: str) -> str:
     return _EDGE_LABEL.sub(pad, dot_source)
 
 
+ICON_DIR = Path(__file__).resolve().parents[2] / "docs" / "assets" / "icons"
+_ICON_REF = re.compile(r'(?:SRC|image)="([\w-]+)\.svg"')
+_ICON_COLOUR = "#343A40"
+_IMAGE_ERRORS = ("No or improper image", "was not found")
+def _stage_icons(dot_source: str, folder: Path):
+    """Copy every icon the graph names into folder, in a form Graphviz accepts.
+    Graphviz only reads the Tabler SVGs when they start with an XML line. The
+    icons draw in currentColor, which Graphviz does not know, so it is set to grey.
+    """
+    for name in sorted(set(_ICON_REF.findall(dot_source))):
+        src = ICON_DIR / f"{name}.svg"
+        if not src.is_file():
+            raise FileNotFoundError(f"icon {name}.svg is not in {ICON_DIR}")
+        svg = src.read_text().replace("currentColor", _ICON_COLOUR)
+        (folder / f"{name}.svg").write_text('<?xml version="1.0" encoding="UTF-8"?>\n' + svg)
 def render_source(dot_source: str, png_path, dpi=160):
     dot_source = pad_edge_labels(dot_source)
     png_path = Path(png_path)
     png_path.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["dot", "-Tpng", f"-Gdpi={dpi}", "-o", str(png_path)],
-                   input=dot_source.encode(), check=True)
+    with tempfile.TemporaryDirectory(prefix="icons-") as tmp:
+        _stage_icons(dot_source, Path(tmp))
+        done = subprocess.run(["dot", "-Tpng", f"-Gdpi={dpi}", f"-Gimagepath={tmp}", "-o", str(png_path)],
+                              input=dot_source.encode(), check=True, capture_output=True)
+    # dot only warns about a missing or unreadable image and still exits 0.
+    err = done.stderr.decode(errors="replace")
+    if any(e in err for e in _IMAGE_ERRORS):
+        raise RuntimeError(f"Graphviz could not draw an image: {err.strip()}")
     return png_path
 
 
