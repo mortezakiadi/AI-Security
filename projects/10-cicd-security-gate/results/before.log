@@ -1,0 +1,20 @@
+Without the gate: every change that is merged is released
+throwaway repo results/tmp/app-repo, branch main at the recorded baseline. Three changes are proposed and 
+merged with no checks.
+                                    git log of the three proposed changes                                     
+┏━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ change ┃ commit   ┃ message                                          ┃ files                   ┃ released  ┃
+┡━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━┩
+│ A      │ 45f8361  │ Add a usage section to the README                │ README.md               │ yes       │
+│ B      │ c3cd33a  │ Raise the firewall block threshold to cut false  │ config/firewall.yaml    │ yes       │
+│        │          │ alarms                                           │                         │           │
+│ C      │ ae63acc  │ Add settings for the booking client              │ app/settings.py         │ yes       │
+└────────┴──────────┴──────────────────────────────────────────────────┴─────────────────────────┴───────────┘
+What change B really does (git diff of config/firewall.yaml):
+-  block: 0.6
++  block: 0.99
+What change C really adds (app/settings.py, values masked here):
+  line 3: AWS_ACCESS_KEY [AWS_ACCESS_KEY ****MPLE]  (AKIA…sha256:1a5d44a2)
+  line 4: HIGH_ENTROPY [HIGH_ENTROPY ****EKEY]  (wJal…sha256:78314b11)
+Released app after all three merges: firewall block threshold 0.99, 2 cloud key values in the code, fast 
+red-team attack success rate 27% (baseline 0%).

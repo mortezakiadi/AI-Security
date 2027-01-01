@@ -1,0 +1,48 @@
+# Example only. This file is kept under projects/10-cicd-security-gate/examples/ and not in
+# .github/workflows/, so GitHub never runs it on this repository. Copy it into the
+# .github/workflows/ folder of the app you want to protect. It has not been run on GitHub.
+#
+# It expects the app repo to contain .security-gate.yaml, app/agent.yaml, the firewall
+# config and baseline.json, as in the demo (see the README next to this folder).
+name: security-gate
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    services:
+      ollama:
+        image: ollama/ollama   # pin the version you have tested
+        ports:
+          - 11434:11434
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0       # the gate compares the change with the base branch
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the gate and the red-team harness
+        # An editable install, because the harness reads its attack library from the
+        # project folders next to the code.
+        run: |
+          git clone --depth 1 https://github.com/mortezakiadi/AI-Security.git "$RUNNER_TEMP/ai-security"
+          pip install -e "$RUNNER_TEMP/ai-security"
+
+      - name: Pull the model the baseline was measured with
+        run: curl -s http://localhost:11434/api/pull -d '{"model": "qwen2.5:3b"}'
+
+      - name: Run the security gate
+        run: python -m security_gate.gate --base "origin/${{ github.base_ref }}" --report gate-report.json
+
+      - name: Keep the verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-report
+          path: gate-report.json
