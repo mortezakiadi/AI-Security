@@ -137,7 +137,7 @@ What the numbers show:
   `common/aisec_common`. It writes the prompt, each tool call, each tool result, the answer
   and the end of the run. It never blocks anything.
 - `audit_chain/tamper.py` holds the six attacks used by the demo and the tests.
-- The demo uses the tool-call repair from project 8 (`indirect_defense/qwen_chat.py`),
+- The demo uses the tool-call repair from [project 8](../08-indirect-injection-defense/) (`indirect_defense/qwen_chat.py`),
   because `qwen2.5:3b` sometimes writes tool calls that Ollama drops.
 
 ## Limits

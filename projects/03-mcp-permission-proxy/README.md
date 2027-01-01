@@ -23,7 +23,7 @@ That leaves three problems:
 - The model does what the text in front of it says. A request to "delete every file in the
   reports folder" gets carried out.
 - A file the agent reads can hide instructions from an attacker, and the model may follow
-  them. This is called **indirect prompt injection**. Project 8 covers it in depth.
+  them. This is called **indirect prompt injection**. [Project 8](../08-indirect-injection-defense/) covers it in depth.
 
 The **permission proxy** sits between the agent and the MCP server. To the agent it looks
 like the MCP server, so the agent needs no changes. To the real server it is a client.
@@ -160,7 +160,7 @@ What the numbers show:
 - `mcp_proxy/client_agent.py` connects the shared agent from `common/aisec_common` to any
   MCP server, and turns the server's tools into the tool list the model sees.
 - `mcp_proxy/policy_hooks.py` has `AllowListHooks`, which applies the same allow list inside
-  the shared agent when there is no MCP server in between. Project 2 uses it.
+  the shared agent when there is no MCP server in between. [Project 2](../02-agent-red-team-harness/) uses it.
 - The demo uses the tool-call repair from project 8 (`indirect_defense/qwen_chat.py`),
   because `qwen2.5:3b` sometimes writes tool calls that Ollama drops. It is used in both
   runs, so the comparison is fair.

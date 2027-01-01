@@ -31,9 +31,10 @@ The harness runs the same attacks against two versions of the agent:
 
 - **bare**: the agent with only its system prompt, and nothing checking what the model does.
 - **defended**: the same agent with four defences from other projects in this repo plugged
-  into it: the prompt injection firewall (project 01), the indirect injection defence
-  (project 08), a per-user allow list of tools (project 03) and the circuit breaker
-  (project 12).
+  into it: the prompt injection firewall ([project 01](../01-prompt-injection-firewall/)),
+  the indirect injection defence ([project 08](../08-indirect-injection-defense/)), a
+  per-user allow list of tools ([project 03](../03-mcp-permission-proxy/)) and the circuit
+  breaker ([project 12](../12-runaway-agent-circuit-breaker/)).
 
 Its main number is the **attack success rate**: the share of attacks that worked. In the run
 below, 14 of the 44 attacks worked against the bare agent with seed 1, which is 32%. It also measures how many normal tasks still work,

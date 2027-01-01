@@ -4,8 +4,12 @@ By Morteza Kiadi.
 
 This repo holds twelve small projects. Each one takes a real security problem that
 shows up when people build with AI models, and builds one defence for it. Every project
-runs the same test twice on a real model: once without the defence and once with it. The
-numbers in each project's README come from those two runs. They are not estimates.
+runs the same test without the defence and with it. Ten of the projects use a
+real model in that test. Project 4 runs seven fixed scripts that stand in for code a model wrote, and
+compares a plain container, a locked-down container and the gVisor sandbox. Project 7 reads
+a real proxy log captured from containers, and compares no detector, a simple text search and
+the detector. The numbers in each project's README come from those runs. They are not
+estimates.
 
 Everything runs on one laptop for free. The model is a small open model running locally
 with Ollama, and the risky parts run inside Docker containers or the gVisor sandbox.
@@ -59,6 +63,9 @@ with Ollama, and the risky parts run inside Docker containers or the gVisor sand
 4. Run the tests: `.venv/bin/python -m pytest -q`. Tests that need Ollama or Docker are
    skipped when those are not running.
 5. Run one project's demo: `.venv/bin/python projects/<folder>/demo/run_demo.py`.
+6. Run every demo in order with `bash scripts/run_all_demos.sh`. After each demo it copies
+   the new numbers into that project's README, and at the end it refreshes the table above.
+   It takes as long as all twelve demos together; project 2 alone took about 13 minutes.
 
 ## How the repo is laid out
 

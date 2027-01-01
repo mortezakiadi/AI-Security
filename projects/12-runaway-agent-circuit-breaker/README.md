@@ -142,7 +142,7 @@ What the numbers show:
   agent from `common/aisec_common`. It refuses the tool call that crosses a limit and then
   stops the run. `BreakerHooks.from_config()` reads `data/limits.yaml`.
 - The breaker takes its clock as an argument, so the tests can move time forward by hand.
-- The demo uses the tool-call repair from project 8 (`indirect_defense/qwen_chat.py`),
+- The demo uses the tool-call repair from [project 8](../08-indirect-injection-defense/) (`indirect_defense/qwen_chat.py`),
   because `qwen2.5:3b` sometimes writes tool calls that Ollama drops. It is used in both
   runs, so the comparison is fair.
 

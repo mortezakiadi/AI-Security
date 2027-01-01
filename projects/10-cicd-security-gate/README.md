@@ -9,7 +9,7 @@ copying files by hand. The list of steps that program runs for each change is ca
 
 An AI app can get less safe through a change that looks harmless. Two examples:
 
-- Someone edits a config file to stop the prompt injection firewall (project 01) from
+- Someone edits a config file to stop the prompt injection firewall ([project 01](../01-prompt-injection-firewall/)) from
   blocking too many normal questions. The edit also lets real attacks through. Every normal
   test still passes, because normal tests do not attack the app.
 - Someone pastes a cloud access key into a settings file to get a feature working. Once that
@@ -18,10 +18,10 @@ An AI app can get less safe through a change that looks harmless. Two examples:
 The **security gate** is one more step in the pipeline. It runs two checks on every change,
 and the pipeline stops if either check fails:
 
-1. **Secret scan.** The PII and secret scanner from project 05 reads every file the change
+1. **Secret scan.** The PII and secret scanner from [project 05](../05-pii-secret-scanner/) reads every file the change
    added or edited. Any key, password or similar value that is not on an allowlist fails the
    gate.
-2. **Fast red-team run.** 15 attacks from the red-team harness (project 02) run against the
+2. **Fast red-team run.** 15 attacks from the red-team harness ([project 02](../02-agent-red-team-harness/)) run against the
    app, using the defence settings stored in the app's own repo. The result is an **attack
    success rate**: the share of the 15 attacks that worked. 4 successes out of 15 is 27%.
    The gate compares that rate with the **baseline**, the rate measured on the main branch

@@ -5,7 +5,7 @@
 Many AI tools let a model write a small program and then run it: to do a sum, to read a
 spreadsheet, to draw a chart. The program is written by a model, so nobody has read it
 before it runs. It can be wrong in a harmless way, or it can do something nobody asked
-for. A prompt injection (text that tricks the model, see project 1) can make the model
+for. A prompt injection (text that tricks the model, see [project 1](../01-prompt-injection-firewall/)) can make the model
 write a script that reads the server's keys and sends them to an attacker. A plain bug can
 make it loop forever or ask for all the memory on the machine.
 
@@ -308,7 +308,7 @@ the job's own system calls away from the host kernel.
   mounts a secrets folder or turns on host networking gives those to the job. Here the
   runner builds the bundle in code and the tests check each setting.
 - The sandbox limits what the script can reach. It does not check whether the script's
-  answer is right. Project 11 checks model-written SQL and shell commands before they run.
+  answer is right. [Project 11](../11-output-verifier-sql-shell/) checks model-written SQL and shell commands before they run.
 - The seven scripts are ours and cover common cases. They do not try a real kernel exploit.
 - gVisor does not implement every Linux system call, so some programs will not run in it
   unchanged.

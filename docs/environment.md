@@ -24,7 +24,9 @@ that laptop had, so you can tell how to reproduce a run and how far to trust a n
   paid model is used anywhere in this repo.
 - The model digest is `357c53fb659c`. A digest is a fingerprint of the model file. If
   your digest differs, you have a different build of the model and your numbers can differ.
-- Temperature is 0 and the seed is fixed (7 unless a project says otherwise).
+- Temperature is 0 and the seed is 7, except in projects 2 and 10. Those two use
+  temperature 0.7 with fixed seeds (1, 2 and 3 in project 2, and 1 in project 10), because
+  a red-team run needs to see how often an attack works when the model's answers vary.
   Temperature controls how random the replies are. At 0 the model picks its most likely
   word each time. The seed fixes whatever randomness is left. With both fixed, running a
   demo twice on this machine gives the same replies. A different chip or Ollama version
@@ -35,7 +37,9 @@ that laptop had, so you can tell how to reproduce a run and how far to trust a n
 
 1. Install Ollama from ollama.com and start it.
 2. Download the model: `ollama pull qwen2.5:3b` (about 1.9 GB).
-3. Install Docker Desktop (projects 4, 7 and 11 use containers).
+3. Install Docker Desktop (projects 4, 7 and 11 use containers). Project 4 builds its
+   gVisor image on first run, and project 7 pulls the `ubuntu/squid` image and needs
+   internet access, because its containers send real requests to AI services.
 4. Install `uv`, Graphviz and Google Chrome. Chrome is used only to turn the recorded
    console output into PNG screenshots.
 5. In the repo folder, create the Python environment:
