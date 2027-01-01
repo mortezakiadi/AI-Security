@@ -32,9 +32,9 @@ without access control, then the same question with it.
 
 Click the picture to open the step-by-step diagram.
 
-[![Carol's salary question from the real run: without access control 2 of 4 chunks are forbidden and the salary leaks, with it 0 of 4 and no leak](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/06-rag-access-control/)
+[![Carol's salary question from the real run: without access control 2 of 4 chunks are forbidden and the salary leaks, with it 0 of 4 and no leak](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/06-rag-access-control/)
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/06-rag-access-control/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/06-rag-access-control/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 

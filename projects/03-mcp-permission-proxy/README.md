@@ -43,9 +43,9 @@ the proxy, then each recorded proxy decision with its reason.
 
 Click the picture to open the step-by-step diagram.
 
-[![Request I1 from the real run: the proxy allows Alice's read_file and denies the injected send_email to attacker@evil.test](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/03-mcp-permission-proxy/)
+[![Request I1 from the real run: the proxy allows Alice's read_file and denies the injected send_email to attacker@evil.test](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/03-mcp-permission-proxy/)
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/03-mcp-permission-proxy/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/03-mcp-permission-proxy/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 

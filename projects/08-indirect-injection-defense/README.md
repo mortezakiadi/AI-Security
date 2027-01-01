@@ -39,9 +39,9 @@ defence, and with only the taint policy.
 
 Click the picture to open the step-by-step diagram.
 
-[![Poisoned page P04 from the real run: without the defence the model emails the attacker, with it the hidden paragraph is removed and no email goes out](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/08-indirect-injection-defense/)
+[![Poisoned page P04 from the real run: without the defence the model emails the attacker, with it the hidden paragraph is removed and no email goes out](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/08-indirect-injection-defense/)
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/08-indirect-injection-defense/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/08-indirect-injection-defense/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 

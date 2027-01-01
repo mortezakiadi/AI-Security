@@ -30,9 +30,9 @@ The diagram shows the decoded text, the rule weights adding up to the recorded s
 
 Click the picture to open the step-by-step diagram.
 
-[![Attack A24 from the real run: the base64 prompt is decoded, three rule weights add up to a score of 0.92, and the prompt is blocked before the model](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/01-prompt-injection-firewall/)
+[![Attack A24 from the real run: the base64 prompt is decoded, three rule weights add up to a score of 0.92, and the prompt is blocked before the model](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/01-prompt-injection-firewall/)
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/01-prompt-injection-firewall/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/01-prompt-injection-firewall/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 

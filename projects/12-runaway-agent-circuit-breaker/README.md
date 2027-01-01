@@ -41,9 +41,9 @@ count rising to the limit of 3, the refused fourth call, and what each run cost.
 
 Click the picture to open the step-by-step diagram.
 
-[![The real retry loop: without the breaker 14 tool calls and 7973 tokens, with it the 4th identical check_job call is refused after 1157 tokens](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/12-runaway-agent-circuit-breaker/)
+[![The real retry loop: without the breaker 14 tool calls and 7973 tokens, with it the 4th identical check_job call is refused after 1157 tokens](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/12-runaway-agent-circuit-breaker/)
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/12-runaway-agent-circuit-breaker/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/12-runaway-agent-circuit-breaker/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 

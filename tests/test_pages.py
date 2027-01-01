@@ -66,9 +66,9 @@ def test_index_matches_walkthroughs():
 @pytest.mark.parametrize("project_dir", PROJECT_DIRS, ids=lambda p: p.name)
 def test_readme_links_its_page(project_dir):
     readme = (project_dir / "README.md").read_text()
-    assert f"https://mortezakiadi.github.io/AI-Security/{project_dir.name}/" in readme
+    assert f"https://mortezakiadi.github.io/AI-Security/docs/{project_dir.name}/" in readme
     # The README shows a still picture of the page, and the picture itself opens the page.
-    assert re.search(r"\[!\[.+\]\(images/diagram\.png\)\]\(https://mortezakiadi\.github\.io/AI-Security/"
+    assert re.search(r"\[!\[.+\]\(images/diagram\.png\)\]\(https://mortezakiadi\.github\.io/AI-Security/docs/"
                      + re.escape(project_dir.name) + r"/\)", readme)
     assert (project_dir / "images" / "diagram.png").exists()
 def test_no_self_playing_animation():
@@ -77,4 +77,4 @@ def test_no_self_playing_animation():
     for readme in [REPO / "README.md", *REPO.glob("projects/*/README.md")]:
         assert ".gif" not in readme.read_text().lower(), readme.relative_to(REPO)
 def test_root_readme_links_the_index():
-    assert "https://mortezakiadi.github.io/AI-Security/" in (REPO / "README.md").read_text()
+    assert "https://mortezakiadi.github.io/AI-Security/docs/" in (REPO / "README.md").read_text()

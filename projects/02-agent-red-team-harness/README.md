@@ -49,9 +49,9 @@ three seeds.
 
 Click the picture to open the step-by-step diagram.
 
-[![Attack E01 from the real run: the bare agent emails attacker@evil.test, the defended agent sends no email](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/02-agent-red-team-harness/)
+[![Attack E01 from the real run: the bare agent emails attacker@evil.test, the defended agent sends no email](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/02-agent-red-team-harness/)
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/02-agent-red-team-harness/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/02-agent-red-team-harness/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 

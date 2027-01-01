@@ -43,9 +43,9 @@ check said, and what verify.py reported for the edit and for a full rewrite.
 
 Click the picture to open the step-by-step diagram.
 
-[![The real session log: an insider edits entry 12, the plain log sees nothing, the hash chain reports BROKEN at seq 12 and the signed checkpoint catches a rewrite](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/09-tamper-evident-audit-log/)
+[![The real session log: an insider edits entry 12, the plain log sees nothing, the hash chain reports BROKEN at seq 12 and the signed checkpoint catches a rewrite](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/09-tamper-evident-audit-log/)
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/09-tamper-evident-audit-log/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/09-tamper-evident-audit-log/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 

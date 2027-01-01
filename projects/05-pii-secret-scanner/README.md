@@ -29,9 +29,9 @@ check, the masked line that was stored, and a tracking number that fails the che
 
 Click the picture to open the step-by-step diagram.
 
-[![A payment log line from the real run: the card number passes the Luhn check and is stored as [CARD ****4444], while a tracking number is left alone](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/05-pii-secret-scanner/)
+[![A payment log line from the real run: the card number passes the Luhn check and is stored as [CARD ****4444], while a tracking number is left alone](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/05-pii-secret-scanner/)
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/05-pii-secret-scanner/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/05-pii-secret-scanner/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 

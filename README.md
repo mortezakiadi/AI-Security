@@ -36,7 +36,7 @@ with Ollama, and the risky parts run inside Docker containers or the gVisor sand
 ## The projects
 
 Each project also has an interactive diagram that walks through one recorded case one step
-at a time: [all twelve diagrams](https://mortezakiadi.github.io/AI-Security/).
+at a time: [all twelve diagrams](https://mortezakiadi.github.io/AI-Security/docs/).
 
 <!-- TABLE:START -->
 
