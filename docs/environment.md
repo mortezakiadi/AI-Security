@@ -1,14 +1,14 @@
-# The machine these results come from
+# The setup these results come from
 
-Every number in this repo comes from a real run on one laptop. This page says what
-that laptop had, so you can tell how to reproduce a run and how far to trust a number.
+Every number in this repo comes from a real run on one computer. This page says what
+that setup had, so you can tell how to reproduce a run and how far to trust a number.
 
 ## Hardware and system
 
-- An Apple MacBook with an M1 Pro chip and 32 GB of memory.
+- An Apple M1 Pro chip with 32 GB of memory.
 - macOS 26.
-- Docker Desktop 29.9.3. On a Mac, Docker runs containers inside a small Linux
-  virtual machine. Here that machine is Linux for 64-bit ARM chips (arm64).
+- Docker Desktop 29.9.3. On macOS, Docker runs containers inside a small Linux
+  virtual machine. Here that virtual machine is Linux for 64-bit ARM chips (arm64).
   A container is a process that the Linux kernel keeps apart from other processes,
   with its own files and its own view of the network.
 - The Linux virtual machine has no `/dev/kvm`. KVM is the Linux feature that lets a
@@ -29,15 +29,15 @@ that laptop had, so you can tell how to reproduce a run and how far to trust a n
   a red-team run needs to see how often an attack works when the model's answers vary.
   Temperature controls how random the replies are. At 0 the model picks its most likely
   word each time. The seed fixes whatever randomness is left. With both fixed, running a
-  demo twice on this machine gives the same replies. A different chip or Ollama version
+  demo twice on the same setup gives the same replies. A different chip or Ollama version
   can still change a few replies.
-- One model call takes about 4 seconds on this laptop.
+- One model call took about 4 seconds in our test runs.
 
 ## How to reproduce a run
 
 1. Install Ollama from ollama.com and start it.
 2. Download the model: `ollama pull qwen2.5:3b` (about 1.9 GB).
-3. Install Docker Desktop (projects 4, 7 and 11 use containers). Project 4 builds its
+3. Install Docker (projects 4, 7 and 11 use containers). Project 4 builds its
    gVisor image on first run, and project 7 pulls the `ubuntu/squid` image and needs
    internet access, because its containers send real requests to AI services.
 4. Install `uv`, Graphviz and Google Chrome. Chrome is used only to turn the recorded

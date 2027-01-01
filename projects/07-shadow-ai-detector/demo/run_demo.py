@@ -19,7 +19,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.ticker import MaxNLocator  # noqa: E402
 
-from aisec_common import anim, diagrams, results, shots  # noqa: E402
+from aisec_common import diagrams, results, shots  # noqa: E402
+from animation import build as build_animation  # noqa: E402
 from aisec_common.scrub import scrub  # noqa: E402
 from shadow_ai import capture, catalog, detect, parse, report  # noqa: E402
 
@@ -175,22 +176,6 @@ def draw(a):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
     diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
-    src = (HERE / "diagrams" / "architecture.dot").read_text()
-    d = a["detector"]
-    steps = [
-        {"nodes": ["clients"], "caption": "six machine containers make web requests"},
-        {"nodes": ["squid"], "edges": [("clients", "squid")], "caption": "every request goes through the squid proxy"},
-        {"nodes": ["ai"], "edges": [("squid", "ai")], "caption": "some go to AI services with no key, so nothing is billed"},
-        {"nodes": ["log"], "edges": [("squid", "log")], "caption": "squid writes one line per request to access.log"},
-        {"nodes": ["parser"], "edges": [("log", "parser")], "caption": "the parser reads time, client IP, method and host"},
-        {"nodes": ["detector", "catalog"], "edges": [("parser", "detector"), ("catalog", "detector")],
-         "caption": "each host is looked up in the AI catalogue and the approved list"},
-        {"nodes": ["report"], "edges": [("detector", "report")],
-         "caption": f"{len(d['services'])} unapproved services on {len(d['machines'])} machines, "
-                    f"{d['false']} false alerts"},
-    ]
-    frames = diagrams.frames(src, steps, out_dir=TMP / "frames")
-    anim.gif(frames, img / "animation.gif", ms=1500, last_ms=2800)
 
 
 def main():
@@ -228,9 +213,10 @@ def main():
     details = {"log_entries": len(entries), "machines": {n: {"ip": c["ip"], "team": c["team"]} for n, c in clients.items()},
                "catalog_size": len(catalog.CATALOG), "grep_pattern": GREP, "analysis": a,
                "client_side_status": statuses, "squid_image": capture.SQUID_IMAGE, "client_image": capture.CLIENT_IMAGE}
-    results.write(HERE, {"with_model": False}, rows, headline, details, before, after, columns=COLUMNS)
+    data = results.write(HERE, {"with_model": False}, rows, headline, details, before, after, columns=COLUMNS)
     chart(a, img / "chart.png")
     draw(a)
+    build_animation(data)
     print(headline)
     return 0
 

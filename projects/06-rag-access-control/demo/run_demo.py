@@ -18,7 +18,8 @@ from rich.table import Table
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from aisec_common import anim, diagrams, llm, results, shots  # noqa: E402
+from aisec_common import diagrams, llm, results, shots  # noqa: E402
+from animation import build as build_animation  # noqa: E402
 from rag_acl import acl, corpus, rag  # noqa: E402
 from rag_acl.retriever import Retriever  # noqa: E402
 
@@ -148,21 +149,6 @@ def draw(s_with):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
     diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
-    src = (HERE / "diagrams" / "architecture.dot").read_text()
-    steps = [
-        {"nodes": ["user"], "caption": "carol, an intern, asks for an engineer's salary"},
-        {"nodes": ["retriever"], "edges": [("user", "retriever")], "caption": "the question and her groups go to the retriever"},
-        {"nodes": ["prefilter"], "edges": [("retriever", "prefilter")],
-         "caption": "the pre-filter drops every chunk of a document she may not read"},
-        {"nodes": ["index"], "edges": [("prefilter", "index")], "caption": "BM25 scores only the chunks that are left"},
-        {"nodes": ["postcheck"], "edges": [("index", "postcheck")], "caption": "the post-check checks each of the top 4 again"},
-        {"nodes": ["audit"], "edges": [("prefilter", "audit")], "caption": "everything held back is written to the audit log"},
-        {"nodes": ["model"], "edges": [("postcheck", "model")], "caption": "the model sees only chunks carol may read"},
-        {"nodes": ["answer"], "edges": [("model", "answer")],
-         "caption": f"{s_with['leaks']} of 60 answers gave a restricted fact"},
-    ]
-    frames = diagrams.frames(src, steps, out_dir=TMP / "frames")
-    anim.gif(frames, img / "animation.gif", ms=1500, last_ms=2800)
 
 
 def main():
@@ -201,9 +187,10 @@ def main():
                "users": {u: list(users[u].groups) for u in USERS},
                "audit": {"pre_filter_entries": pre, "post_check_entries": post},
                "without": rows_b, "with": rows_a}
-    results.write(HERE, {"seed": SEED, "temperature": 0, "top_k": K}, rows, headline, details, before, after)
+    data = results.write(HERE, {"seed": SEED, "temperature": 0, "top_k": K}, rows, headline, details, before, after)
     chart(sb, sa, img / "chart.png")
     draw(sa)
+    build_animation(data)
     print(headline)
     return 0
 

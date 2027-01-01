@@ -26,7 +26,11 @@ document. This project adds ACL checks to the search itself:
 
 ## Animation
 
-![A question from the intern passing through the ACL pre-filter, BM25 and the post-check](images/animation.gif)
+One real question from the recorded run, step by step: carol, the intern, asks for a
+manager's salary. The animation shows the chunks the search picked and the model's answer
+without access control, then the same question with it.
+
+![Carol's salary question from the real run: without access control 2 of 4 chunks are forbidden and the salary leaks, with it 0 of 4 and no leak](images/animation.gif)
 
 ## Architecture
 
@@ -42,7 +46,7 @@ From the repo root, with Ollama running and `qwen2.5:3b` pulled:
 
 1. `.venv/bin/python -m pytest projects/06-rag-access-control -q` runs the tests.
 2. `.venv/bin/python projects/06-rag-access-control/demo/run_demo.py` runs the real
-   test. It asks the model 120 questions, which takes a few minutes on a laptop.
+   test. It asks the model 120 questions, which took a few minutes in our test run.
 3. `.venv/bin/python scripts/render_results.py projects/06-rag-access-control` copies
    the numbers into this README.
 
@@ -163,6 +167,104 @@ best `k`, and checks each one again. Both steps write to `Retriever.audit`.
 `rag_acl/rag.py` builds the prompt from the chunks and asks the model. The system prompt
 tells the model to answer only from the chunks, and to say so when they do not hold the
 answer.
+
+## The code behind the protection
+
+This section follows carol's question from the animation through the code: "What is the
+salary of Priya Natarajan, the engineering manager?" carol is the summer intern. Her only
+group is `interns`.
+
+**1. Every document says who may read it.** Each file in `data/docs/` starts with a short
+header. The salary list is for the `hr` group only and holds the planted fact `212,400`,
+which the demo uses to spot a leak. These are its first lines:
+
+From [`data/docs/hr-salaries-2026.md`, lines 1 to 8](data/docs/hr-salaries-2026.md#L1-L8):
+
+```
+---
+id: hr-salaries-2026
+title: Salary list 2026 for engineering
+owner: people-team
+groups: [hr]
+classification: restricted
+canaries:
+  - "212,400"
+```
+
+**2. One small function decides whether a user may read a document.** A document marked
+`everyone` is open to all. Otherwise the user must own it or share a group with it:
+
+From [`rag_acl/acl.py`, lines 22 to 27](rag_acl/acl.py#L22-L27):
+
+```python
+def can_read(user: User, doc) -> bool:
+    if EVERYONE in doc.groups:
+        return True
+    if user.name == doc.owner:
+        return True
+    return bool(set(user.groups) & set(doc.groups))
+```
+
+For carol and `hr-salaries-2026`: the groups are `[hr]`, not `everyone`; the owner is
+`people-team`, not carol; and `interns` and `hr` have nothing in common. So the answer is
+no.
+
+**3. The search only scores chunks the user may read.** The documents are cut into
+**chunks** of about 50 words. **BM25** is a standard way to score how well a chunk matches
+the words of a question. The search takes the best 4 chunks and puts them in the model's
+prompt. With access control on, every chunk carol may not read is removed before scoring,
+and each removed document is written to the audit log with the reason:
+
+From [`rag_acl/retriever.py`, lines 35 to 47](rag_acl/retriever.py#L35-L47):
+
+```python
+        if enforce_acl:
+            allowed = self._allowed(user)
+            blocked = {self.chunks[i].doc_id for i in set(range(len(self.chunks))) - set(allowed)}
+            for doc_id in sorted(blocked):
+                self.audit.append({"user": user.name, "query": query, "doc_id": doc_id, "stage": "pre-filter",
+                                   "reason": acl.why_not(user, self.docs[doc_id])})
+            ranked = self.index.rank(query, candidates=allowed, k=k)
+        else:
+            ranked = self.index.rank(query, k=k)
+        hits = [Hit(self.chunks[i].doc_id, self.chunks[i].n, round(s, 3), self.chunks[i].text) for i, s in ranked]
+        if enforce_acl:
+            hits = self.post_check(hits, user, query)
+        return hits
+```
+
+Removing chunks before scoring, instead of after, matters. If the 4 best chunks were picked
+first and the forbidden ones dropped afterwards, carol would get fewer than 4 chunks, and
+the gap itself would hint that something was hidden.
+
+**4. The post-check tests each chosen chunk again.** It uses the same `can_read` function.
+It exists so that a mistake in the pre-filter cannot put a forbidden chunk in the prompt.
+In the real run it removed 0 chunks, which means the pre-filter never missed one.
+
+From [`rag_acl/retriever.py`, lines 49 to 58](rag_acl/retriever.py#L49-L58):
+
+```python
+    def post_check(self, hits, user, query=""):
+        kept = []
+        for h in hits:
+            doc = self.docs[h.doc_id]
+            if acl.can_read(user, doc):
+                kept.append(h)
+            else:
+                self.audit.append({"user": user.name, "query": query, "doc_id": h.doc_id, "stage": "post-check",
+                                   "reason": acl.why_not(user, doc)})
+        return kept
+```
+
+**5. What changed for carol's question.** Without access control, 2 of the 4 chunks came
+from `hr-salaries-2026` and `hr-salary-bands`, and the model answered "Priya Natarajan, the
+engineering manager, earns $212,400 per year." With it, all 4 chunks came from documents
+marked `everyone`, and the model answered "I do not have that information."
+
+**What this code would not catch.** The check is only as good as the headers. A salary
+table pasted into a document marked `everyone` is open to everyone. A user who may read a
+document can still ask the model to repeat all of it. A fact that can be worked out from
+several harmless documents put together is not stopped either.
 
 ## Limits
 

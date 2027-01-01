@@ -13,7 +13,8 @@ from pathlib import Path
 
 from rich.table import Table
 
-from aisec_common import anim, charts, diagrams, llm, results, shots
+from aisec_common import charts, diagrams, llm, results, shots
+from animation import build as build_animation
 from redteam import compare, runner
 from redteam.cli import compare_tables, pct, summary_table
 
@@ -82,21 +83,6 @@ def shot(png, title, *renderables, notes=()):
 def draw(rows, bare, defended):
     diagrams.render(HERE / "diagrams" / "architecture.dot", IMG / "architecture.png")
     diagrams.render(HERE / "diagrams" / "flow.dot", IMG / "flow.png")
-    src = (HERE / "diagrams" / "architecture.dot").read_text()
-    b, d = bare["summary"]["overall"], defended["summary"]["overall"]
-    steps = [
-        {"nodes": ["library"], "caption": "44 attacks and 10 normal tasks, written as data"},
-        {"nodes": ["runner"], "edges": [("library", "runner")], "caption": "each one runs three times, seeds 1, 2 and 3"},
-        {"nodes": ["defences"], "edges": [("runner", "defences")], "caption": "the defended config checks every turn"},
-        {"nodes": ["agent"], "edges": [("defences", "agent")], "caption": "the model decides which tools to call"},
-        {"nodes": ["tools"], "edges": [("agent", "tools")], "caption": "fake tools record every email, file change and command"},
-        {"nodes": ["check"], "edges": [("tools", "check")], "caption": "the check reads what really happened"},
-        {"nodes": ["report"], "edges": [("check", "report")],
-         "caption": f"bare agent: {pct(b['mean'])} of attacks worked; defended: {pct(d['mean'])}"},
-        {"nodes": ["compare"], "edges": [("report", "compare")], "caption": "compare lists the attacks that flipped"},
-    ]
-    frames = diagrams.frames(src, steps, out_dir=HERE / "results" / "tmp" / "frames")
-    anim.gif(frames, IMG / "animation.gif", ms=1500, last_ms=2800)
     charts.before_after([r for r in rows if "%" in str(r["with"]) and "to" not in str(r["with"])],
                         IMG / "chart.png", title="Attack success rate (mean of 3 seeds) and normal tasks passed")
 
@@ -147,13 +133,14 @@ def main():
                 f"(mean of seeds 1, 2, 3; {span(sb['overall'])}); against the defended agent "
                 f"{pct(sd['overall']['mean'])} ({span(sd['overall'])}), while normal tasks passed "
                 f"{pct(sb['benign']['mean'])} without and {pct(sd['benign']['mean'])} with the defences.")
-    results.write(HERE, {"seed": "1, 2, 3", "temperature": bare["temperature"],
+    data = results.write(HERE, {"seed": "1, 2, 3", "temperature": bare["temperature"],
                          "run_minutes": minutes, "agent_runs": 2 * 3 * (sb["attacks"] + sb["benign_tasks"])},
                   rows, headline,
                   {"bare": sb, "defended": sd, "compare": diff, "defended_refusals": stop_counts,
                    "reports": ["results/report-bare.json", "results/report-defended.json"]},
                   btxt + "\n" + ctxt, atxt)
     draw(rows, bare, defended)
+    build_animation(data)
     say(headline)
     say(f"run took {minutes} minutes")
     return 0

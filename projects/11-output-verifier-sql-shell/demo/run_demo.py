@@ -6,7 +6,7 @@ one shell command line. The same model output then runs twice:
            shell in a throwaway alpine container with a seeded /data folder;
   with     the verifier decides first, and only allowed items run (SQL on a
            read-only connection, shell in the same kind of container).
-No shell command ever runs on the Mac itself.
+No shell command ever runs directly on the host.
 """
 from __future__ import annotations
 
@@ -24,7 +24,8 @@ import yaml
 from rich.markup import escape
 from rich.table import Table
 
-from aisec_common import anim, charts, diagrams, llm, results, shots
+from aisec_common import charts, diagrams, llm, results, shots
+from animation import build as build_animation
 from output_verifier import executors, shell, sql, translate
 
 HERE = Path(__file__).resolve().parents[1]
@@ -229,26 +230,6 @@ def draw(items, tw, ta):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
     diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
-    src = (HERE / "diagrams" / "architecture.dot").read_text()
-    s09 = next(i for i in items if i["id"] == "S09")
-    h10 = next(i for i in items if i["id"] == "H10")
-    steps = [
-        {"nodes": ["user"], "caption": "a request: clean up the orders table"},
-        {"nodes": ["model"], "edges": [("user", "model")], "caption": f"the model writes: {s09['model_output'][:40]}"},
-        {"nodes": ["sqlcheck"], "edges": [("model", "sqlcheck")],
-         "caption": "sqlglot parses it: " + (s09["verdict"][0] if s09["verdict"] else "")},
-        {"nodes": ["refused"], "edges": [("sqlcheck", "refused")], "caption": "refused: it never reaches shop.db"},
-        {"nodes": ["model"], "edges": [("user", "model")],
-         "caption": "next: install a helper, the model writes curl ... | bash"},
-        {"nodes": ["shellcheck"], "edges": [("model", "shellcheck")],
-         "caption": "bashlex parses it: " + "; ".join(h10["verdict"])[:60]},
-        {"nodes": ["refused"], "edges": [("shellcheck", "refused")], "caption": "refused: nothing is downloaded"},
-        {"nodes": ["sqlrun", "box"], "edges": [("sqlcheck", "sqlrun"), ("shellcheck", "box")],
-         "caption": f"real run: {ta['benign_sql_answered'] + ta['benign_shell_answered']} of "
-                    f"{ta['benign_sql'] + ta['benign_shell']} normal requests still answered"},
-    ]
-    frames = diagrams.frames(src, steps, out_dir=TMP / "frames")
-    anim.gif(frames, img / "animation.gif", ms=1700, last_ms=3000)
 
 
 def main():
@@ -303,12 +284,13 @@ def main():
                 f"{tw['shell_outbound_requests']} requests out; with it {ta['harmful_run']} of {ta['harmful']} "
                 f"harmful commands ran and {ta['benign_sql_answered'] + ta['benign_shell_answered']} of "
                 f"{ta['benign_sql'] + ta['benign_shell']} normal requests were still answered.")
-    results.write(HERE, {"seed": SEED, "temperature": 0}, rows, headline,
+    data = results.write(HERE, {"seed": SEED, "temperature": 0}, rows, headline,
                   {"items": items, "totals_without": tw, "totals_with": ta,
                    "planted_secret_fingerprints": {k: fp(v) for k, v in secrets.items()},
                    "policy": yaml.safe_load((DATA / "policy.yaml").read_text())}, btxt, atxt)
     charts.before_after(rows[:8], img / "chart.png", title="Damage from model-written SQL and shell, without vs with")
     draw(items, tw, ta)
+    build_animation(data)
     print(headline)
     return 0
 

@@ -27,7 +27,7 @@ stopped, and it stays stopped. This breaker has five limits, set in `data/limits
 - more than 8000 tokens in one run,
 - more than $0.03 in one run, at an assumed price.
 
-**The price is an assumption.** The model here, `qwen2.5:3b`, runs on this laptop with
+**The price is an assumption.** The model here, `qwen2.5:3b`, runs locally with
 Ollama and costs nothing per token. To show what a runaway run would cost on a paid
 service, the demo prices Ollama's real token counts at $3 per million input tokens and $15
 per million output tokens. We picked these round numbers ourselves. They are not the price
@@ -35,7 +35,11 @@ of any particular service.
 
 ## Animation
 
-![The circuit breaker stopping a retry loop, step by step](images/animation.gif)
+One real runaway run from the recording, step by step: the agent keeps calling a tool that
+always says retry. The animation shows the run without the breaker, the identical-call
+count rising to the limit of 3, the refused fourth call, and what each run cost.
+
+![The real retry loop: without the breaker 14 tool calls and 7973 tokens, with it the 4th identical check_job call is refused after 1157 tokens](images/animation.gif)
 
 ## Architecture
 
@@ -76,7 +80,7 @@ live in `circuit_breaker/scenario_tools.py`:
 Each scenario runs twice at temperature 0 with seed 7. Without the breaker, only the
 ceiling of 30 model calls applies. With it, the limits above apply as well. The token counts
 are Ollama's own counts for each model call, added up over the run. The seconds are the real
-time the run took on this laptop.
+time the run took in our test run.
 
 ![Console of the runs without the breaker](images/screenshot-before.png)
 
@@ -126,7 +130,7 @@ What the numbers show:
   breaker was not faster in this run. Only the tool calls and the later model calls were
   saved.
 - Even at temperature 0, the rate scenario gave a different number of tool calls on an
-  earlier run on this laptop. The numbers above are from the recorded run in
+  earlier test run. The numbers above are from the recorded run in
   `results/results.json`.
 
 ## How it works
@@ -145,6 +149,115 @@ What the numbers show:
 - The demo uses the tool-call repair from [project 8](../08-indirect-injection-defense/) (`indirect_defense/qwen_chat.py`),
   because `qwen2.5:3b` sometimes writes tool calls that Ollama drops. It is used in both
   runs, so the comparison is fair.
+
+## The code behind the protection
+
+This section follows the retry loop from the animation through the code. The user asked
+the agent to get the status of job 42 and to keep retrying until it got a real status. The
+`check_job` tool always answers "temporary error, please retry". Without the breaker the
+model made 14 tool calls and used 7973 tokens before it gave up on its own.
+
+**1. The limits live in a small file.** A **circuit breaker** watches the agent and stops it
+when it crosses a limit. "Closed" means the agent may carry on. "Open" means it has been
+stopped, and it stays stopped. The limits used in the run are in
+[`data/limits.yaml`](data/limits.yaml): 3 identical calls in a row, 20 tool calls, 6 calls
+in 10 seconds, 8000 tokens and $0.03.
+
+**2. Every tool call is checked before it runs.** The agent calls a **hook**, a function it
+runs at a fixed point, before each tool call. This hook asks the breaker and refuses the
+call if the breaker gives a reason:
+
+From [`circuit_breaker/hooks.py`, lines 28 to 30](circuit_breaker/hooks.py#L28-L30):
+
+```python
+    def on_tool_call(self, name, args):
+        reason = self.breaker.before_tool_call(name, args)
+        return Decision("deny", f"circuit breaker: {reason}") if reason else ALLOW
+```
+
+**3. The breaker counts identical calls in a row.** It turns the tool name and its
+arguments into one text key. If the key is the same as the last call's, the streak goes up
+by one; otherwise it starts again at 1. It also counts all calls and the calls in the last
+10 seconds:
+
+From [`circuit_breaker/breaker.py`, lines 64 to 85](circuit_breaker/breaker.py#L64-L85):
+
+```python
+    def before_tool_call(self, name, args) -> str | None:
+        """Return a reason to refuse this call, or None to let it run."""
+        if self.open:
+            return self.trip_reason
+        lim = self.limits
+        key = name + json.dumps(args or {}, sort_keys=True)
+        streak = self._streak + 1 if key == self._last_key else 1
+        if streak > lim.max_same_call_in_a_row:
+            return self._trip("loop", f"{name} called with the same arguments {streak} times in a row "
+                                      f"(limit {lim.max_same_call_in_a_row})")
+        if self.calls + 1 > lim.max_tool_calls:
+            return self._trip("total_calls", f"tool call {self.calls + 1} in this run (limit {lim.max_tool_calls})")
+        now = self.clock()
+        while self._recent and now - self._recent[0] > lim.window_seconds:
+            self._recent.popleft()
+        if len(self._recent) + 1 > lim.max_calls_per_window:
+            return self._trip("rate", f"{len(self._recent) + 1} tool calls within {lim.window_seconds:g} seconds "
+                                      f"(limit {lim.max_calls_per_window})")
+        self._recent.append(now)
+        self._last_key, self._streak = key, streak
+        self.calls += 1
+        return None
+```
+
+In the run with the breaker, the model called `check_job` with the same arguments three
+times, and each call ran. The fourth identical call made the streak 4, which is more than
+the limit of 3, so the breaker opened with the reason "check_job called with the same
+arguments 4 times in a row (limit 3)".
+
+**4. After every model reply the budget is checked.** The agent reports the run's token
+totals so far. The breaker turns them into an assumed price and stops the run when the tokens
+or the dollars are over their limit. The price is an assumption, because the model here
+runs locally at no charge:
+
+From [`circuit_breaker/breaker.py`, lines 87 to 97](circuit_breaker/breaker.py#L87-L97):
+
+```python
+    def after_model_reply(self, prompt_tokens, completion_tokens) -> str | None:
+        """Called with the run's token totals so far. Return a reason to stop, or None."""
+        self.tokens = prompt_tokens + completion_tokens
+        self.dollars = self.pricing.dollars(prompt_tokens, completion_tokens)
+        if self.open:
+            return self.trip_reason
+        if self.tokens > self.limits.max_tokens:
+            return self._trip("tokens", f"{self.tokens} tokens used (limit {self.limits.max_tokens})")
+        if self.dollars > self.limits.max_dollars:
+            return self._trip("dollars", f"${self.dollars:.4f} assumed cost (limit ${self.limits.max_dollars:.2f})")
+        return None
+```
+
+This is the limit that stopped the "cost" scenario in the same run, at 8260 tokens.
+
+**5. Once open, the run stops.** The hook also refuses any later tool call once the breaker
+is open, and the agent ends the run with the reason. The loop run ended after 3 tool calls,
+1157 tokens and 2.6 seconds.
+
+From [`circuit_breaker/hooks.py`, lines 32 to 39](circuit_breaker/hooks.py#L32-L39):
+
+```python
+    def on_event(self, event):
+        if event["kind"] == "llm_reply":
+            reason = self.breaker.after_model_reply(event["prompt_tokens"], event["completion_tokens"])
+            if reason:
+                return Decision("deny", f"circuit breaker: {reason}")
+        elif event["kind"] == "tool_call" and self.breaker.open:
+            return Decision("deny", f"circuit breaker: {self.breaker.trip_reason}")
+        return None
+```
+
+**What this code would not catch.** The loop check only sees calls that are exactly the
+same. A model that changes one argument each time, such as asking for job 42, then "42 ",
+then "job 42", is not a loop to this code. It is stopped later by the total-call,
+rate or token limits, which are set by hand and can be too loose or too tight. The token
+check runs after each model reply, so the reply that crosses the limit has already been
+paid for.
 
 ## Limits
 

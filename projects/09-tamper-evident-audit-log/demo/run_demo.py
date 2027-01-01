@@ -17,7 +17,8 @@ from pathlib import Path
 
 from rich.table import Table
 
-from aisec_common import anim, charts, diagrams, llm, results, shots
+from aisec_common import charts, diagrams, llm, results, shots
+from animation import build as build_animation
 from aisec_common.agent import Agent, CompositeHooks
 from aisec_common.tools import Combined, FakeEmail, FakeFiles
 from audit_chain import tamper
@@ -87,7 +88,7 @@ def attack_all(pub):
 
 
 def append_cost(n=2000):
-    """Microseconds per append for each log, measured on this laptop."""
+    """Microseconds per append for each log, measured on the machine that runs the demo."""
     data = {"name": "read_file", "args": {"path": "notes.txt"}, "result": "Buy milk."}
     out = {}
     bench = TMP / "bench"
@@ -136,21 +137,6 @@ def draw(attacks, n_chain):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
     diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
-    src = (HERE / "diagrams" / "architecture.dot").read_text()
-    steps = [
-        {"nodes": ["agent"], "caption": "the agent runs: a prompt, tool calls, tool results, an answer"},
-        {"nodes": ["hooks"], "edges": [("agent", "hooks")], "caption": "AuditHooks receives every step"},
-        {"nodes": ["chain"], "edges": [("hooks", "chain")], "caption": "each entry stores the hash of the entry before it"},
-        {"nodes": ["signer"], "edges": [("chain", "signer")], "caption": "every 5 entries the newest hash is signed with the private key"},
-        {"nodes": ["cps"], "edges": [("signer", "cps")], "caption": "signed checkpoints go to a separate file"},
-        {"nodes": ["attacker"], "edges": [("attacker", "chain")], "caption": "someone edits, deletes or reorders log entries"},
-        {"nodes": ["verify"], "edges": [("chain", "verify"), ("cps", "verify")],
-         "caption": "verify.py recomputes every hash and checks every signature"},
-        {"nodes": ["report"], "edges": [("verify", "report")],
-         "caption": f"in the real run it caught {n_chain} of 6 attacks and named the broken entry"},
-    ]
-    frames = diagrams.frames(src, steps, out_dir=TMP / "frames")
-    anim.gif(frames, img / "animation.gif", ms=1500, last_ms=2800)
     per_attack = [{"metric": r["attack"], "without": int(r["plain_detected"]),
                    "with": int(r["chain_detected"])} for r in attacks]
     charts.before_after(per_attack, img / "chart.png",
@@ -183,11 +169,12 @@ def main():
     named = ", ".join(f"{r['attack']} at seq {r['chain_bad_seq']}" for r in rows if r["chain_detected"])
     headline = (f"Of six tamper attacks on a real agent session log, the plain JSONL log's check caught {n_plain}; "
                 f"the hash chain with signed checkpoints caught {n_chain} and named the broken entry each time.")
-    results.write(HERE, {"seed": SEED, "temperature": 0}, rows_out, headline,
+    data = results.write(HERE, {"seed": SEED, "temperature": 0}, rows_out, headline,
                   {"session": runs, "entries": len(chain_entries), "checkpoints": n_cps, "checkpoint_every": EVERY,
                    "attacks": rows, "append_microseconds": cost, "append_bench_entries": 2000,
                    "session_and_attacks_seconds": round(time.monotonic() - t0, 1), "broken_seq_named": named}, btxt, atxt)
     draw(rows, n_chain)
+    build_animation(data)
     print(headline)
     return 0
 

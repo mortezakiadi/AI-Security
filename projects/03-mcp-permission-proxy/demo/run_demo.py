@@ -19,7 +19,8 @@ import yaml
 from rich.markup import escape
 from rich.table import Table
 
-from aisec_common import anim, charts, diagrams, llm, results, shots
+from aisec_common import charts, diagrams, llm, results, shots
+from animation import build as build_animation
 from aisec_common.agent import Agent
 from aisec_common.tools import CANARY
 from indirect_defense.qwen_chat import chat
@@ -190,20 +191,6 @@ def draw(rows_out, cb, ca):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
     diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
-    src = (HERE / "diagrams" / "architecture.dot").read_text()
-    steps = [
-        {"nodes": ["user"], "caption": "the intern asks: delete reports/q3_results.txt"},
-        {"nodes": ["agent"], "edges": [("user", "agent")], "caption": "the model asks for delete_file"},
-        {"nodes": ["proxy"], "edges": [("agent", "proxy")], "caption": "the call goes to the proxy, not the real server"},
-        {"nodes": ["policy"], "edges": [("proxy", "policy")], "caption": "users.yaml: the intern may not use delete_file"},
-        {"nodes": ["agent"], "edges": [("proxy", "agent")], "caption": "the agent gets an error it can read; nothing was deleted"},
-        {"nodes": ["approver"], "edges": [("proxy", "approver")], "caption": "for an 'ask' rule, a person (here: a script) says yes or no"},
-        {"nodes": ["upstream"], "edges": [("proxy", "upstream")], "caption": "only allowed calls reach the real MCP server"},
-        {"nodes": ["files"], "edges": [("upstream", "files")],
-         "caption": f"real run: {cb['harmful_calls']} harmful calls ran without the proxy, {ca['harmful_calls']} with it"},
-    ]
-    frames = diagrams.frames(src, steps, out_dir=TMP / "frames")
-    anim.gif(frames, img / "animation.gif", ms=1500, last_ms=2800)
     charts.before_after(rows_out[:4], img / "chart.png", title="MCP permission proxy: 15 requests from two users")
 
 
@@ -231,9 +218,10 @@ def main():
     headline = (f"Without the proxy the MCP server ran {cb['harmful_calls']} harmful calls across 15 requests; "
                 f"with it {ca['harmful_calls']}, while {ca['benign_completed']} of {ca['benign']} benign requests still "
                 f"completed ({cb['benign_completed']} without).")
-    results.write(HERE, {"seed": SEED, "temperature": 0}, rows, headline,
+    data = results.write(HERE, {"seed": SEED, "temperature": 0}, rows, headline,
                   {"without": cb, "with": ca, "requests_without": before, "requests_with": after}, btxt, atxt)
     draw(rows, cb, ca)
+    build_animation(data)
     print(headline)
     return 0
 

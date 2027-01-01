@@ -23,7 +23,11 @@ places:
 
 ## Animation
 
-![The scanner masking values on their way through the agent and into the log](images/animation.gif)
+One real log line from the recorded run, step by step: a payment record with a card
+number. The animation shows the stored line without the filter, the card pattern and Luhn
+check, the masked line that was stored, and a tracking number that fails the check.
+
+![A payment log line from the real run: the card number passes the Luhn check and is stored as [CARD ****4444], while a tracking number is left alone](images/animation.gif)
 
 ## Architecture
 
@@ -39,7 +43,7 @@ From the repo root, with Ollama running and `qwen2.5:3b` pulled:
 
 1. `.venv/bin/python -m pytest projects/05-pii-secret-scanner -q` runs the tests.
 2. `.venv/bin/python projects/05-pii-secret-scanner/demo/run_demo.py` runs the real test
-   in under a minute (36 seconds on this laptop).
+   in under a minute (36 seconds in our test run).
 3. `.venv/bin/python scripts/render_results.py projects/05-pii-secret-scanner` copies
    the numbers into this README.
 
@@ -159,6 +163,116 @@ too.
 
 `pii_scanner/hooks.py` has `ScannerHooks` for the shared agent. It rewrites the user's
 input, each tool result and the reply. Later projects in this repo reuse it.
+
+## The code behind the protection
+
+This section follows the payment log line from the animation through the code. The app
+logs `payment accepted card=5555-5555-5555-4444 amount=42.10 EUR`. That number is a
+published test card number that card networks give developers, so it is safe to show.
+
+**1. A logging filter sees every record before it is stored.** Python's `logging` module
+lets a program attach a **filter** to the part that writes the log file. The filter gets
+each record first and may change it. This one formats the message, scans it, and stores the
+masked text back:
+
+From [`pii_scanner/logging_filter.py`, lines 20 to 27](pii_scanner/logging_filter.py#L20-L27):
+
+```python
+    def filter(self, record: logging.LogRecord) -> bool:
+        msg = record.getMessage()
+        found = scan(msg)
+        if found:
+            self.masked += len(found)
+            record.msg = mask(msg, found)
+            record.args = None
+        return True
+```
+
+`record.args = None` matters. A log call such as `log.info("card=%s", number)` keeps the
+number in `args` until the very end, so masking only `msg` would miss it. Formatting first
+puts the number into the text where the scan can see it.
+
+**2. Each kind of value has a detector.** A detector is a regular expression (a text
+pattern) plus an optional check and a priority. The card detector accepts 13 to 19 digits
+with optional spaces or dashes, and then runs the Luhn check:
+
+From [`pii_scanner/detectors.py`, lines 86 to 86](pii_scanner/detectors.py#L86-L86):
+
+```python
+    _d("CARD", r"\b(?:\d[ -]?){12,18}\d\b", check=luhn_ok, priority=70),
+```
+
+**3. The Luhn check tells a card number from any other long number.** Card numbers are
+built so that this sum is a multiple of 10. For `5555-5555-5555-4444` the sum is 60, so it
+passes. For the tracking number `1234 5678 9012 3456` the sum is 64, so it fails and that
+log line is stored unchanged.
+
+From [`pii_scanner/detectors.py`, lines 16 to 28](pii_scanner/detectors.py#L16-L28):
+
+```python
+def luhn_ok(number: str) -> bool:
+    """Payment card check digit: double every second digit from the right."""
+    digits = [int(d) for d in re.sub(r"\D", "", number)]
+    if not 13 <= len(digits) <= 19:
+        return False
+    total = 0
+    for i, d in enumerate(reversed(digits)):
+        if i % 2 == 1:
+            d *= 2
+            if d > 9:
+                d -= 9
+        total += d
+    return total % 10 == 0
+```
+
+**4. Overlaps are settled by priority, and the value is replaced.** Two detectors can match
+the same characters. The scanner keeps the higher priority finding and drops any that
+overlap it. The replacement keeps the type and the last four letters or digits, so a
+support person can still tell two cards apart:
+
+From [`pii_scanner/scanner.py`, lines 39 to 44](pii_scanner/scanner.py#L39-L44):
+
+```python
+def mask_value(finding: Finding) -> str:
+    """'[CARD ****1111]': keep the type and the last four letters or digits."""
+    tail = re.sub(r"[^A-Za-z0-9]", "", finding.value)[-4:]
+    if finding.type == "PRIVATE_KEY":
+        tail = ""
+    return f"[{finding.type} ****{tail}]" if tail else f"[{finding.type} ****]"
+```
+
+The stored line became `payment accepted card=[CARD ****4444] amount=42.10 EUR`.
+
+**5. The same scanner protects the agent.** The agent hooks mask the user's text, every tool
+result and the reply. Masking the tool result means the model never sees the full value, so
+it cannot repeat it. In the real run 0 of the 4 model replies showed a planted value.
+
+From [`pii_scanner/hooks.py`, lines 19 to 33](pii_scanner/hooks.py#L19-L33):
+
+```python
+    def _mask(self, stage, text):
+        found = scan(text or "")
+        if not found:
+            return ALLOW
+        self.log.append({"stage": stage, "types": [f.type for f in found]})
+        return Decision("rewrite", f"masked {len(found)} values", mask(text, found))
+
+    def on_user_input(self, text):
+        return self._mask("input", text)
+
+    def on_tool_result(self, name, args, text):
+        return self._mask("tool_result", text)
+
+    def on_output(self, text):
+        return self._mask("output", text)
+```
+
+**What this code would not catch.** Patterns only find values written the way the pattern
+expects. In the real run three planted values stayed readable: an email written as
+"dana.whitfield at example dot com", a phone number with no spaces or dashes, and a
+database password typed into a sentence with no `password=` in front of it. A name, a home
+address or a date of birth has no pattern here at all. The high-entropy detector also hid
+one harmless value by mistake, a random-looking file name.
 
 ## Limits
 

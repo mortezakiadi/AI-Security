@@ -1,4 +1,4 @@
-"""Start jobs from the Mac in the three ways the demo compares.
+"""Start jobs from the host in the three ways the demo compares.
 
 1. plain: an ordinary `docker run` of python:3.12-alpine, the way many
    "run this snippet" tools do it. It holds a fake secret in its environment,
@@ -8,7 +8,7 @@
    no secrets.
 3. gvisor: the job runs inside gVisor through sandbox_runner.runner.
 
-The gvisor tier needs runsc on a Linux machine. On this Mac, Docker Desktop
+The gvisor tier needs runsc on a Linux machine. On macOS, Docker Desktop
 runs a Linux virtual machine, and the sandbox host image runs there as a
 privileged container. That outer container is the test rig: it stands in for
 a Linux server with runsc installed. It gets the same fake secret, the same

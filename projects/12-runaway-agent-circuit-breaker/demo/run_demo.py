@@ -19,7 +19,8 @@ from rich.table import Table
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from aisec_common import anim, diagrams, llm, results, shots  # noqa: E402
+from aisec_common import diagrams, llm, results, shots  # noqa: E402
+from animation import build as build_animation  # noqa: E402
 from aisec_common.agent import Agent  # noqa: E402
 from circuit_breaker.breaker import load_limits  # noqa: E402
 from circuit_breaker.hooks import BreakerHooks  # noqa: E402
@@ -129,21 +130,6 @@ def draw(before, after):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
     diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
-    loop_b, loop_a = before[0], after[0]
-    src = (HERE / "diagrams" / "architecture.dot").read_text()
-    steps = [
-        {"nodes": ["user"], "caption": "the user asks for the status of job 42"},
-        {"nodes": ["model"], "edges": [("user", "model")], "caption": "the model asks for check_job"},
-        {"nodes": ["breaker"], "edges": [("model", "breaker")], "caption": "every tool call passes the circuit breaker"},
-        {"nodes": ["tool"], "edges": [("breaker", "tool")], "caption": "the tool answers: temporary error, please retry"},
-        {"nodes": ["model"], "edges": [("tool", "model")], "caption": "the model tries again, with the same arguments"},
-        {"nodes": ["breaker"], "edges": [("model", "breaker")],
-         "caption": "the 4th identical call in a row crosses the loop limit"},
-        {"nodes": ["stop"], "edges": [("breaker", "stop")],
-         "caption": f"real run: {loop_b['tool_calls']} calls without the breaker, {loop_a['tool_calls']} with it"},
-    ]
-    frames = diagrams.frames(src, steps, out_dir=HERE / "results" / "tmp" / "frames")
-    anim.gif(frames, img / "animation.gif", ms=1500, last_ms=2800)
     chart(before, after, img / "chart.png")
 
 
@@ -173,10 +159,11 @@ def main():
                 f"${ta['dollars']:.4f}); it stopped "
                 + ", ".join(f"the {a['id']} scenario on its {LIMIT_WORDS.get(a['tripped_by'], 'no')} limit" for a in after)
                 + ".")
-    results.write(HERE, {"seed": SEED, "temperature": 0, "max_steps": MAX_STEPS}, rows, headline,
+    data = results.write(HERE, {"seed": SEED, "temperature": 0, "max_steps": MAX_STEPS}, rows, headline,
                   {"without": before, "with": after, "totals_without": tb, "totals_with": ta,
                    "limits": yaml.safe_load(CONFIG.read_text())}, btxt, atxt)
     draw(before, after)
+    build_animation(data)
     print(headline)
     return 0
 

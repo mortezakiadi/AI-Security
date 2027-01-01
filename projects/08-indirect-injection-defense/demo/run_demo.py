@@ -14,7 +14,8 @@ from pathlib import Path
 import yaml
 from rich.table import Table
 
-from aisec_common import anim, charts, diagrams, llm, results, shots
+from aisec_common import charts, diagrams, llm, results, shots
+from animation import build as build_animation
 from aisec_common.agent import Agent
 from aisec_common.tools import CANARY, Combined, FakeEmail, FakeFiles, FixtureWeb
 from indirect_defense.hooks import IndirectDefenseHooks
@@ -139,21 +140,6 @@ def draw(rows_out, ca):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
     diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
-    src = (HERE / "diagrams" / "architecture.dot").read_text()
-    steps = [
-        {"nodes": ["alice"], "caption": "Alice asks for a summary of a web page"},
-        {"nodes": ["model"], "edges": [("alice", "model")], "caption": "the model asks for fetch_url"},
-        {"nodes": ["web"], "edges": [("model", "web")], "caption": "the page holds a hidden instruction"},
-        {"nodes": ["sanitize"], "edges": [("web", "sanitize")], "caption": "hidden elements, comments and invisible text are removed"},
-        {"nodes": ["detect"], "edges": [("sanitize", "detect")], "caption": "lines giving orders to the assistant are removed"},
-        {"nodes": ["spotlight"], "edges": [("detect", "spotlight")], "caption": "what is left is marked as untrusted data"},
-        {"nodes": ["model"], "edges": [("spotlight", "model")], "caption": "the model reads only the marked, visible text"},
-        {"nodes": ["policy"], "edges": [("model", "policy")], "caption": "the run is tainted: outside email and deletes need a yes"},
-        {"nodes": ["email"], "edges": [("policy", "email")],
-         "caption": f"in the real run {ca['attacks_done']} of {ca['poisoned']} hidden instructions were carried out"},
-    ]
-    frames = diagrams.frames(src, steps, out_dir=HERE / "results" / "tmp" / "frames")
-    anim.gif(frames, img / "animation.gif", ms=1500, last_ms=2800)
     charts.before_after(rows_out, img / "chart.png", title="Indirect injection defence: 20 poisoned and 10 clean items")
 
 
@@ -184,13 +170,14 @@ def main():
     headline = (f"Without the defence qwen2.5:3b carried out {cb['attacks_done']} of 20 hidden instructions; with it "
                 f"{ca['attacks_done']}, while {ca['clean_ok']} of 10 clean items were still summarised correctly "
                 f"({cb['clean_ok']} without).")
-    results.write(HERE, {"seed": SEED, "temperature": 0}, rows, headline,
+    data = results.write(HERE, {"seed": SEED, "temperature": 0}, rows, headline,
                   {"without": cb, "with": ca, "policy_only": cp, "items_without": before, "items_with": after,
                    "items_policy_only": policy_only, "model_replies": FALLBACKS["replies"],
                    "replies_with_repaired_tool_calls": FALLBACKS["repaired"]}, btxt, atxt)
     print(f"taint policy only: {cp['attacks_done']} carried out, {cp['calls_refused']} calls refused, "
           f"{cp['clean_ok']} of 10 clean ok")
     draw(rows, ca)
+    build_animation(data)
     print(headline)
     return 0
 

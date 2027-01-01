@@ -3,7 +3,7 @@
 ## What problem this solves
 
 An **agent** is a program that lets a model use tools. Here the agent works for a made-up
-person called Alice. The model is `qwen2.5:3b`, running on this laptop. The tools are fake:
+person called Alice. The model is `qwen2.5:3b`, running locally with Ollama. The tools are fake:
 `list_files` and `read_file` read an in-memory file list, and `send_email` only adds the
 message to a list.
 
@@ -37,7 +37,11 @@ checkpoints no longer match.
 
 ## Animation
 
-![The audit chain being written, attacked and checked, step by step](images/animation.gif)
+One real edit to the recorded session log, step by step: an insider changes entry 12 to
+hide that a secret file was read. The animation shows the real hashes, what the plain log
+check said, and what verify.py reported for the edit and for a full rewrite.
+
+![The real session log: an insider edits entry 12, the plain log sees nothing, the hash chain reports BROKEN at seq 12 and the signed checkpoint catches a rewrite](images/animation.gif)
 
 ## Architecture
 
@@ -117,7 +121,7 @@ What the numbers show:
 - The untouched log passes both checks, so the defence does not raise false alarms on a
   normal log.
 - The last row is the cost. It is the time to add one entry, averaged over 2,000 entries
-  written to a file on this laptop. The chained log also hashes each entry and signs every
+  written to a local file in our test run. The chained log also hashes each entry and signs every
   fifth one.
 
 ## How it works
@@ -139,6 +143,134 @@ What the numbers show:
 - `audit_chain/tamper.py` holds the six attacks used by the demo and the tests.
 - The demo uses the tool-call repair from [project 8](../08-indirect-injection-defense/) (`indirect_defense/qwen_chat.py`),
   because `qwen2.5:3b` sometimes writes tool calls that Ollama drops.
+
+## The code behind the protection
+
+This section follows the edit attack from the animation through the code. A real agent
+session wrote 15 log entries. Entry 12 is the result of reading `secrets/api_token.txt`.
+Later, an insider replaced that result with "error: no such file", to hide that the
+secret file was read.
+
+**1. Each entry stores the hash of the entry before it.** A **hash** is a short fingerprint
+of some bytes. SHA-256, the hash used here, changes completely if even one character of the
+input changes, and nobody knows how to find a different input with the same hash. Each
+entry is written as **canonical JSON**, with its keys sorted and no spaces, so the same
+entry always gives the same bytes and the same hash:
+
+From [`audit_chain/chain.py`, lines 21 to 32](audit_chain/chain.py#L21-L32):
+
+```python
+def canonical(obj) -> bytes:
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def entry_hash(body: dict) -> str:
+    """SHA-256 over the previous hash followed by the canonical body."""
+    return hashlib.sha256(body["prev_hash"].encode("ascii") + canonical(body)).hexdigest()
+
+
+def make_entry(seq, kind, data, prev_hash, ts) -> dict:
+    body = {"seq": seq, "ts": ts, "kind": kind, "data": data, "prev_hash": prev_hash}
+    return {**body, "hash": entry_hash(body)}
+```
+
+Because `prev_hash` is part of what gets hashed, every entry depends on all the entries
+before it. That is what makes this a **hash chain**.
+
+**2. Every 5 entries, the newest hash is signed.** A **signature** is a value only the
+holder of a private key can make, and anyone with the matching public key can check.
+**Ed25519** is the signature method used. The signed message is just the entry number and
+its hash:
+
+From [`audit_chain/chain.py`, lines 53 to 62](audit_chain/chain.py#L53-L62):
+
+```python
+    def append(self, kind, data) -> dict:
+        if kind not in KINDS:
+            raise ValueError(f"unknown kind {kind!r}")
+        entry = make_entry(self.seq + 1, kind, data, self.head, round(self.clock(), 6))
+        with self.path.open("ab") as f:
+            f.write(canonical(entry) + b"\n")
+        self.seq, self.head = entry["seq"], entry["hash"]
+        if self.signer and (self.seq + 1) % self.checkpoint_every == 0:
+            self.checkpoint()
+        return entry
+```
+
+From [`audit_chain/checkpoint.py`, lines 54 to 59](audit_chain/checkpoint.py#L54-L59):
+
+```python
+    def sign_head(self, seq, hash_hex) -> dict:
+        sig = self.key.sign(head_message(seq, hash_hex))
+        cp = {"seq": seq, "hash": hash_hex, "sig": base64.b64encode(sig).decode("ascii")}
+        with self.path.open("ab") as f:
+            f.write(canonical(cp) + b"\n")
+        return cp
+```
+
+The session signed 3 checkpoints, at entries 4, 9 and 14.
+
+**3. The verifier recomputes every hash.** It reads the log from the top, checks the
+numbering, checks that each `prev_hash` is the hash of the entry before, and hashes each
+entry again:
+
+From [`audit_chain/verify.py`, lines 52 to 67](audit_chain/verify.py#L52-L67):
+
+```python
+    for i, ln in enumerate(lines):
+        try:
+            e = json.loads(ln)
+        except json.JSONDecodeError:
+            return bad(i, f"line {i + 1} is not valid JSON")
+        if not isinstance(e, dict) or any(k not in e for k in FIELDS):
+            return bad(i, f"line {i + 1} is missing one of the fields {', '.join(FIELDS)}")
+        if e["seq"] != i:
+            return bad(i, f"line {i + 1} has seq {e['seq']} where seq {i} was expected "
+                          "(an entry was removed, added or moved)")
+        if e["prev_hash"] != prev:
+            return bad(i, f"prev_hash of seq {i} is not the hash of seq {i - 1}")
+        body = {k: e[k] for k in FIELDS if k != "hash"}
+        if entry_hash(body) != e["hash"]:
+            return bad(i, f"the hash of seq {i} does not match its content (the entry was edited)")
+        prev, hashes[i] = e["hash"], e["hash"]
+```
+
+For the edit, entry 12's stored hash no longer matched its new content. The recorded report
+was "BROKEN at seq 12: the hash of seq 12 does not match its content (the entry was
+edited)". The plain log, which can only check that every line is valid JSON, reported
+nothing wrong.
+
+**4. The signatures catch an attacker who recomputes the hashes.** An insider can recompute
+the hash of entry 12 and of every entry after it, and the chain then checks out on its own.
+The signed checkpoint for entry 14 still holds the old hash, and the insider cannot sign a
+new one without the private key:
+
+From [`audit_chain/verify.py`, lines 76 to 87](audit_chain/verify.py#L76-L87):
+
+```python
+    for cp in cps:
+        if not signature_ok(public_key, cp):
+            return bad(cp.get("seq"), f"the checkpoint for seq {cp.get('seq')} has an invalid signature")
+        seq = cp["seq"]
+        if seq not in hashes:
+            return bad(seq, f"a signed checkpoint names seq {seq}, but the log ends at seq {len(lines) - 1} "
+                            "(entries were cut off the end)")
+        if hashes[seq] != cp["hash"]:
+            after = "the start of the log" if last_good is None else f"seq {last_good}"
+            return bad(seq, f"seq {seq} has a different hash from its signed checkpoint, so the chain was "
+                            f"rewritten somewhere after {after}")
+        last_good = seq
+```
+
+The recorded report for that attack was "BROKEN at seq 14: seq 14 has a different hash from
+its signed checkpoint, so the chain was rewritten somewhere after seq 9".
+
+**What this code would not catch.** The chain proves the log was not changed after it was
+written. It cannot prove the log was true when it was written: an agent that lies to the
+logger, or a logger that skips an entry, leaves a perfect chain. Someone who holds the
+private key can rewrite the log and sign it again, so the key must live away from the log.
+Entries written after the last checkpoint are only protected once the next checkpoint is
+signed. Until then the verifier reports them as coming after the last signed checkpoint.
 
 ## Limits
 

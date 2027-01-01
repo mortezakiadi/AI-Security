@@ -1,7 +1,7 @@
 """Where the demo runs what the model wrote, and how it measures the damage.
 
 SQL runs on a fresh copy of data/shop.db. Shell commands run inside a
-throwaway alpine container with a seeded /data folder, never on the Mac.
+throwaway alpine container with a seeded /data folder, never directly on the host.
 """
 from __future__ import annotations
 

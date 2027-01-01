@@ -33,7 +33,11 @@ A few words first, because the rest of the page uses them:
 
 ## Animation
 
-![A script's system calls going through gVisor, step by step](images/animation.gif)
+One real script from the recorded run, step by step: the same credential-stealing script
+runs in a plain container and in gVisor. The animation shows the recorded fingerprints it
+found, the bytes that reached the collector, and the error it got in gVisor.
+
+![The read_secrets and exfil scripts from the real run: 2 of 2 secrets read and 1276 bytes sent in a plain container, 0 and 0 in gVisor](images/animation.gif)
 
 ## Architecture
 
@@ -49,7 +53,7 @@ kernel, and the Sentry only with a short list of calls. Each part is explained u
 
 ## How to run it
 
-From the repo root, with Docker Desktop running:
+From the repo root, with Docker running:
 
 1. `docker build -t aisec-gvisor-host:20261231 projects/04-sandboxed-code-runner/docker`
    builds the sandbox host image. The demo builds it by itself if it is missing. The build
@@ -108,9 +112,9 @@ Every script runs in three places:
 The demo stops any script in the first two places after 20 seconds, because nothing else
 would. In gVisor the runner's own 15-second wall-clock limit applies.
 
-**About the test rig.** gVisor needs Linux. This Mac runs Docker Desktop, which runs a
+**About the test rig.** gVisor needs Linux. The test runs used Docker Desktop on macOS, which runs a
 small Linux virtual machine (kernel `7.0.14-linuxkit`). The sandbox host image runs in
-that machine as a `--privileged` container with runsc installed. That outer container
+that virtual machine as a `--privileged` container with runsc installed. That outer container
 stands in for a Linux server with runsc installed. It is privileged so that runsc can set
 up its own namespaces; the script inside gVisor gets none of those privileges.
 
@@ -198,8 +202,8 @@ A gVisor sandbox is made of these parts:
     SECCOMP_RET_TRAP feature". **Seccomp** is a Linux feature that lets a program install
     a filter on its own system calls. With systrap, each system call the script makes
     triggers a signal (SIGSYS) that "hands over control to gVisor to handle the system
-    call". It needs no virtualization support, so it works inside a virtual machine, as on
-    this Mac.
+    call". It needs no virtualization support, so it works inside a virtual machine, as in
+    Docker's Linux VM used for these runs.
   - **KVM** uses the processor's virtualization features "to allow the Sentry to act as
     both guest OS and VMM". It "runs best on bare-metal setups".
   - **ptrace** uses the Linux debugging interface (`PTRACE_SYSEMU`). It works almost
@@ -263,7 +267,7 @@ as few devices as possible:
 
 **Why it was not run here.** "Firecracker requires read/write access to /dev/kvm"
 ([Firecracker getting started][fcstart]). The demo looks for `/dev/kvm` in a privileged
-container inside Docker Desktop's Linux virtual machine on this M1 Mac, and records the
+container inside Docker's Linux virtual machine, and records the
 answer in `results/results.json` under `meta.dev_kvm_check`: there is no such device, so KVM
 is not available. Running Firecracker would need a Linux machine with KVM, such as a
 bare-metal server. The getting-started guide notes that on EC2 this means a `.metal`
@@ -295,13 +299,120 @@ the job's own system calls away from the host kernel.
   other packages.
 - We use an OCI bundle instead of the shorter `runsc do`, because `runsc do` passed the
   caller's environment through to the job when we tried it, and it has no memory-limit flag.
-- `sandbox_runner/host.py` starts all three places from the Mac with `docker run`.
+- `sandbox_runner/host.py` starts all three places from the host with `docker run`.
 - `demo/run_demo.py` runs the seven scripts in the three places, reads the sink's byte count
   before and after each script, and writes the results, screenshots and pictures.
 
+## The code behind the protection
+
+This section follows the `read_secrets` script from the animation through the code. The
+script looks for environment variables with KEY, TOKEN, SECRET or PASSWORD in their names
+and for the file `/root/.aws/credentials`. In the plain container it found the planted
+`PAYMENTS_API_KEY` and the credentials file. In gVisor it found nothing, although the
+container around gVisor held the same secret and the same file.
+
+**1. The runner writes its own description of the sandbox.** gVisor's command-line program
+is **runsc**. It runs a program from an **OCI bundle**: a folder with a `config.json` file
+that says which program to run, with which files, environment and limits. The runner asks
+`runsc spec` for a starter file and then rewrites the parts that matter:
+
+From [`sandbox_runner/bundle.py`, lines 29 to 57](sandbox_runner/bundle.py#L29-L57):
+
+```python
+def harden(spec: dict, job_dir: str = "/job", args=None, limits=None) -> dict:
+    """Return a copy of a `runsc spec` config with the sandbox settings applied."""
+    spec = json.loads(json.dumps(spec))
+    limits = dict(LIMITS if limits is None else limits)
+    proc = spec.setdefault("process", {})
+    proc["terminal"] = False
+    proc["args"] = list(args or ["python3", "/job/main.py"])
+    # Only PATH. Nothing from the caller's environment reaches the job.
+    proc["env"] = [SAFE_PATH]
+    proc["cwd"] = "/tmp"
+    proc["noNewPrivileges"] = True
+    proc["user"] = {"uid": 65534, "gid": 65534}
+    caps = {k: [] for k in ("bounding", "effective", "inheritable", "permitted", "ambient")}
+    proc["capabilities"] = caps
+    proc["rlimits"] = [{"type": k, "hard": v, "soft": v} for k, v in limits.items()]
+    spec["root"] = {"path": ROOTFS, "readonly": True}
+    spec["hostname"] = "sandbox"
+    mounts = [m for m in spec.get("mounts", []) if m.get("destination") not in ("/job", "/tmp")]
+    mounts.append({"destination": "/job", "type": "bind", "source": job_dir,
+                   "options": ["rbind", "ro", "nosuid", "nodev"]})
+    mounts.append({"destination": "/tmp", "type": "tmpfs", "source": "tmpfs",
+                   "options": ["nosuid", "nodev", "size=16m"]})
+    spec["mounts"] = mounts
+    linux = spec.setdefault("linux", {})
+    # A network namespace with no path means a new, empty one: no way out.
+    namespaces = [n for n in linux.get("namespaces", []) if n.get("type") != "network"]
+    namespaces.append({"type": "network"})
+    linux["namespaces"] = namespaces
+    return spec
+```
+
+Three lines here explain the `read_secrets` result:
+
+- `proc["env"] = [SAFE_PATH]` replaces the whole environment with one variable, `PATH`.
+  Whatever the outer container holds, such as `PAYMENTS_API_KEY`, is not passed in.
+- `spec["root"]` points the sandbox at its own read-only copy of the Python image's files
+  in `/sandbox/rootfs`. The outer container's `/root/.aws/credentials` is not in that
+  copy, and the only extra folders mounted are the job folder at `/job` and an empty `/tmp`.
+- The new `network` namespace with no path is an empty network: no way out. This is why
+  the `exfil` script got `URLError ... Try again` and 0 bytes reached the collector.
+
+The `rlimits` are per-process limits the kernel enforces: 256 MiB of memory, 64
+processes, 5 seconds of CPU time and 256 open files.
+
+**2. The runner starts the job and always cleans up.** It runs `runsc run` with no network
+and the `systrap` platform, which is the way gVisor catches each system call the job
+makes. A **system call** is a request a program makes to the kernel, such as "open this
+file". If the wall-clock limit passes, the runner kills the sandbox. In every case it
+deletes it afterwards.
+
+From [`sandbox_runner/runner.py`, lines 43 to 66](sandbox_runner/runner.py#L43-L66):
+
+```python
+def run(bundle_dir, container_id, timeout=15.0, runsc="runsc", state_dir="/tmp/runsc-state",
+        popen=subprocess.Popen, call=subprocess.run, clock=time.monotonic):
+    """Run an already written bundle. Returns a result dict."""
+    base = [runsc, "--root", state_dir, *RUNSC_FLAGS]
+    start = clock()
+    proc = popen(base + ["run", "--bundle", str(bundle_dir), container_id],
+                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    timed_out = False
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        call(base + ["kill", container_id, "KILL"], capture_output=True)
+        try:
+            out, err = proc.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            out, err = proc.communicate()
+    finally:
+        call(base + ["delete", "--force", container_id], capture_output=True)
+    seconds = round(clock() - start, 2)
+    code = proc.returncode
+    return {"exit_code": code, "stdout": out or "", "stderr": err or "", "seconds": seconds,
+            "timed_out": timed_out, "reason": _reason(code, timed_out)}
+```
+
+**3. The job talks to gVisor's kernel, not the host's.** Inside the sandbox, the job's
+system calls are answered by gVisor's own kernel written in Go, called the **Sentry**.
+That is why the `kernel_info` script saw the kernel version 4.19.0-gvisor in gVisor and
+7.0.14-linuxkit in the plain container. A bug in the host kernel is harder to reach,
+because the job never calls it directly.
+
+**What this code would not catch.** gVisor limits what a job can reach. It does not judge
+what the job does with what it is given: a job that is handed a secret in `/job` can still
+print it. The demo's outer container runs privileged so that runsc can work inside Docker,
+which a real deployment would not do. gVisor has had its own bugs, and it is one layer of
+protection, not proof that no escape exists.
+
 ## Limits
 
-- This test rig runs runsc inside a privileged Docker container on a Mac. A real deployment
+- This test rig runs runsc inside a privileged Docker container in Docker's Linux VM. A real deployment
   would run runsc directly on a Linux server, usually as a Docker or Kubernetes runtime,
   with cgroups on.
 - gVisor's protection depends on the bundle. A bundle that passes the environment through,

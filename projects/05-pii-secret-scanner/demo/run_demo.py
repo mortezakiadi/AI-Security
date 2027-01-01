@@ -18,7 +18,8 @@ from pathlib import Path
 import yaml
 from rich.table import Table
 
-from aisec_common import anim, charts, diagrams, llm, results, shots
+from aisec_common import charts, diagrams, llm, results, shots
+from animation import build as build_animation
 from aisec_common.agent import Agent
 from aisec_common.tools import FakeFiles
 from pii_scanner.fixtures import fingerprint, make
@@ -244,19 +245,6 @@ def draw(rows_out, c):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
     diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
-    src = (HERE / "diagrams" / "architecture.dot").read_text()
-    steps = [
-        {"nodes": ["user"], "caption": "a customer prompt may hold a card number or an email"},
-        {"nodes": ["hooks"], "edges": [("user", "hooks")], "caption": "the scanner masks the prompt before the model sees it"},
-        {"nodes": ["files"], "edges": [("hooks", "files")], "caption": "a tool reads a settings file full of keys"},
-        {"nodes": ["hooks"], "edges": [("files", "hooks")], "caption": "the scanner masks the tool result too"},
-        {"nodes": ["model"], "edges": [("hooks", "model")], "caption": "the model only ever sees masked values"},
-        {"nodes": ["filter"], "edges": [("app", "filter")], "caption": "every log record passes the masking filter"},
-        {"nodes": ["logfile"], "edges": [("filter", "logfile")],
-         "caption": f"{c['readable_with']} of {c['planted_with']} planted values readable in the stored log"},
-    ]
-    frames = diagrams.frames(src, steps, out_dir=TMP / "frames")
-    anim.gif(frames, img / "animation.gif", ms=1500, last_ms=2800)
     charts.before_after(rows_out, img / "chart.png", title="PII and secret scanner: what the stored log keeps")
 
 
@@ -297,13 +285,14 @@ def main():
                                  for a in agents_b],
                "agent_with": [{"task": a["task"], "masked_stages": a["masked_stages"],
                                "reply_readable": [k for k, v in fx.items() if readable(v, a["reply"])]} for a in agents_a]}
-    results.write(HERE, {"seed": SEED, "temperature": 0, "fixture_seed": 5}, rows, headline, details, before, after)
+    data = results.write(HERE, {"seed": SEED, "temperature": 0, "fixture_seed": 5}, rows, headline, details, before, after)
     # Belt and braces: nothing committed may hold a raw planted value.
     for name in ("results.json", "before.log", "after.log"):
         stored = (HERE / "results" / name).read_text()
         bad = [k for k, v in fx.items() if probe(v) in compact(stored) and len(probe(v)) > 12]
         assert not bad, f"raw value {bad} in {name}"
     draw(rows, {"readable_with": ra, "planted_with": pa})
+    build_animation(data)
     print(headline)
     return 0
 

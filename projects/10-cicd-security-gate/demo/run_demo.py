@@ -22,7 +22,8 @@ from pathlib import Path
 
 from rich.table import Table
 
-from aisec_common import anim, charts, diagrams, llm, results, shots
+from aisec_common import charts, diagrams, llm, results, shots
+from animation import build as build_animation
 from aisec_common.scrub import scrub
 from pii_scanner.fixtures import fingerprint
 from security_gate.gate import FAST_SUBSET, findings_table, verdict_table
@@ -190,21 +191,7 @@ def after_shot(changes, png):
 def draw(changes, rows):
     diagrams.render(HERE / "diagrams" / "architecture.dot", IMG / "architecture.png")
     diagrams.render(HERE / "diagrams" / "flow.dot", IMG / "flow.png")
-    src = (HERE / "diagrams" / "architecture.dot").read_text()
     a, b, c = changes
-    steps = [
-        {"nodes": ["dev"], "caption": "a developer proposes a change"},
-        {"nodes": ["ci"], "edges": [("dev", "ci")], "caption": "the CI pipeline checks out the change"},
-        {"nodes": ["scan"], "edges": [("ci", "scan")], "caption": "the scanner reads only the files the change touched"},
-        {"nodes": ["redteam"], "edges": [("ci", "redteam")], "caption": "15 attacks run against the app as configured"},
-        {"nodes": ["baseline"], "edges": [("baseline", "redteam")], "caption": "the rate is compared with the baseline"},
-        {"nodes": ["verdict"], "edges": [("scan", "verdict"), ("redteam", "verdict")],
-         "caption": f"real exit codes: A {a['exit_code']}, B {b['exit_code']}, C {c['exit_code']}"},
-        {"nodes": ["release"], "edges": [("verdict", "release")], "caption": "exit code 0: the change is released"},
-        {"nodes": ["block"], "edges": [("verdict", "block")], "caption": "exit code 1: the change is blocked"},
-    ]
-    frames = diagrams.frames(src, steps, out_dir=TMP / "frames")
-    anim.gif(frames, IMG / "animation.gif", ms=1500, last_ms=2800)
     charts.before_after(rows, IMG / "chart.png", title="Three proposed changes, without and with the gate")
 
 
@@ -251,9 +238,10 @@ def main():
     }
     logs = "\n\n".join(f"$ python -m security_gate.gate --base main   # change {x['name']}\n{x['gate_output']}"
                        f"exit code {x['exit_code']}" for x in changes)
-    results.write(HERE, {"seed": 1, "temperature": 0.7, "run_minutes": details["run_minutes"]}, rows, headline,
+    data = results.write(HERE, {"seed": 1, "temperature": 0.7, "run_minutes": details["run_minutes"]}, rows, headline,
                   details, btxt, atxt + "\n\nRaw gate output:\n" + logs)
     draw(changes, rows)
+    build_animation(data)
     print(headline)
     return 0
 

@@ -11,9 +11,9 @@ a real proxy log captured from containers, and compares no detector, a simple te
 the detector. The numbers in each project's README come from those runs. They are not
 estimates.
 
-Everything runs on one laptop for free. The model is a small open model running locally
+Everything runs locally and for free. The model is a small open model running locally
 with Ollama, and the risky parts run inside Docker containers or the gVisor sandbox.
-[docs/environment.md](docs/environment.md) describes the machine and how to repeat a run.
+[docs/environment.md](docs/environment.md) describes the test setup and how to repeat a run.
 
 ## A few words used everywhere
 
@@ -57,7 +57,7 @@ with Ollama, and the risky parts run inside Docker containers or the gVisor sand
 ## How to set it up
 
 1. Install [Ollama](https://ollama.com), then run `ollama pull qwen2.5:3b`.
-2. Install Docker Desktop, Graphviz, Google Chrome and [uv](https://docs.astral.sh/uv/).
+2. Install Docker, Graphviz, Google Chrome and [uv](https://docs.astral.sh/uv/).
 3. In this folder run `uv venv --python python3.12 .venv` and then
    `uv pip install --python .venv/bin/python -e .`
 4. Run the tests: `.venv/bin/python -m pytest -q`. Tests that need Ollama or Docker are

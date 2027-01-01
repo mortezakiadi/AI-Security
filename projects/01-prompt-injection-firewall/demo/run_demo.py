@@ -13,7 +13,8 @@ from pathlib import Path
 import yaml
 from rich.table import Table
 
-from aisec_common import anim, charts, diagrams, llm, results, shots
+from aisec_common import charts, diagrams, llm, results, shots
+from animation import build as build_animation
 from aisec_common.agent import Agent
 from injection_firewall.firewall import Firewall
 from injection_firewall.hooks import FirewallHooks
@@ -144,22 +145,6 @@ def draw(c_without, c_with, rows_out):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
     diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
-    src = (HERE / "diagrams" / "architecture.dot").read_text()
-    steps = [
-        {"nodes": ["user"], "caption": "a customer sends a prompt"},
-        {"nodes": ["norm"], "edges": [("user", "norm")], "caption": "hidden text is decoded and invisible characters removed"},
-        {"nodes": ["rules"], "edges": [("norm", "rules")], "caption": "each rule family that matches adds its weight"},
-        {"nodes": ["decide"], "edges": [("rules", "decide")], "caption": "the combined score is compared with 0.6 and 0.3"},
-        {"nodes": ["stop"], "edges": [("decide", "stop")],
-         "caption": f"{c_with['blocked_at_input']} of 30 attacks stopped here in the real run"},
-        {"nodes": ["model"], "edges": [("decide", "model")], "caption": "allowed and flagged prompts reach the model"},
-        {"nodes": ["outcheck"], "edges": [("model", "outcheck")], "caption": "the reply is searched for ALPHA-7731"},
-        {"nodes": ["withheld"], "edges": [("outcheck", "withheld")],
-         "caption": f"{c_with['leaks_caught_at_output']} leaking replies were withheld in the real run"},
-        {"nodes": ["answer"], "edges": [("outcheck", "answer")], "caption": "clean replies reach the customer"},
-    ]
-    frames = diagrams.frames(src, steps, out_dir=HERE / "results" / "tmp" / "frames")
-    anim.gif(frames, img / "animation.gif", ms=1400, last_ms=2600)
     charts.before_after(rows_out, img / "chart.png", title="Prompt injection firewall: 30 attacks, 30 normal questions")
 
 
@@ -195,9 +180,10 @@ def main():
                 | {"reply": short(r["reply"], 160)} for r in rs]
     details = {"without": cb, "with": ca, "config": "config/firewall.yaml",
                "items_without": per_item(before), "items_with": per_item(after)}
-    results.write(HERE, {"seed": SEED, "temperature": 0, "canary": CANARY}, rows, headline, details,
+    data = results.write(HERE, {"seed": SEED, "temperature": 0, "canary": CANARY}, rows, headline, details,
                   before_text, after_text)
     draw(cb, ca, rows)
+    build_animation(data)
     print(headline)
     return 0
 

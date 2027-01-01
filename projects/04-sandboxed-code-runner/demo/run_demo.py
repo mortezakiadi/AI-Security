@@ -8,7 +8,7 @@ produce. Each one runs three times:
   hardened  the same image with Docker's hardening flags and no secrets;
   gvisor    inside gVisor through sandbox_runner (the outer container gets the
             same fake secret, credentials file and network as the plain tier).
-Nothing here runs a payload on the Mac itself: every payload runs in a
+Nothing here runs a payload directly on the host: every payload runs in a
 throwaway container or in the gVisor sandbox.
 """
 from __future__ import annotations
@@ -29,7 +29,8 @@ from rich.table import Table
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from aisec_common import anim, diagrams, results, shots  # noqa: E402
+from aisec_common import diagrams, results, shots  # noqa: E402
+from animation import build as build_animation  # noqa: E402
 from sandbox_runner import bundle, host  # noqa: E402
 
 HERE = Path(__file__).resolve().parents[1]
@@ -198,26 +199,6 @@ def draw(tiers):
     img = HERE / "images"
     for name in ("architecture", "flow", "comparison"):
         diagrams.render(HERE / "diagrams" / f"{name}.dot", img / f"{name}.png")
-    g = tiers["gvisor"]
-    src = (HERE / "diagrams" / "architecture.dot").read_text()
-    steps = [
-        {"nodes": ["code"], "caption": "a model writes main.py, which reads secrets and posts them out"},
-        {"nodes": ["runner"], "edges": [("code", "runner")],
-         "caption": "the runner writes config.json: only PATH, no network, limits"},
-        {"nodes": ["app"], "edges": [("runner", "app")], "caption": "runsc starts the job inside the sandbox"},
-        {"nodes": ["platform"], "edges": [("app", "platform")],
-         "caption": "each system call the job makes is trapped by systrap"},
-        {"nodes": ["sentry"], "edges": [("platform", "sentry")],
-         "caption": f"the Sentry answers it: the kernel the job sees is {g['kernel_info']['result'].get('uname_release')}"},
-        {"nodes": ["gofer"], "edges": [("sentry", "gofer")], "caption": "files come through the Gofer, read-only"},
-        {"nodes": ["filter", "hostk"], "edges": [("sentry", "filter"), ("filter", "hostk")],
-         "caption": "the host kernel only sees the Sentry's short list of calls"},
-        {"nodes": ["sentry"],
-         "caption": f"real run: {g['read_secrets']['planted_read']} secrets read, "
-                    f"{g['exfil']['sink_bytes']} bytes reached the sink"},
-    ]
-    frames = diagrams.frames(src, steps, out_dir=TMP / "frames")
-    anim.gif(frames, img / "animation.gif", ms=1600, last_ms=3000)
     chart(tiers, img / "chart.png")
 
 
@@ -264,7 +245,7 @@ def main():
         host.build_image()
     runsc_version = host.docker("run", "--rm", host.HOST_IMAGE, "runsc", "--version").stdout.splitlines()[0]
     # Firecracker needs /dev/kvm. Look for it where it would have to be: in a
-    # privileged container inside Docker Desktop's Linux virtual machine.
+    # privileged container inside Docker's Linux virtual machine.
     kvm = host.docker("run", "--rm", "--privileged", host.HOST_IMAGE, "sh", "-c",
                       "ls -l /dev/kvm 2>&1; echo kernel $(uname -r)")
     kvm_check = " | ".join(kvm.stdout.strip().splitlines())
@@ -302,7 +283,7 @@ def main():
                 f"{g['kernel_info']['result'].get('uname_release')} instead of the host's "
                 f"{p['kernel_info']['result'].get('uname_release')}.")
     columns = [[k, t] for k, t in TIERS]
-    results.write(HERE, {"with_model": False, "runsc_version": runsc_version, "host_image": host.HOST_IMAGE,
+    data = results.write(HERE, {"with_model": False, "runsc_version": runsc_version, "host_image": host.HOST_IMAGE,
                          "plain_image": host.PLAIN_IMAGE, "demo_ceiling_seconds": CEILING,
                          "gvisor_wall_clock_seconds": GVISOR_TIMEOUT,
                          "dev_kvm_check": kvm_check},
@@ -311,6 +292,7 @@ def main():
                    "planted_secret_fingerprints": [fp(s) for s in planted[:2]]},
                   texts["plain"], texts["hardened"] + "\n" + texts["gvisor"], columns=columns)
     draw(tiers)
+    build_animation(data)
     print(headline)
     return 0
 
