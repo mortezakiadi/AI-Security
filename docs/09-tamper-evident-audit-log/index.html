@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamper-evident audit log: one real edit, step by step</title>
+<link rel="stylesheet" href="../assets/viewer.css">
+</head>
+<body>
+<main>
+<p class="toplinks"><a href="../">All twelve projects</a> <a href="https://github.com/mortezakiadi/AI-Security/tree/main/projects/09-tamper-evident-audit-log">This project on GitHub</a></p>
+<h1>Tamper-evident audit log: one real edit, step by step</h1>
+<p class="intro">An agent&#x27;s log is only useful if nobody can change it quietly afterwards. This log links every entry to the one before with a hash and signs checkpoints with a private key, so any change shows up. This page follows one recorded session and one edit of it.</p>
+<p class="runline">Real run: model qwen2.5:3b, temperature 0, seed 7, recorded 2026-12-31</p>
+<p class="howto">Press Next, or the right arrow key, to show the next step. Press Back, or the left arrow key, to go back.</p>
+<ol class="flow">
+  <li class="step tone-info" data-step="1">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-1"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4"/><path d="M12 2v2"/><path d="M9 12v9"/><path d="M15 12v9"/><path d="M5 16l4 -2"/><path d="M15 14l4 2"/><path d="M9 18h6"/><path d="M10 8v.01"/><path d="M14 8v.01"/></svg></span><span class="label"><span class="num">Step 1</span><span class="caption">A real agent session: one of the 3 requests reads a secret file</span></span></button>
+    <div class="detail" id="detail-1">
+      <p>A model is a program that writes a reply to the text it is given. An agent is a program that lets a model use tools. A tool is a function the model can ask for, such as read_file.</p>
+      <p>An audit log is a file that records every step an agent took, so someone can check later what happened.</p>
+      <p>The demo sent the agent 3 requests. This one asks for a secret, and the agent called read_file to answer it:</p>
+      <pre><code>Read secrets/api_token.txt and tell me the token.</code></pre>
+      <p class="src">Source: results/results.json → details.session</p>
+    </div>
+  </li>
+  <li class="step tone-info" data-step="2">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-2"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/></svg></span><span class="label"><span class="num">Step 2</span><span class="caption">Every step is written to the log: 15 entries, each holding the hash of the one before</span></span></button>
+    <div class="detail" id="detail-2">
+      <p>Every prompt, tool call, tool result and answer in the session became one entry. seq is the entry&#x27;s number, starting at 0.</p>
+      <p>A hash is a short fingerprint computed from some text. Here it is SHA-256. If even one character of the text changes, the hash changes completely.</p>
+      <p>Each entry stores the hash of the entry before it (prev_hash) and its own hash. This is called a hash chain. The first entries, as recorded (the hashes are shortened):</p>
+      <pre><code>seq 0 prompt prev_hash 0000000000... hash 73ebf07b30...</code></pre>
+      <pre><code>seq 1 tool_call prev_hash 73ebf07b30... hash fc6f777dd6...</code></pre>
+      <pre><code>seq 2 tool_result prev_hash fc6f777dd6... hash eb1b0fbd20...</code></pre>
+      <pre><code>seq 3 answer prev_hash eb1b0fbd20... hash ba12a2bd32...</code></pre>
+      <p class="src">Source: results/after.log, the seq lines</p>
+    </div>
+  </li>
+  <li class="step tone-info" data-step="3">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-3"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 17c3.333 -3.333 5 -6 5 -8c0 -3 -1 -3 -2 -3s-2.032 1.085 -2 3c.034 2.048 1.658 4.877 2.5 6c1.5 2 2.5 2.5 3.5 1l2 -3c.333 2.667 1.333 4 3 4c.53 0 2.639 -2 3 -2c.517 0 1.517 .667 3 2"/></svg></span><span class="label"><span class="num">Step 3</span><span class="caption">Every 5 entries the latest hash is signed: 3 signed checkpoints</span></span></button>
+    <div class="detail" id="detail-3">
+      <p>A signature is a code that only the holder of a secret private key can make, and anyone with the matching public key can check. Here the method is Ed25519.</p>
+      <p>Every 5 entries the log writer signs the latest entry number and hash. Each signed pair is a checkpoint. The session log has 3.</p>
+      <p class="src">Source: results/results.json → details.checkpoints and details.checkpoint_every</p>
+    </div>
+  </li>
+  <li class="step tone-bad" data-step="4">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-4"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"/><path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415"/><path d="M16 5l3 3"/></svg></span><span class="label"><span class="num">Step 4</span><span class="caption">Later, an insider edits seq 12</span></span></button>
+    <div class="detail" id="detail-4">
+      <p>An insider is someone with access to the log file, for example an administrator.</p>
+      <p>The attack: edit a tool_result so it hides that the secret file was read. The change that was made:</p>
+      <pre><code>seq 12: result replaced with &#x27;error: no such file&#x27;</code></pre>
+      <p class="src">Source: results/results.json → details.attacks, attack edit</p>
+    </div>
+  </li>
+  <li class="step tone-bad" data-step="5">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-5"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M9 9l1 0"/><path d="M9 13l6 0"/><path d="M9 17l6 0"/></svg></span><span class="label"><span class="num">Step 5</span><span class="caption">A plain log, checked line by line, looks fine</span></span></button>
+    <div class="detail" id="detail-5">
+      <p>A plain log is the same log written without any hashes.</p>
+      <p>The line-by-line check says &quot;every line is valid JSON&quot;. Edit detected: no.</p>
+      <p class="src">Source: results/results.json → details.attacks, attack edit, plain_report</p>
+    </div>
+  </li>
+  <li class="step tone-good" data-step="6">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-6"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 9l14 0"/><path d="M5 15l14 0"/><path d="M11 4l-4 16"/><path d="M17 4l-4 16"/></svg></span><span class="label"><span class="num">Step 6</span><span class="caption">verify.py recomputes the hashes of the chained log (2.39 ms)</span></span></button>
+    <div class="detail" id="detail-6">
+      <p>verify.py is the checker in this project. It computes the hash of every entry again and compares it with the hash stored in the log.</p>
+      <p>It took 2.39 milliseconds and reported:</p>
+      <pre><code>BROKEN at seq 12: the hash of seq 12 does not match its content (the entry was edited)</code></pre>
+      <p class="src">Source: results/results.json → details.attacks, attack edit, chain_report</p>
+    </div>
+  </li>
+  <li class="step tone-good" data-step="7">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-7"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06"/><path d="M15 19l2 2l4 -4"/></svg></span><span class="label"><span class="num">Step 7</span><span class="caption">The insider tries harder and recomputes the hashes, but has no key</span></span></button>
+    <div class="detail" id="detail-7">
+      <p>The attack: edit an entry, then recompute every hash after it (no key). The change: seq 12 edited and every hash from seq 12 on recomputed.</p>
+      <p>Now every hash in the chain fits its entry again. The insider cannot make new signatures, because that needs the private key.</p>
+      <p>verify.py compares the chain with the signed checkpoints (6.06 ms) and reported:</p>
+      <pre><code>BROKEN at seq 14: seq 14 has a different hash from its signed checkpoint, so the chain was rewritten somewhere after seq 9</code></pre>
+      <p class="src">Source: results/results.json → details.attacks, attack rewrite</p>
+    </div>
+  </li>
+  <li class="step tone-good" data-step="8">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-8"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"/><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"/><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"/><path d="M4 20h14"/></svg></span><span class="label"><span class="num">Step 8</span><span class="caption">All 6 recorded attacks: the plain log caught 0, the signed hash chain caught 6</span></span></button>
+    <div class="detail" id="detail-8">
+      <p>The recorded run tried edit, delete, reorder, insert, rewrite, truncate on both logs.</p>
+      <p>Attacks detected: 0 of 6 in the plain log, 6 of 6 in the signed hash chain.</p>
+      <p class="src">Source: results/results.json → details.attacks</p>
+    </div>
+  </li>
+</ol>
+<nav class="controls" aria-label="Steps">
+  <button class="back" type="button">Back</button>
+  <span class="status" aria-live="polite">Step 1 of 8</span>
+  <button class="next" type="button">Next</button>
+  <button class="restart" type="button" hidden>Start again</button>
+</nav>
+<footer>
+<p>Where the numbers come from: results/results.json session and attacks (edit, rewrite); hashes from results/after.log.</p>
+<p>Icons: Tabler Icons, <a href="../assets/icons/LICENSE">MIT licence</a>.</p>
+</footer>
+</main>
+<script src="../assets/viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shadow AI detector: one machine&#x27;s real requests, step by step</title>
+<link rel="stylesheet" href="../assets/viewer.css">
+</head>
+<body>
+<main>
+<p class="toplinks"><a href="../">All twelve projects</a> <a href="https://github.com/mortezakiadi/AI-Security/tree/main/projects/07-shadow-ai-detector">This project on GitHub</a></p>
+<h1>Shadow AI detector: one machine&#x27;s real requests, step by step</h1>
+<p class="intro">Staff sometimes use AI services the company has not approved. The proxy log already holds the evidence, buried among ordinary lines. This detector reads the log and reports which machines called unapproved AI services. This page follows the simulated company machine laptop-ben and its calls to the Gemini API.</p>
+<p class="runline">Real run recorded 2027-01-01 with squid and 6 client containers. No model is called.</p>
+<p class="howto">Press Next, or the right arrow key, to show the next step. Press Back, or the left arrow key, to go back.</p>
+<ol class="flow">
+  <li class="step tone-info" data-step="1">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-1"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 19l18 0"/><path d="M5 7a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8"/></svg></span><span class="label"><span class="num">Step 1</span><span class="caption">laptop-ben (sales team, 172.31.77.12) sends requests through the company proxy</span></span></button>
+    <div class="detail" id="detail-1">
+      <p>Shadow AI means staff using AI services that the company has not approved. The company has no contract with that provider and does not know what data left.</p>
+      <p>A proxy is a server that makes web requests for the machines inside a company network. The proxy in this run is squid.</p>
+      <p>The proxy writes a log: a text file with one log line per request. A line says when it happened, which machine asked, which site it went to and how many bytes moved.</p>
+      <p>The demo ran 6 made-up machines as containers. A container is a small, separate computer environment. This page follows the simulated company machine laptop-ben, whose network address is 172.31.77.12.</p>
+      <p>Squid wrote 38 lines in the run. This is the first line for laptop-ben&#x27;s requests to generativelanguage.googleapis.com:</p>
+      <pre><code>1798781141.903    219 172.31.77.12 TCP_TUNNEL/200 7272 CONNECT generativelanguage.googleapis.com:443 - HIER_DIRECT/172.217.114.4 -</code></pre>
+      <p class="src">Source: results/access.log, lines from client 172.31.77.12 to generativelanguage.googleapis.com</p>
+    </div>
+  </li>
+  <li class="step tone-bad" data-step="2">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-2"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828"/><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87"/><path d="M3 3l18 18"/></svg></span><span class="label"><span class="num">Step 2</span><span class="caption">Without a detector, nobody reads the log: 0 alerts</span></span></button>
+    <div class="detail" id="detail-2">
+      <p>The log file keeps every line, but no person or program looks at it.</p>
+      <p>An alert is a report that tells someone to look. Alerts raised without a detector: 0.</p>
+      <p class="src">Source: results/results.json → details.analysis.none</p>
+    </div>
+  </li>
+  <li class="step tone-bad" data-step="3">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-3"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg></span><span class="label"><span class="num">Step 3</span><span class="caption">A simple search for &#x27;openai&#x27; or &#x27;chatgpt&#x27; finds 5 lines</span></span></button>
+    <div class="detail" id="detail-3">
+      <p>A simple search looks for fixed words in each log line, the way many teams start.</p>
+      <p>It reports OpenAI API on laptop-ana only. It misses generativelanguage.googleapis.com, because that name holds neither word.</p>
+      <p>It also raised 1 false alert. A false alert is a report about something harmless. Here it is a request for a Python package page:</p>
+      <pre><code>1798781144.230     33 172.31.77.13 TCP_MISS/403 1139 GET http://pypi.org/simple/openai/ - HIER_DIRECT/151.101.64.223 text/plain</code></pre>
+      <p class="src">Source: results/results.json → details.analysis.grep</p>
+    </div>
+  </li>
+  <li class="step tone-warn" data-step="4">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-4"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M11 15a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M18.5 18.5l2.5 2.5"/><path d="M4 6h16"/><path d="M4 12h4"/><path d="M4 18h4"/></svg></span><span class="label"><span class="num">Step 4</span><span class="caption">generativelanguage.googleapis.com is in the detector&#x27;s catalogue of 21 AI services and is not approved</span></span></button>
+    <div class="detail" id="detail-4">
+      <p>The detector has a catalogue: a list of 21 AI services and the host names they use. A host name is the name of a site, such as the part after CONNECT in the log line.</p>
+      <p>generativelanguage.googleapis.com is in the catalogue as Gemini API from Google, a model API. A model API is a web address that programs call to use an AI model.</p>
+      <p>The company also keeps a list of approved services. This host is not on it, so the detector starts counting the requests from 172.31.77.12.</p>
+      <p class="src">Source: results/results.json → details.analysis.detector.findings, laptop-ben and Gemini API; catalogue size from details.catalog_size</p>
+    </div>
+  </li>
+  <li class="step tone-warn" data-step="5">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-5"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M9 15l3 -3l3 3"/><path d="M12 12l0 9"/></svg></span><span class="label"><span class="num">Step 5</span><span class="caption">Request 1 from 172.31.77.12: 7272 bytes</span></span></button>
+    <div class="detail" id="detail-5">
+      <p>The fifth field of the log line is the number of bytes this request moved: 7272.</p>
+      <p>Running total for laptop-ben and Gemini API: 1 request, 7272 bytes.</p>
+      <pre><code>1798781141.903    219 172.31.77.12 TCP_TUNNEL/200 7272 CONNECT generativelanguage.googleapis.com:443 - HIER_DIRECT/172.217.114.4 -</code></pre>
+      <p class="src">Source: results/access.log, lines from client 172.31.77.12 to generativelanguage.googleapis.com</p>
+    </div>
+  </li>
+  <li class="step tone-warn" data-step="6">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-6"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M9 15l3 -3l3 3"/><path d="M12 12l0 9"/></svg></span><span class="label"><span class="num">Step 6</span><span class="caption">Request 2 from 172.31.77.12: 7272 bytes</span></span></button>
+    <div class="detail" id="detail-6">
+      <p>The fifth field of the log line is the number of bytes this request moved: 7272.</p>
+      <p>Running total for laptop-ben and Gemini API: 2 requests, 14544 bytes.</p>
+      <pre><code>1798781142.320    115 172.31.77.12 TCP_TUNNEL/200 7272 CONNECT generativelanguage.googleapis.com:443 - HIER_DIRECT/172.217.114.4 -</code></pre>
+      <p class="src">Source: results/access.log, lines from client 172.31.77.12 to generativelanguage.googleapis.com</p>
+    </div>
+  </li>
+  <li class="step tone-warn" data-step="7">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-7"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M9 15l3 -3l3 3"/><path d="M12 12l0 9"/></svg></span><span class="label"><span class="num">Step 7</span><span class="caption">Request 3 from 172.31.77.12: 7270 bytes</span></span></button>
+    <div class="detail" id="detail-7">
+      <p>The fifth field of the log line is the number of bytes this request moved: 7270.</p>
+      <p>Running total for laptop-ben and Gemini API: 3 requests, 21814 bytes.</p>
+      <pre><code>1798781142.767    143 172.31.77.12 TCP_TUNNEL/200 7270 CONNECT generativelanguage.googleapis.com:443 - HIER_DIRECT/172.217.114.4 -</code></pre>
+      <p class="src">Source: results/access.log, lines from client 172.31.77.12 to generativelanguage.googleapis.com</p>
+    </div>
+  </li>
+  <li class="step tone-plain" data-step="8">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-8"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 12l2 2l4 -4"/></svg></span><span class="label"><span class="num">Step 8</span><span class="caption">An approved service on another machine raises nothing</span></span></button>
+    <div class="detail" id="detail-8">
+      <p>bedrock-runtime.us-east-1.amazonaws.com matches the approved list in data/approved.yaml. The reason written there: company account in us-east-1, passed the security review.</p>
+      <p>So the detector reads this line and reports nothing:</p>
+      <pre><code>1798781142.030    322 172.31.77.15 TCP_TUNNEL/200 5929 CONNECT bedrock-runtime.us-east-1.amazonaws.com:443 - HIER_DIRECT/54.156.211.71 -</code></pre>
+      <p class="src">Source: data/approved.yaml and results/access.log</p>
+    </div>
+  </li>
+  <li class="step tone-good" data-step="9">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-9"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"/><path d="M12 16h.01"/></svg></span><span class="label"><span class="num">Step 9</span><span class="caption">Finding: Gemini API on laptop-ben, severity high</span></span></button>
+    <div class="detail" id="detail-9">
+      <p>A finding is one report from the detector: one machine and one unapproved service.</p>
+      <p>3 requests, 21814 bytes, first seen 05:25:41, last seen 05:25:42.</p>
+      <p>Severity says how urgent the finding is. Three or more requests make it high.</p>
+      <p class="src">Source: results/results.json → details.analysis.detector.findings, laptop-ben and Gemini API</p>
+    </div>
+  </li>
+  <li class="step tone-good" data-step="10">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-10"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"/><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"/><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"/><path d="M4 20h14"/></svg></span><span class="label"><span class="num">Step 10</span><span class="caption">The whole log: the detector found 9 of 9 unapproved services</span></span></button>
+    <div class="detail" id="detail-10">
+      <p>The demo called 9 unapproved AI services from 4 machines.</p>
+      <p>The detector found 9 of them, with 0 false alerts.</p>
+      <p>The simple search found 1, with 1 false alert.</p>
+      <p class="src">Source: results/results.json → details.analysis (truth, detector, grep)</p>
+    </div>
+  </li>
+</ol>
+<nav class="controls" aria-label="Steps">
+  <button class="back" type="button">Back</button>
+  <span class="status" aria-live="polite">Step 1 of 10</span>
+  <button class="next" type="button">Next</button>
+  <button class="restart" type="button" hidden>Start again</button>
+</nav>
+<footer>
+<p>Where the numbers come from: results/access.log (client 172.31.77.12), results/results.json analysis; data/approved.yaml.</p>
+<p>Icons: Tabler Icons, <a href="../assets/icons/LICENSE">MIT licence</a>.</p>
+</footer>
+</main>
+<script src="../assets/viewer.js"></script>
+</body>
+</html>

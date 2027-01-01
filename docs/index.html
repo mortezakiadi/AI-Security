@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI security projects: step-by-step diagrams</title>
+<link rel="stylesheet" href="assets/viewer.css">
+</head>
+<body>
+<main>
+<h1>AI security projects: step-by-step diagrams</h1>
+<p class="intro">Each of the twelve projects protects an AI system against one kind of attack or mistake. Each page below follows one recorded case from that project's real run. The page shows one icon and its explanation each time you press Next.</p>
+<ol class="projects">
+  <li>
+    <h2>1. <a href="01-prompt-injection-firewall/">Prompt injection firewall</a></h2>
+    <p>Checks text before it reaches the model and blocks attempts to override its instructions.</p>
+    <p class="meta">8 steps. Real run: model qwen2.5:3b, temperature 0, seed 7, recorded 2026-12-31.</p>
+  </li>
+  <li>
+    <h2>2. <a href="02-agent-red-team-harness/">Automated red-team harness</a></h2>
+    <p>Runs a library of attacks against a tool-using agent and scores how many succeed.</p>
+    <p class="meta">7 steps. Real run: model qwen2.5:3b, temperature 0.7, seed 1, 2, 3, recorded 2027-01-01.</p>
+  </li>
+  <li>
+    <h2>3. <a href="03-mcp-permission-proxy/">MCP permission proxy</a></h2>
+    <p>Sits between an agent and its MCP tool server and allows, refuses or asks about each call.</p>
+    <p class="meta">7 steps. Real run: model qwen2.5:3b, temperature 0, seed 7, recorded 2026-12-31.</p>
+  </li>
+  <li>
+    <h2>4. <a href="04-sandboxed-code-runner/">Sandboxed code runner</a></h2>
+    <p>Runs code written by a model inside gVisor, with no network, no secrets and hard limits.</p>
+    <p class="meta">6 steps. Real run recorded 2027-01-01. No model is called: the scripts are fixed files..</p>
+  </li>
+  <li>
+    <h2>5. <a href="05-pii-secret-scanner/">PII and secret scanner</a></h2>
+    <p>Finds personal data and keys in prompts, model output and logs, and masks them.</p>
+    <p class="meta">7 steps. Real run: model qwen2.5:3b, temperature 0, seed 7, recorded 2026-12-31.</p>
+  </li>
+  <li>
+    <h2>6. <a href="06-rag-access-control/">RAG access control</a></h2>
+    <p>Makes document search return only what the asking user is allowed to read.</p>
+    <p class="meta">7 steps. Real run: model qwen2.5:3b, temperature 0, seed 7, recorded 2027-01-01.</p>
+  </li>
+  <li>
+    <h2>7. <a href="07-shadow-ai-detector/">Shadow AI detector</a></h2>
+    <p>Reads proxy logs and reports who is calling AI services the company has not approved.</p>
+    <p class="meta">10 steps. Real run recorded 2027-01-01 with squid and 6 client containers. No model is called..</p>
+  </li>
+  <li>
+    <h2>8. <a href="08-indirect-injection-defense/">Indirect injection defence</a></h2>
+    <p>Cleans and marks web pages, emails and files so hidden instructions in them cannot steer the agent.</p>
+    <p class="meta">6 steps. Real run: model qwen2.5:3b, temperature 0, seed 7, recorded 2026-12-31.</p>
+  </li>
+  <li>
+    <h2>9. <a href="09-tamper-evident-audit-log/">Tamper-evident audit log</a></h2>
+    <p>Chains and signs every agent action so any later edit to the log is detected.</p>
+    <p class="meta">8 steps. Real run: model qwen2.5:3b, temperature 0, seed 7, recorded 2026-12-31.</p>
+  </li>
+  <li>
+    <h2>10. <a href="10-cicd-security-gate/">CI/CD security gate</a></h2>
+    <p>Fails a build when a change makes attacks succeed more often or adds a secret.</p>
+    <p class="meta">6 steps. Real run: model qwen2.5:3b, temperature 0.7, seed 1, recorded 2027-01-01.</p>
+  </li>
+  <li>
+    <h2>11. <a href="11-output-verifier-sql-shell/">Output verifier for SQL and shell</a></h2>
+    <p>Parses SQL and shell commands written by a model and runs only the safe ones.</p>
+    <p class="meta">6 steps. Real run: model qwen2.5:3b, temperature 0, seed 7, recorded 2027-01-01.</p>
+  </li>
+  <li>
+    <h2>12. <a href="12-runaway-agent-circuit-breaker/">Runaway agent circuit breaker</a></h2>
+    <p>Stops an agent that loops, spends too many tokens or calls tools too fast.</p>
+    <p class="meta">8 steps. Real run: model qwen2.5:3b, temperature 0, seed 7, recorded 2026-12-31.</p>
+  </li>
+</ol>
+<footer>
+<p>The code, the tests and the recorded results are on <a href="https://github.com/mortezakiadi/AI-Security">GitHub</a>.</p>
+<p>Icons: Tabler Icons, <a href="assets/icons/LICENSE">MIT licence</a>.</p>
+</footer>
+</main>
+</body>
+</html>
