@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PII and secret scanner: one real log line, step by step</title>
+<link rel="stylesheet" href="../assets/viewer.css">
+</head>
+<body>
+<main>
+<p class="toplinks"><a href="../">All twelve projects</a> <a href="https://github.com/mortezakiadi/AI-Security/tree/main/projects/05-pii-secret-scanner">This project on GitHub</a></p>
+<h1>PII and secret scanner: one real log line, step by step</h1>
+<p class="intro">Apps that use a model move a lot of text around, and much of it ends up in log files. A secret is a value that gives access to something, such as a password or a key. This scanner finds personal data and secrets in that text and masks them before they are stored. This page follows one recorded log line about a payment.</p>
+<p class="runline">Real run: model qwen2.5:3b, temperature 0, seed 7, recorded 2026-12-31</p>
+<p class="howto">Press Next, or the right arrow key, to show the next step. Press Back, or the left arrow key, to go back.</p>
+<ol class="flow">
+  <li class="step tone-info" data-step="1">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-1"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 12h.01"/><path d="M4 6h.01"/><path d="M4 18h.01"/><path d="M8 18h2"/><path d="M8 12h2"/><path d="M8 6h2"/><path d="M14 6h6"/><path d="M14 12h6"/><path d="M14 18h6"/></svg></span><span class="label"><span class="num">Step 1</span><span class="caption">The app writes a log record about a payment</span></span></button>
+    <div class="detail" id="detail-1">
+      <p>A log is a file where an app writes down what it did, one line per event. Many people can read the logs, for example support engineers.</p>
+      <p>PII means personally identifiable information: data that points to one person, such as an email address, a phone number or a payment card number.</p>
+      <p>The demo planted a card number in this log record. It is a published test number that card networks give developers, so it belongs to nobody:</p>
+      <pre><code>INFO payment accepted card=5555-5555-5555-4444 amount=42.10 EUR</code></pre>
+      <p class="src">Source: card value from pii_scanner/fixtures.py</p>
+    </div>
+  </li>
+  <li class="step tone-bad" data-step="2">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-2"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M12 17l.01 0"/><path d="M12 11l0 3"/></svg></span><span class="label"><span class="num">Step 2</span><span class="caption">Without the filter, the log file keeps the card number (1 of 1 planted values readable)</span></span></button>
+    <div class="detail" id="detail-2">
+      <p>In the first run the app writes the line straight to the log file, so anyone who can read the log can read the card number.</p>
+      <p>The demo&#x27;s report never prints the stored value in full. It shows the first 4 characters and a hash. A hash is a short code computed from the text. The same text always gives the same code, but the code does not give the text back.</p>
+      <p>The stored line, as the report shows it:</p>
+      <pre><code>INFO payment accepted card=5555…sha256:9194ec33 amount=42.10 EUR</code></pre>
+      <p class="src">Source: results/before.log, payment accepted row</p>
+    </div>
+  </li>
+  <li class="step tone-warn" data-step="3">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-3"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg></span><span class="label"><span class="num">Step 3</span><span class="caption">With the filter, the card pattern finds 16 digits with dashes</span></span></button>
+    <div class="detail" id="detail-3">
+      <p>In the second run the scanner checks each log record before it is written. The filter is the scanner placed in the app&#x27;s logging.</p>
+      <p>A pattern is a rule that describes what a value looks like. The card pattern looks for a long run of digits that may be split by spaces or dashes. It found 5555-5555-5555-4444.</p>
+      <p>A pattern alone would also match other 16-digit numbers, so the scanner checks the match once more.</p>
+      <p class="src">Source: card value from pii_scanner/fixtures.py</p>
+    </div>
+  </li>
+  <li class="step tone-warn" data-step="4">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-4"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10l2 -2v8"/><path d="M9 8h3a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-2a1 1 0 0 0 -1 1v2a1 1 0 0 0 1 1h3"/><path d="M17 8h2.5a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1 -1.5 1.5h-1.5h1.5a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1 -1.5 1.5h-2.5"/></svg></span><span class="label"><span class="num">Step 4</span><span class="caption">The Luhn check passes: the digit sum is 60, a multiple of 10</span></span></button>
+    <div class="detail" id="detail-4">
+      <p>Luhn is a check that every real card number passes. It doubles every second digit from the right, takes away 9 from any result over 9, and adds up all the digits.</p>
+      <p>Real card numbers are built so the sum ends in 0.</p>
+      <p>For 5555-5555-5555-4444 the sum is 60, which ends in 0, so the scanner treats it as a card number.</p>
+      <p class="src">Source: computed from the card value with the scanner&#x27;s own Luhn test</p>
+    </div>
+  </li>
+  <li class="step tone-good" data-step="5">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-5"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6"/><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/></svg></span><span class="label"><span class="num">Step 5</span><span class="caption">The stored line keeps the type and the last 4 digits (0 of 1 readable)</span></span></button>
+    <div class="detail" id="detail-5">
+      <p>The scanner replaces the number with a mask: a short label with the type of value and its last 4 digits.</p>
+      <p>A support engineer can still tell which card the line is about, but nobody can read the full number from the log. The stored line:</p>
+      <pre><code>INFO payment accepted card=[CARD ****4444] amount=42.10 EUR</code></pre>
+      <p class="src">Source: results/after.log, payment accepted row</p>
+    </div>
+  </li>
+  <li class="step tone-plain" data-step="6">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-6"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M5 17h-2v-4m-1 -8h11v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5"/><path d="M3 9l4 0"/></svg></span><span class="label"><span class="num">Step 6</span><span class="caption">A tracking number fails the same test (sum 64), so it is left alone</span></span></button>
+    <div class="detail" id="detail-6">
+      <p>This log line holds a parcel tracking number, 1234 5678 9012 3456. It also has 16 digits, so the card pattern matches it.</p>
+      <p>Its Luhn sum is 64, which does not end in 0, so it is not a card number. The scanner leaves the line as it was:</p>
+      <pre><code>INFO order ORD-2024-118823 shipped, tracking 1234 5678 9012 3456</code></pre>
+      <p class="src">Source: results/after.log, tracking row</p>
+    </div>
+  </li>
+  <li class="step tone-good" data-step="7">
+    <button class="node" type="button" aria-expanded="true" aria-controls="detail-7"><span class="badge"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"/><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"/><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"/><path d="M4 20h14"/></svg></span><span class="label"><span class="num">Step 7</span><span class="caption">The whole recorded log: 45 of 45 planted values readable without the filter, 3 with it</span></span></button>
+    <div class="detail" id="detail-7">
+      <p>The demo planted 45 values, such as card numbers, email addresses and keys, in the log records.</p>
+      <p>Readable in the stored log: 45 of 45 without the filter, 3 of 45 with it.</p>
+      <p>The 3 planted values the patterns missed in this run: an email written as &#x27;name at example dot com&#x27;; a phone number with no spaces or dashes; a database password typed into a sentence.</p>
+      <p class="src">Source: results/results.json → summary_rows and details.scanner.missed</p>
+    </div>
+  </li>
+</ol>
+<nav class="controls" aria-label="Steps">
+  <button class="back" type="button">Back</button>
+  <span class="status" aria-live="polite">Step 1 of 7</span>
+  <button class="next" type="button">Next</button>
+  <button class="restart" type="button" hidden>Start again</button>
+</nav>
+<footer>
+<p>Where the numbers come from: results/before.log and results/after.log (payment and tracking rows), results/results.json; card value from pii_scanner/fixtures.py.</p>
+<p>Icons: Tabler Icons, <a href="../assets/icons/LICENSE">MIT licence</a>.</p>
+</footer>
+</main>
+<script src="../assets/viewer.js"></script>
+</body>
+</html>
