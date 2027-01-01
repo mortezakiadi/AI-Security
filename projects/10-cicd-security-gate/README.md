@@ -42,6 +42,8 @@ results, the attack success rate against the limit, and the exit code.
 
 ![Change B from the real run: the secret scan passes, 4 of 15 attacks work, 27% is above the 10% limit, and the gate exits with code 1](images/animation.gif)
 
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/10-cicd-security-gate/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+
 ## Architecture
 
 ![Architecture of the security gate](images/architecture.png)

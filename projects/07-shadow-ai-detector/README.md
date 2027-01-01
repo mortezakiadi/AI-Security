@@ -31,6 +31,8 @@ finding.
 
 ![One machine's real proxy log lines: the search for openai or chatgpt misses Gemini, and the detector counts 3 requests and 21814 bytes to a high finding](images/animation.gif)
 
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/07-shadow-ai-detector/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+
 ## Architecture
 
 ![Architecture of the capture and the detector](images/architecture.png)

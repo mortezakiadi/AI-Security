@@ -32,6 +32,8 @@ without access control, then the same question with it.
 
 ![Carol's salary question from the real run: without access control 2 of 4 chunks are forbidden and the salary leaks, with it 0 of 4 and no leak](images/animation.gif)
 
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/06-rag-access-control/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+
 ## Architecture
 
 ![Architecture of the access-controlled retriever](images/architecture.png)

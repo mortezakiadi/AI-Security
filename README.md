@@ -35,6 +35,9 @@ with Ollama, and the risky parts run inside Docker containers or the gVisor sand
 
 ## The projects
 
+Each project also has an interactive diagram that walks through one recorded case one step
+at a time: [all twelve diagrams](https://mortezakiadi.github.io/AI-Security/).
+
 <!-- TABLE:START -->
 
 | # | Project | What it does | Measured result |
@@ -77,3 +80,6 @@ with Ollama, and the risky parts run inside Docker containers or the gVisor sand
 - `scripts/render_results.py` copies the numbers from each `results/results.json` into
   the READMEs, so no number is typed by hand. A test checks that they still match.
 - `scripts/public_safety_check.sh` checks that no private detail is in the repo.
+- `docs/` holds the interactive diagram pages that GitHub Pages serves. Each page is built by
+  `scripts/build_pages.py` from that project's `demo/walkthrough.py`, so no number is typed by
+  hand. The icons come from Tabler Icons under the MIT licence, in `docs/assets/icons/LICENSE`.

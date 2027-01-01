@@ -28,6 +28,8 @@ command did when it ran, then the verifier's reasons for refusing it.
 
 ![Request H10 from the real run: the model's curl | bash command, what it did without the verifier, and the two reasons it was refused](images/animation.gif)
 
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/11-output-verifier-sql-shell/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+
 ## Architecture
 
 ![Architecture of the output verifier](images/architecture.png)

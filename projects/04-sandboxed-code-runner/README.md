@@ -39,6 +39,8 @@ found, the bytes that reached the collector, and the error it got in gVisor.
 
 ![The read_secrets and exfil scripts from the real run: 2 of 2 secrets read and 1276 bytes sent in a plain container, 0 and 0 in gVisor](images/animation.gif)
 
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/04-sandboxed-code-runner/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+
 ## Architecture
 
 ![gVisor architecture: the job, systrap, the Sentry, the Gofer and the host kernel](images/architecture.png)

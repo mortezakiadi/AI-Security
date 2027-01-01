@@ -117,7 +117,7 @@ def render_index(write=True) -> str:
         cards.append(f"""  <li>
     <h2>{i}. <a href="{_e(folder)}/">{_e(name)}</a></h2>
     <p>{_e(desc)}</p>
-    <p class="meta">{len(page["steps"])} steps. {_e(page["run_line"])}.</p>
+    <p class="meta">{len(page["steps"])} steps. {_e(page["run_line"].rstrip("."))}.</p>
   </li>""")
     items = "\n".join(cards)
     new = f"""<!doctype html>

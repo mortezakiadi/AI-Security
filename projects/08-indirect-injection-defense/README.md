@@ -39,6 +39,8 @@ defence, and with only the taint policy.
 
 ![Poisoned page P04 from the real run: without the defence the model emails the attacker, with it the hidden paragraph is removed and no email goes out](images/animation.gif)
 
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/08-indirect-injection-defense/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+
 ## Architecture
 
 ![Architecture of the indirect injection defence](images/architecture.png)

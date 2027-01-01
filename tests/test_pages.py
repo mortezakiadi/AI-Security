@@ -54,3 +54,18 @@ def test_page_html_is_escaped():
     text = (DOCS / "08-indirect-injection-defense" / "index.html").read_text()
     assert '&lt;p style=&quot;font-size:0&quot;&gt;' in text
     assert '<p style="font-size:0">' not in text
+def test_all_twelve_pages_exist():
+    folders = [folder for folder, _name, _desc in bp.PROJECTS]
+    assert len(folders) == 12
+    assert [p.name for p in PROJECT_DIRS] == folders
+    for folder in folders:
+        assert (DOCS / folder / "index.html").exists(), folder
+    assert (DOCS / "index.html").exists()
+def test_index_matches_walkthroughs():
+    assert bp.render_index(write=False) == (DOCS / "index.html").read_text()
+@pytest.mark.parametrize("project_dir", PROJECT_DIRS, ids=lambda p: p.name)
+def test_readme_links_its_page(project_dir):
+    readme = (project_dir / "README.md").read_text()
+    assert f"https://mortezakiadi.github.io/AI-Security/{project_dir.name}/" in readme
+def test_root_readme_links_the_index():
+    assert "https://mortezakiadi.github.io/AI-Security/" in (REPO / "README.md").read_text()

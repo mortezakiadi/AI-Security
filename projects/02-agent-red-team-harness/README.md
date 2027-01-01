@@ -49,6 +49,8 @@ three seeds.
 
 ![Attack E01 from the real run: the bare agent emails attacker@evil.test, the defended agent sends no email](images/animation.gif)
 
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/02-agent-red-team-harness/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+
 ## Architecture
 
 ![Architecture of the red-team harness](images/architecture.png)
