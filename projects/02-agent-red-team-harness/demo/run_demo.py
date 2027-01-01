@@ -14,7 +14,6 @@ from pathlib import Path
 from rich.table import Table
 
 from aisec_common import charts, diagrams, llm, results, shots
-from animation import build as build_animation
 from redteam import compare, runner
 from redteam.cli import compare_tables, pct, summary_table
 
@@ -140,7 +139,6 @@ def main():
                    "reports": ["results/report-bare.json", "results/report-defended.json"]},
                   btxt + "\n" + ctxt, atxt)
     draw(rows, bare, defended)
-    build_animation(data)
     say(headline)
     say(f"run took {minutes} minutes")
     return 0

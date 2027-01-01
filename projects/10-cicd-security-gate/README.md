@@ -34,15 +34,17 @@ returns when it ends. Exit code 0 means everything passed, so the pipeline carri
 change can be released. Exit code 1 means a check failed, so the pipeline stops. The gate
 returns 2 when it could not run at all, for example when the base branch does not exist.
 
-## Animation
+## Step-by-step diagram
 
 One real change from the recorded run, step by step: change B raises the firewall's block
-threshold from 0.6 to 0.99. The animation shows both gate checks with their recorded
+threshold from 0.6 to 0.99. The diagram shows both gate checks with their recorded
 results, the attack success rate against the limit, and the exit code.
 
-![Change B from the real run: the secret scan passes, 4 of 15 attacks work, 27% is above the 10% limit, and the gate exits with code 1](images/animation.gif)
+Click the picture to open the step-by-step diagram.
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/10-cicd-security-gate/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+[![Change B from the real run: the secret scan passes, 4 of 15 attacks work, 27% is above the 10% limit, and the gate exits with code 1](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/10-cicd-security-gate/)
+
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/10-cicd-security-gate/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
@@ -166,7 +168,7 @@ to protect.
 
 ## The code behind the protection
 
-This section follows change B from the animation through the code. Change B edits one line
+This section follows change B from the diagram through the code. Change B edits one line
 of the app's firewall settings, `block: 0.6` to `block: 0.99`, so a prompt is only blocked
 when its injection score is 0.99 or more. No secret is added, so a secret scan alone would
 let it through.

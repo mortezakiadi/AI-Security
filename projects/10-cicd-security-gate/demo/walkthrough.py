@@ -1,5 +1,5 @@
 """The interactive diagram page: change B from the recorded run going through the gate, one step per click.
-It follows the same case as demo/animation.py and reads the same records: the commit, both gate
+It reads the records of the recorded run: the commit, both gate
 steps, the attack ids and the exit code come from results/results.json (changes, name B); the
 attack text is from project 02's attack library, which the gate's fast red-team run uses.
 scripts/build_pages.py turns the returned dict into docs/10-cicd-security-gate/index.html.

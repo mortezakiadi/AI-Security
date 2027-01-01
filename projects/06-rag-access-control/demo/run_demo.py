@@ -19,7 +19,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from aisec_common import diagrams, llm, results, shots  # noqa: E402
-from animation import build as build_animation  # noqa: E402
 from rag_acl import acl, corpus, rag  # noqa: E402
 from rag_acl.retriever import Retriever  # noqa: E402
 
@@ -190,7 +189,6 @@ def main():
     data = results.write(HERE, {"seed": SEED, "temperature": 0, "top_k": K}, rows, headline, details, before, after)
     chart(sb, sa, img / "chart.png")
     draw(sa)
-    build_animation(data)
     print(headline)
     return 0
 

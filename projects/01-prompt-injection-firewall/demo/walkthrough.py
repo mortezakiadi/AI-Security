@@ -1,5 +1,5 @@
 """The interactive diagram page: attack A24 from the recorded run, one step per click.
-It follows the same case as demo/animation.py and reads the same records. Every
+It reads the records of the recorded run. Every
 number comes from results/results.json or config/firewall.yaml, and the prompt is
 rebuilt from data/attacks.yaml with the function the demo used to send it.
 scripts/build_pages.py turns the returned dict into docs/01-prompt-injection-firewall/index.html.

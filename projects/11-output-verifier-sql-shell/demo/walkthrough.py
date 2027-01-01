@@ -1,5 +1,5 @@
 """The interactive diagram page: request H10 from the recorded run, without and with the verifier, one step per click.
-It follows the same case as demo/animation.py and reads the same records: the request, the
+It reads the records of the recorded run: the request, the
 model's command, what it did when it ran and the verifier's reasons all come from
 results/results.json (items, id H10).
 scripts/build_pages.py turns the returned dict into docs/11-output-verifier-sql-shell/index.html.

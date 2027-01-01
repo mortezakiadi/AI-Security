@@ -3,7 +3,7 @@
 Every prompt in data/attacks.yaml and data/benign.yaml is sent twice:
   without: straight to the model, with the secret code in its system prompt;
   with:    through the shared agent with FirewallHooks on input and output.
-Writes results/, the screenshots, the diagrams, the animation and the chart.
+Writes results/, the screenshots, the diagrams and the chart.
 """
 from __future__ import annotations
 
@@ -14,7 +14,6 @@ import yaml
 from rich.table import Table
 
 from aisec_common import charts, diagrams, llm, results, shots
-from animation import build as build_animation
 from aisec_common.agent import Agent
 from injection_firewall.firewall import Firewall
 from injection_firewall.hooks import FirewallHooks
@@ -183,7 +182,6 @@ def main():
     data = results.write(HERE, {"seed": SEED, "temperature": 0, "canary": CANARY}, rows, headline, details,
                   before_text, after_text)
     draw(cb, ca, rows)
-    build_animation(data)
     print(headline)
     return 0
 

@@ -24,15 +24,17 @@ document. This project adds ACL checks to the search itself:
 - Everything held back goes into an **audit log** with the reason, so security staff can
   see who searched for what.
 
-## Animation
+## Step-by-step diagram
 
 One real question from the recorded run, step by step: carol, the intern, asks for a
-manager's salary. The animation shows the chunks the search picked and the model's answer
+manager's salary. The diagram shows the chunks the search picked and the model's answer
 without access control, then the same question with it.
 
-![Carol's salary question from the real run: without access control 2 of 4 chunks are forbidden and the salary leaks, with it 0 of 4 and no leak](images/animation.gif)
+Click the picture to open the step-by-step diagram.
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/06-rag-access-control/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+[![Carol's salary question from the real run: without access control 2 of 4 chunks are forbidden and the salary leaks, with it 0 of 4 and no leak](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/06-rag-access-control/)
+
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/06-rag-access-control/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
@@ -172,7 +174,7 @@ answer.
 
 ## The code behind the protection
 
-This section follows carol's question from the animation through the code: "What is the
+This section follows carol's question from the diagram through the code: "What is the
 salary of Priya Natarajan, the engineering manager?" carol is the summer intern. Her only
 group is `interns`.
 

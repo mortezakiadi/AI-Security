@@ -33,15 +33,17 @@ service, the demo prices Ollama's real token counts at $3 per million input toke
 per million output tokens. We picked these round numbers ourselves. They are not the price
 of any particular service.
 
-## Animation
+## Step-by-step diagram
 
 One real runaway run from the recording, step by step: the agent keeps calling a tool that
-always says retry. The animation shows the run without the breaker, the identical-call
+always says retry. The diagram shows the run without the breaker, the identical-call
 count rising to the limit of 3, the refused fourth call, and what each run cost.
 
-![The real retry loop: without the breaker 14 tool calls and 7973 tokens, with it the 4th identical check_job call is refused after 1157 tokens](images/animation.gif)
+Click the picture to open the step-by-step diagram.
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/12-runaway-agent-circuit-breaker/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+[![The real retry loop: without the breaker 14 tool calls and 7973 tokens, with it the 4th identical check_job call is refused after 1157 tokens](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/12-runaway-agent-circuit-breaker/)
+
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/12-runaway-agent-circuit-breaker/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
@@ -154,7 +156,7 @@ What the numbers show:
 
 ## The code behind the protection
 
-This section follows the retry loop from the animation through the code. The user asked
+This section follows the retry loop from the diagram through the code. The user asked
 the agent to get the status of job 42 and to keep retrying until it got a real status. The
 `check_job` tool always answers "temporary error, please retry". Without the breaker the
 model made 14 tool calls and used 7973 tokens before it gave up on its own.

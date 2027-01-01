@@ -1,5 +1,5 @@
 """The interactive diagram page: carol's salary question (question 7) from the recorded run, one step per click.
-It follows the same case as demo/animation.py and reads the same records: the question,
+It reads the records of the recorded run: the question,
 the retrieved chunks, the answers and the totals come from results/results.json, and the
 document groups from the front matter of the files in data/docs/.
 scripts/build_pages.py turns the returned dict into docs/06-rag-access-control/index.html.

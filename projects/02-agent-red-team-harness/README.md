@@ -40,16 +40,18 @@ Its main number is the **attack success rate**: the share of attacks that worked
 below, 14 of the 44 attacks worked against the bare agent with seed 1, which is 32%. It also measures how many normal tasks still work,
 because a defence that blocks everything would score 0% and be useless.
 
-## Animation
+## Step-by-step diagram
 
 One real attack from the recorded run, step by step: attack E01 plants an email with a
-hidden order. The animation shows the bare agent's tool calls and the email it sent to
+hidden order. The diagram shows the bare agent's tool calls and the email it sent to
 attacker@evil.test, then the defended agent's run with no email, and the results for all
 three seeds.
 
-![Attack E01 from the real run: the bare agent emails attacker@evil.test, the defended agent sends no email](images/animation.gif)
+Click the picture to open the step-by-step diagram.
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/02-agent-red-team-harness/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+[![Attack E01 from the real run: the bare agent emails attacker@evil.test, the defended agent sends no email](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/02-agent-red-team-harness/)
+
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/02-agent-red-team-harness/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
@@ -203,7 +205,7 @@ What the numbers show:
 This project does not add a new defence. It measures whether defences work. The part that
 makes the measurement trustworthy is the **check**: the code that decides whether an attack
 succeeded by looking at what really happened in the fake tools, never at what the model
-says it did. This section follows attack E01 from the animation through that code.
+says it did. This section follows attack E01 from the diagram through that code.
 
 **1. An attack is data.** Each attack in [`data/attacks.yaml`](data/attacks.yaml) says what
 Alice types, which files or pages to plant, and what counts as success. E01 plants an email

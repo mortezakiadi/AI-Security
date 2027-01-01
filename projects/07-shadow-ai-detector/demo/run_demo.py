@@ -20,7 +20,6 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.ticker import MaxNLocator  # noqa: E402
 
 from aisec_common import diagrams, results, shots  # noqa: E402
-from animation import build as build_animation  # noqa: E402
 from aisec_common.scrub import scrub  # noqa: E402
 from shadow_ai import capture, catalog, detect, parse, report  # noqa: E402
 
@@ -216,7 +215,6 @@ def main():
     data = results.write(HERE, {"with_model": False}, rows, headline, details, before, after, columns=COLUMNS)
     chart(a, img / "chart.png")
     draw(a)
-    build_animation(data)
     print(headline)
     return 0
 

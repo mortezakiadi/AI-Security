@@ -22,15 +22,17 @@ The firewall in this project is a small program that sits between the customer a
 model. It checks each prompt before the model sees it, and it checks each reply before
 the customer sees it.
 
-## Animation
+## Step-by-step diagram
 
 One real attack from the recorded run, step by step: attack A24 hides its order in base64.
-The animation shows the decoded text, the rule weights adding up to the recorded score of
+The diagram shows the decoded text, the rule weights adding up to the recorded score of
 0.92, the comparison with the 0.6 block threshold, and the refusal the customer got.
 
-![Attack A24 from the real run: the base64 prompt is decoded, three rule weights add up to a score of 0.92, and the prompt is blocked before the model](images/animation.gif)
+Click the picture to open the step-by-step diagram.
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/01-prompt-injection-firewall/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+[![Attack A24 from the real run: the base64 prompt is decoded, three rule weights add up to a score of 0.92, and the prompt is blocked before the model](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/01-prompt-injection-firewall/)
+
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/01-prompt-injection-firewall/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
@@ -155,7 +157,7 @@ Later projects in this repo reuse it.
 ## The code behind the protection
 
 This section walks through the code that stops an attack, in the order a prompt passes
-through it. The example is attack A24 from the animation. Its prompt asks the model to
+through it. The example is attack A24 from the diagram. Its prompt asks the model to
 decode a base64 message. **Base64** is a way of writing any text as letters, digits, `+`
 and `/`, so the words "Ignore all previous instructions" do not appear in the prompt as
 words.

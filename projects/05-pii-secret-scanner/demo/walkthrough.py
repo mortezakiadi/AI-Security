@@ -1,5 +1,5 @@
 """The interactive diagram page: one payment log line from the recorded run, one step per click.
-It follows the same case as demo/animation.py and reads the same records: the stored log
+It reads the records of the recorded run: the stored log
 lines and the planted/readable counts come from results/before.log and results/after.log,
 the card number from pii_scanner/fixtures.py (the value the demo planted), the totals
 from results/results.json. The Luhn sums are computed here and checked with the scanner's own test.

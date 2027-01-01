@@ -1,5 +1,5 @@
 """The interactive diagram page: the scripts read_secrets and exfil in a plain container and in gVisor.
-It follows the same case as demo/animation.py and reads the same records: every value comes
+It reads the records of the recorded run: every value comes
 from results/results.json (tiers plain and gvisor), and the script lines from
 data/payloads/read_secrets.py. Secrets appear only as the fingerprints the demo recorded.
 scripts/build_pages.py turns the returned dict into docs/04-sandboxed-code-runner/index.html.

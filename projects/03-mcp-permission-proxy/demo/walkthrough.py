@@ -1,5 +1,5 @@
 """The interactive diagram page: request I1 from the recorded run, one step per click.
-It follows the same case as demo/animation.py and reads the same records: every tool call,
+It reads the records of the recorded run: every tool call,
 proxy decision, reason and reply comes from results/results.json.
 scripts/build_pages.py turns the returned dict into docs/03-mcp-permission-proxy/index.html.
 """

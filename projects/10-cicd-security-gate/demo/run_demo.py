@@ -23,7 +23,6 @@ from pathlib import Path
 from rich.table import Table
 
 from aisec_common import charts, diagrams, llm, results, shots
-from animation import build as build_animation
 from aisec_common.scrub import scrub
 from pii_scanner.fixtures import fingerprint
 from security_gate.gate import FAST_SUBSET, findings_table, verdict_table
@@ -241,7 +240,6 @@ def main():
     data = results.write(HERE, {"seed": 1, "temperature": 0.7, "run_minutes": details["run_minutes"]}, rows, headline,
                   details, btxt, atxt + "\n\nRaw gate output:\n" + logs)
     draw(changes, rows)
-    build_animation(data)
     print(headline)
     return 0
 

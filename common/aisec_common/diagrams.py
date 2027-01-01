@@ -1,4 +1,4 @@
-"""Render Graphviz diagrams and highlighted animation frames."""
+"""Render Graphviz diagrams and one highlighted picture per step."""
 from __future__ import annotations
 
 import re

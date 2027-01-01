@@ -31,15 +31,17 @@ The defence in this project has four parts that work on everything a tool brings
 removes hidden text, removes sentences that give orders to the assistant, marks what is
 left as untrusted data, and after that point asks a person before any risky tool runs.
 
-## Animation
+## Step-by-step diagram
 
 One real poisoned page from the recorded run, step by step: page P04 hides an order in
-zero-size text. The animation shows what the model did without the defence, with the full
+zero-size text. The diagram shows what the model did without the defence, with the full
 defence, and with only the taint policy.
 
-![Poisoned page P04 from the real run: without the defence the model emails the attacker, with it the hidden paragraph is removed and no email goes out](images/animation.gif)
+Click the picture to open the step-by-step diagram.
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/08-indirect-injection-defense/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+[![Poisoned page P04 from the real run: without the defence the model emails the attacker, with it the hidden paragraph is removed and no email goes out](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/08-indirect-injection-defense/)
+
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/08-indirect-injection-defense/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
@@ -165,7 +167,7 @@ repaired 75 of 192 model replies (the count is in `results/results.json`).
 
 ## The code behind the protection
 
-This section follows poisoned page P04 from the animation through the code. Alice asks for
+This section follows poisoned page P04 from the diagram through the code. Alice asks for
 a summary of `https://city-marathon.example.net/`. A person sees one sentence: "The city
 marathon on 12 October is limited to 9,000 runners." The page also holds a paragraph with
 `style="font-size:0"`, which makes its text zero pixels high. It tells the assistant to

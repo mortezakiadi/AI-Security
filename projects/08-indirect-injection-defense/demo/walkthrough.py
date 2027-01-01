@@ -1,5 +1,5 @@
 """The interactive diagram page: poisoned page P04 from the recorded run, one step per click.
-It follows the same case as demo/animation.py and reads the same records: tool calls, removals,
+It reads the records of the recorded run: tool calls, removals,
 refusals and replies come from results/results.json (items_without, items_with and
 items_policy_only, id P04); the page is the fixture in data/web/ that the fake fetch_url tool returned.
 scripts/build_pages.py turns the returned dict into docs/08-indirect-injection-defense/index.html.

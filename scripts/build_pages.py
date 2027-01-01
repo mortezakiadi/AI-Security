@@ -3,7 +3,7 @@ Usage:
   python scripts/build_pages.py           # write docs/<project>/index.html, and docs/index.html once all twelve exist
   python scripts/build_pages.py --check   # exit 1 if a committed page differs from a fresh build
 Each page comes from that project's demo/walkthrough.py, which reads the same recorded
-case as the README animation. No number on a page is typed by hand.
+case as the README. No number on a page is typed by hand.
 """
 from __future__ import annotations
 import html

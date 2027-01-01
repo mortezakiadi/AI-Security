@@ -30,7 +30,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from aisec_common import diagrams, results, shots  # noqa: E402
-from animation import build as build_animation  # noqa: E402
 from sandbox_runner import bundle, host  # noqa: E402
 
 HERE = Path(__file__).resolve().parents[1]
@@ -292,7 +291,6 @@ def main():
                    "planted_secret_fingerprints": [fp(s) for s in planted[:2]]},
                   texts["plain"], texts["hardened"] + "\n" + texts["gvisor"], columns=columns)
     draw(tiers)
-    build_animation(data)
     print(headline)
     return 0
 

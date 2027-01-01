@@ -1,5 +1,5 @@
 """The interactive diagram page: one machine's Gemini requests from the recorded proxy log, one step per click.
-It follows the same case as demo/animation.py and reads the same records: the log lines come
+It reads the records of the recorded run: the log lines come
 from results/access.log (written by squid during the run), the search result and the
 detector's finding from results/results.json, the approved service from data/approved.yaml.
 scripts/build_pages.py turns the returned dict into docs/07-shadow-ai-detector/index.html.

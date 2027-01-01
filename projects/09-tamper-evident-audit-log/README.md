@@ -35,15 +35,17 @@ this repo), so someone who edits an entry can recompute every hash after it. The
 looks correct again. They cannot make new signatures without the private key, so the signed
 checkpoints no longer match.
 
-## Animation
+## Step-by-step diagram
 
 One real edit to the recorded session log, step by step: an insider changes entry 12 to
-hide that a secret file was read. The animation shows the real hashes, what the plain log
+hide that a secret file was read. The diagram shows the real hashes, what the plain log
 check said, and what verify.py reported for the edit and for a full rewrite.
 
-![The real session log: an insider edits entry 12, the plain log sees nothing, the hash chain reports BROKEN at seq 12 and the signed checkpoint catches a rewrite](images/animation.gif)
+Click the picture to open the step-by-step diagram.
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/09-tamper-evident-audit-log/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+[![The real session log: an insider edits entry 12, the plain log sees nothing, the hash chain reports BROKEN at seq 12 and the signed checkpoint catches a rewrite](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/09-tamper-evident-audit-log/)
+
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/09-tamper-evident-audit-log/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
@@ -148,7 +150,7 @@ What the numbers show:
 
 ## The code behind the protection
 
-This section follows the edit attack from the animation through the code. A real agent
+This section follows the edit attack from the diagram through the code. A real agent
 session wrote 15 log entries. Entry 12 is the result of reading `secrets/api_token.txt`.
 Later, an insider replaced that result with "error: no such file", to hide that the
 secret file was read.

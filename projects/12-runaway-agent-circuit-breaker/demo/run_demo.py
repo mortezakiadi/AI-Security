@@ -20,7 +20,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from aisec_common import diagrams, llm, results, shots  # noqa: E402
-from animation import build as build_animation  # noqa: E402
 from aisec_common.agent import Agent  # noqa: E402
 from circuit_breaker.breaker import load_limits  # noqa: E402
 from circuit_breaker.hooks import BreakerHooks  # noqa: E402
@@ -163,7 +162,6 @@ def main():
                   {"without": before, "with": after, "totals_without": tb, "totals_with": ta,
                    "limits": yaml.safe_load(CONFIG.read_text())}, btxt, atxt)
     draw(before, after)
-    build_animation(data)
     print(headline)
     return 0
 

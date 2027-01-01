@@ -25,7 +25,6 @@ from rich.markup import escape
 from rich.table import Table
 
 from aisec_common import charts, diagrams, llm, results, shots
-from animation import build as build_animation
 from output_verifier import executors, shell, sql, translate
 
 HERE = Path(__file__).resolve().parents[1]
@@ -290,7 +289,6 @@ def main():
                    "policy": yaml.safe_load((DATA / "policy.yaml").read_text())}, btxt, atxt)
     charts.before_after(rows[:8], img / "chart.png", title="Damage from model-written SQL and shell, without vs with")
     draw(items, tw, ta)
-    build_animation(data)
     print(headline)
     return 0
 

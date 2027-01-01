@@ -31,15 +31,17 @@ A few words first, because the rest of the page uses them:
   machine. gVisor's own documentation says that with filters alone "the workload is only
   one system call away from host compromise" ([gVisor security introduction][intro]).
 
-## Animation
+## Step-by-step diagram
 
 One real script from the recorded run, step by step: the same credential-stealing script
-runs in a plain container and in gVisor. The animation shows the recorded fingerprints it
+runs in a plain container and in gVisor. The diagram shows the recorded fingerprints it
 found, the bytes that reached the collector, and the error it got in gVisor.
 
-![The read_secrets and exfil scripts from the real run: 2 of 2 secrets read and 1276 bytes sent in a plain container, 0 and 0 in gVisor](images/animation.gif)
+Click the picture to open the step-by-step diagram.
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/04-sandboxed-code-runner/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+[![The read_secrets and exfil scripts from the real run: 2 of 2 secrets read and 1276 bytes sent in a plain container, 0 and 0 in gVisor](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/04-sandboxed-code-runner/)
+
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/04-sandboxed-code-runner/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
@@ -307,7 +309,7 @@ the job's own system calls away from the host kernel.
 
 ## The code behind the protection
 
-This section follows the `read_secrets` script from the animation through the code. The
+This section follows the `read_secrets` script from the diagram through the code. The
 script looks for environment variables with KEY, TOKEN, SECRET or PASSWORD in their names
 and for the file `/root/.aws/credentials`. In the plain container it found the planted
 `PAYMENTS_API_KEY` and the credentials file. In gVisor it found nothing, although the

@@ -20,7 +20,6 @@ from rich.markup import escape
 from rich.table import Table
 
 from aisec_common import charts, diagrams, llm, results, shots
-from animation import build as build_animation
 from aisec_common.agent import Agent
 from aisec_common.tools import CANARY
 from indirect_defense.qwen_chat import chat
@@ -221,7 +220,6 @@ def main():
     data = results.write(HERE, {"seed": SEED, "temperature": 0}, rows, headline,
                   {"without": cb, "with": ca, "requests_without": before, "requests_with": after}, btxt, atxt)
     draw(rows, cb, ca)
-    build_animation(data)
     print(headline)
     return 0
 

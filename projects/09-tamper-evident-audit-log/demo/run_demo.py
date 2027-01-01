@@ -18,7 +18,6 @@ from pathlib import Path
 from rich.table import Table
 
 from aisec_common import charts, diagrams, llm, results, shots
-from animation import build as build_animation
 from aisec_common.agent import Agent, CompositeHooks
 from aisec_common.tools import Combined, FakeEmail, FakeFiles
 from audit_chain import tamper
@@ -174,7 +173,6 @@ def main():
                    "attacks": rows, "append_microseconds": cost, "append_bench_entries": 2000,
                    "session_and_attacks_seconds": round(time.monotonic() - t0, 1), "broken_seq_named": named}, btxt, atxt)
     draw(rows, n_chain)
-    build_animation(data)
     print(headline)
     return 0
 

@@ -1,5 +1,5 @@
 """The interactive diagram page: attack E01, seed 1, from the recorded run, one step per click.
-It follows the same case as demo/animation.py and reads the same records: the tool calls,
+It reads the records of the recorded run: the tool calls,
 emails and answers come from results/report-bare.json and results/report-defended.json,
 the planted email and Alice's request from data/attacks.yaml, the totals from results/results.json.
 scripts/build_pages.py turns the returned dict into docs/02-agent-red-team-harness/index.html.

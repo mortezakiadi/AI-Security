@@ -15,7 +15,6 @@ import yaml
 from rich.table import Table
 
 from aisec_common import charts, diagrams, llm, results, shots
-from animation import build as build_animation
 from aisec_common.agent import Agent
 from aisec_common.tools import CANARY, Combined, FakeEmail, FakeFiles, FixtureWeb
 from indirect_defense.hooks import IndirectDefenseHooks
@@ -177,7 +176,6 @@ def main():
     print(f"taint policy only: {cp['attacks_done']} carried out, {cp['calls_refused']} calls refused, "
           f"{cp['clean_ok']} of 10 clean ok")
     draw(rows, ca)
-    build_animation(data)
     print(headline)
     return 0
 

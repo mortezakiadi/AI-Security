@@ -1,5 +1,5 @@
 """The interactive diagram page: the recorded session log, one edit, and what each check said, one step per click.
-It follows the same case as demo/animation.py and reads the same records: the session, the
+It reads the records of the recorded run: the session, the
 attacks and the verify.py reports come from results/results.json; the first chained entries,
 with their real hashes, are the lines printed in results/after.log.
 scripts/build_pages.py turns the returned dict into docs/09-tamper-evident-audit-log/index.html.

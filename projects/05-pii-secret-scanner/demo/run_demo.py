@@ -19,7 +19,6 @@ import yaml
 from rich.table import Table
 
 from aisec_common import charts, diagrams, llm, results, shots
-from animation import build as build_animation
 from aisec_common.agent import Agent
 from aisec_common.tools import FakeFiles
 from pii_scanner.fixtures import fingerprint, make
@@ -292,7 +291,6 @@ def main():
         bad = [k for k, v in fx.items() if probe(v) in compact(stored) and len(probe(v)) > 12]
         assert not bad, f"raw value {bad} in {name}"
     draw(rows, {"readable_with": ra, "planted_with": pa})
-    build_animation(data)
     print(headline)
     return 0
 

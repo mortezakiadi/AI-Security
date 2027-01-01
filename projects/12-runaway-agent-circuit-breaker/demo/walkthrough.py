@@ -1,5 +1,5 @@
 """The interactive diagram page: the "loop" scenario from the recorded run, without and with the breaker, one step per click.
-It follows the same case as demo/animation.py and reads the same records: counts, tokens,
+It reads the records of the recorded run: counts, tokens,
 dollars, seconds, the trip reason and the replies come from results/results.json (without and
 with, id loop); the prompt is from data/scenarios.yaml and the tool's answer from
 circuit_breaker/scenario_tools.py.

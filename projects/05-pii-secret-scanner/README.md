@@ -21,15 +21,17 @@ places:
 - in the agent, on the user's prompt, on every tool result and on the reply, so the model
   never sees the full value and cannot repeat it.
 
-## Animation
+## Step-by-step diagram
 
 One real log line from the recorded run, step by step: a payment record with a card
-number. The animation shows the stored line without the filter, the card pattern and Luhn
+number. The diagram shows the stored line without the filter, the card pattern and Luhn
 check, the masked line that was stored, and a tracking number that fails the check.
 
-![A payment log line from the real run: the card number passes the Luhn check and is stored as [CARD ****4444], while a tracking number is left alone](images/animation.gif)
+Click the picture to open the step-by-step diagram.
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/05-pii-secret-scanner/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+[![A payment log line from the real run: the card number passes the Luhn check and is stored as [CARD ****4444], while a tracking number is left alone](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/05-pii-secret-scanner/)
+
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/05-pii-secret-scanner/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
@@ -168,7 +170,7 @@ input, each tool result and the reply. Later projects in this repo reuse it.
 
 ## The code behind the protection
 
-This section follows the payment log line from the animation through the code. The app
+This section follows the payment log line from the diagram through the code. The app
 logs `payment accepted card=5555-5555-5555-4444 amount=42.10 EUR`. That number is a
 published test card number that card networks give developers, so it is safe to show.
 

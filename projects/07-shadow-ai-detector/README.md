@@ -22,16 +22,18 @@ that the traffic is encrypted, so the proxy never sees the page address or the c
 The log only holds the host name, the byte counts and the timing. The detector works from
 the host name.
 
-## Animation
+## Step-by-step diagram
 
 One machine's real requests from the recorded proxy log, step by step: a made-up sales
-team machine called the Gemini API three times. The animation shows a real log line, what
+team machine called the Gemini API three times. The diagram shows a real log line, what
 the simple search found, the detector's running count for each request, and the final
 finding.
 
-![One machine's real proxy log lines: the search for openai or chatgpt misses Gemini, and the detector counts 3 requests and 21814 bytes to a high finding](images/animation.gif)
+Click the picture to open the step-by-step diagram.
 
-**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/07-shadow-ai-detector/)**: an interactive diagram that shows one icon and its explanation each time you press Next. The animation above plays the same case on its own.
+[![One machine's real proxy log lines: the search for openai or chatgpt misses Gemini, and the detector counts 3 requests and 21814 bytes to a high finding](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/07-shadow-ai-detector/)
+
+**[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/07-shadow-ai-detector/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
@@ -158,7 +160,7 @@ squid and removes everything. It is used by the demo and by the Docker test.
 
 ## The code behind the protection
 
-This section follows the Gemini requests from the animation through the code. During the
+This section follows the Gemini requests from the diagram through the code. During the
 run the container named `laptop-ben` (a made-up sales team machine at 172.31.77.12) called
 the Gemini API three times through the company proxy.
 
