@@ -31,17 +31,13 @@ finding.
 
 Click the picture to open the step-by-step diagram.
 
-[![One machine's real proxy log lines: the search for openai or chatgpt misses Gemini, and the detector counts 3 requests and 21814 bytes to a high finding](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/07-shadow-ai-detector/)
+<a href="https://mortezakiadi.github.io/AI-Security/docs/07-shadow-ai-detector/"><img src="images/diagram.png" width="320" alt="One machine's real proxy log lines: the search for openai or chatgpt misses Gemini, and the detector counts 3 requests and 21814 bytes to a high finding"></a>
 
 **[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/07-shadow-ai-detector/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
 ![Architecture of the capture and the detector](images/architecture.png)
-
-## Flow
-
-![How one log line is checked](images/flow.png)
 
 ## How to run it
 
@@ -97,11 +93,14 @@ The same log is then read three ways:
 Without a detector and with the grep, yellow lines are real AI calls the grep found and
 the red line is its false alert:
 
-![Console of the log with no detector and the grep](images/screenshot-before.png)
-
 The detector's report on the same log:
 
-![Console of the detector's report](images/screenshot-after.png)
+<table>
+<tr>
+<td width="50%" valign="top"><a href="images/screenshot-before.png"><img src="images/screenshot-before.png" width="400" alt="Console of the log with no detector and the grep"></a><br><sub>Console of the log with no detector and the grep</sub></td>
+<td width="50%" valign="top"><a href="images/screenshot-after.png"><img src="images/screenshot-after.png" width="400" alt="Console of the detector's report"></a><br><sub>Console of the detector's report</sub></td>
+</tr>
+</table>
 
 ![Bar chart of the results](images/chart.png)
 

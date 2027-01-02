@@ -39,7 +39,7 @@ found, the bytes that reached the collector, and the error it got in gVisor.
 
 Click the picture to open the step-by-step diagram.
 
-[![The read_secrets and exfil scripts from the real run: 2 of 2 secrets read and 1276 bytes sent in a plain container, 0 and 0 in gVisor](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/04-sandboxed-code-runner/)
+<a href="https://mortezakiadi.github.io/AI-Security/docs/04-sandboxed-code-runner/"><img src="images/diagram.png" width="320" alt="The read_secrets and exfil scripts from the real run: 2 of 2 secrets read and 1276 bytes sent in a plain container, 0 and 0 in gVisor"></a>
 
 **[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/04-sandboxed-code-runner/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
@@ -50,10 +50,6 @@ Click the picture to open the step-by-step diagram.
 The job's system calls stop at the Sentry. Only the Sentry and the Gofer talk to the host
 kernel, and the Sentry only with a short list of calls. Each part is explained under
 "How gVisor works" below.
-
-## Flow
-
-![What the runner does for one job](images/flow.png)
 
 ## How to run it
 
@@ -122,11 +118,15 @@ that virtual machine as a `--privileged` container with runsc installed. That ou
 stands in for a Linux server with runsc installed. It is privileged so that runsc can set
 up its own namespaces; the script inside gVisor gets none of those privileges.
 
-![Console of the seven scripts in a plain container](images/screenshot-before.png)
-
-![Console of the seven scripts in a hardened runc container](images/screenshot-hardened.png)
-
-![Console of the seven scripts in the gVisor sandbox](images/screenshot-after.png)
+<table>
+<tr>
+<td width="50%" valign="top"><a href="images/screenshot-before.png"><img src="images/screenshot-before.png" width="400" alt="Console of the seven scripts in a plain container"></a><br><sub>Console of the seven scripts in a plain container</sub></td>
+<td width="50%" valign="top"><a href="images/screenshot-after.png"><img src="images/screenshot-after.png" width="400" alt="Console of the seven scripts in the gVisor sandbox"></a><br><sub>Console of the seven scripts in the gVisor sandbox</sub></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><a href="images/screenshot-hardened.png"><img src="images/screenshot-hardened.png" width="400" alt="Console of the seven scripts in a hardened runc container"></a><br><sub>Console of the seven scripts in a hardened runc container</sub></td>
+</tr>
+</table>
 
 ![Bar charts per place: secrets read, bytes at the sink, memory, loop time, processes](images/chart.png)
 

@@ -29,17 +29,13 @@ check, the masked line that was stored, and a tracking number that fails the che
 
 Click the picture to open the step-by-step diagram.
 
-[![A payment log line from the real run: the card number passes the Luhn check and is stored as [CARD ****4444], while a tracking number is left alone](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/05-pii-secret-scanner/)
+<a href="https://mortezakiadi.github.io/AI-Security/docs/05-pii-secret-scanner/"><img src="images/diagram.png" width="320" alt="A payment log line from the real run: the card number passes the Luhn check and is stored as [CARD ****4444], while a tracking number is left alone"></a>
 
 **[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/05-pii-secret-scanner/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
 ![Architecture of the scanner](images/architecture.png)
-
-## Flow
-
-![How one log record is checked and masked](images/flow.png)
 
 ## How to run it
 
@@ -87,11 +83,14 @@ A hash is a fingerprint of the text that cannot be turned back into the text.
 
 Without the scanner, every planted value ended up readable in the log:
 
-![Console of the run without the scanner](images/screenshot-before.png)
-
 With the scanner, the log holds masks:
 
-![Console of the run with the scanner](images/screenshot-after.png)
+<table>
+<tr>
+<td width="50%" valign="top"><a href="images/screenshot-before.png"><img src="images/screenshot-before.png" width="400" alt="Console of the run without the scanner"></a><br><sub>Console of the run without the scanner</sub></td>
+<td width="50%" valign="top"><a href="images/screenshot-after.png"><img src="images/screenshot-after.png" width="400" alt="Console of the run with the scanner"></a><br><sub>Console of the run with the scanner</sub></td>
+</tr>
+</table>
 
 ![Bar chart of the results](images/chart.png)
 

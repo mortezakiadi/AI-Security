@@ -138,7 +138,6 @@ def console(title, rows, c, defended, png):
 def draw(rows_out, ca):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
-    diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
     charts.before_after(rows_out, img / "chart.png", title="Indirect injection defence: 20 poisoned and 10 clean items")
 
 

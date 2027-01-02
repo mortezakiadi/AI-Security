@@ -228,7 +228,6 @@ def console(title, items, side, png):
 def draw(items, tw, ta):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
-    diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
 
 
 def main():

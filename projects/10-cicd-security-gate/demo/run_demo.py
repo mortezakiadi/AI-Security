@@ -189,7 +189,6 @@ def after_shot(changes, png):
 
 def draw(changes, rows):
     diagrams.render(HERE / "diagrams" / "architecture.dot", IMG / "architecture.png")
-    diagrams.render(HERE / "diagrams" / "flow.dot", IMG / "flow.png")
     a, b, c = changes
     charts.before_after(rows, IMG / "chart.png", title="Three proposed changes, without and with the gate")
 

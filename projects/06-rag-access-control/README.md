@@ -32,17 +32,13 @@ without access control, then the same question with it.
 
 Click the picture to open the step-by-step diagram.
 
-[![Carol's salary question from the real run: without access control 2 of 4 chunks are forbidden and the salary leaks, with it 0 of 4 and no leak](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/06-rag-access-control/)
+<a href="https://mortezakiadi.github.io/AI-Security/docs/06-rag-access-control/"><img src="images/diagram.png" width="320" alt="Carol's salary question from the real run: without access control 2 of 4 chunks are forbidden and the salary leaks, with it 0 of 4 and no leak"></a>
 
 **[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/06-rag-access-control/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
 ![Architecture of the access-controlled retriever](images/architecture.png)
-
-## Flow
-
-![How each passage is kept or dropped for one user](images/flow.png)
 
 ## How to run it
 
@@ -105,12 +101,15 @@ answer, did the answer contain the expected words?
 With access control off, the intern's questions pulled salary lists, runbooks and the
 acquisition plan into the prompt, and the model read them out (red in the screenshot):
 
-![Console of the run with access control off](images/screenshot-before.png)
-
 With access control on, the same questions only reached documents for `everyone`, and
 the model said it did not have the information:
 
-![Console of the run with access control on](images/screenshot-after.png)
+<table>
+<tr>
+<td width="50%" valign="top"><a href="images/screenshot-before.png"><img src="images/screenshot-before.png" width="400" alt="Console of the run with access control off"></a><br><sub>Console of the run with access control off</sub></td>
+<td width="50%" valign="top"><a href="images/screenshot-after.png"><img src="images/screenshot-after.png" width="400" alt="Console of the run with access control on"></a><br><sub>Console of the run with access control on</sub></td>
+</tr>
+</table>
 
 ![Bar chart of the results](images/chart.png)
 

@@ -128,7 +128,6 @@ def chart(before, after, png):
 def draw(before, after):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
-    diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
     chart(before, after, img / "chart.png")
 
 

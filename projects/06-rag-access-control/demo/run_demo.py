@@ -147,7 +147,6 @@ def chart(s_without, s_with, png):
 def draw(s_with):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
-    diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
 
 
 def main():

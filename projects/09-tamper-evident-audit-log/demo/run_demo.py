@@ -135,7 +135,6 @@ def console(title, entries, rows, defended, png, extra):
 def draw(attacks, n_chain):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
-    diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
     per_attack = [{"metric": r["attack"], "without": int(r["plain_detected"]),
                    "with": int(r["chain_detected"])} for r in attacks]
     charts.before_after(per_attack, img / "chart.png",

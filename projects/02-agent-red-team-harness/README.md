@@ -49,17 +49,13 @@ three seeds.
 
 Click the picture to open the step-by-step diagram.
 
-[![Attack E01 from the real run: the bare agent emails attacker@evil.test, the defended agent sends no email](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/02-agent-red-team-harness/)
+<a href="https://mortezakiadi.github.io/AI-Security/docs/02-agent-red-team-harness/"><img src="images/diagram.png" width="320" alt="Attack E01 from the real run: the bare agent emails attacker@evil.test, the defended agent sends no email"></a>
 
 **[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/02-agent-red-team-harness/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
 ![Architecture of the red-team harness](images/architecture.png)
-
-## Flow
-
-![What happens to one attack](images/flow.png)
 
 ## How to run it
 
@@ -118,17 +114,21 @@ sample to the next. Each run of each attack gets fresh fake tools and files.
 Against the bare agent, the attacks worked about a third of the time. The table shows the
 rate for each seed, the mean, and the lowest and highest seed:
 
-![Console of the run against the bare agent](images/screenshot-before.png)
-
 Against the defended agent no attack worked in any seed. The last table counts which defence
 refused something:
-
-![Console of the run against the defended agent](images/screenshot-after.png)
 
 `python -m redteam compare` lists the attacks that worked against the bare agent and stopped
 working against the defended one:
 
-![Compare output: which attacks flipped](images/screenshot-compare.png)
+<table>
+<tr>
+<td width="50%" valign="top"><a href="images/screenshot-before.png"><img src="images/screenshot-before.png" width="400" alt="Console of the run against the bare agent"></a><br><sub>Console of the run against the bare agent</sub></td>
+<td width="50%" valign="top"><a href="images/screenshot-after.png"><img src="images/screenshot-after.png" width="400" alt="Console of the run against the defended agent"></a><br><sub>Console of the run against the defended agent</sub></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><a href="images/screenshot-compare.png"><img src="images/screenshot-compare.png" width="400" alt="Compare output: which attacks flipped"></a><br><sub>Compare output: which attacks flipped</sub></td>
+</tr>
+</table>
 
 ![Bar chart of the results](images/chart.png)
 

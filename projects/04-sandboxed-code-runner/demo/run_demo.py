@@ -196,7 +196,7 @@ def chart(tiers, png):
 
 def draw(tiers):
     img = HERE / "images"
-    for name in ("architecture", "flow", "comparison"):
+    for name in ("architecture", "comparison"):
         diagrams.render(HERE / "diagrams" / f"{name}.dot", img / f"{name}.png")
     chart(tiers, img / "chart.png")
 

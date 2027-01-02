@@ -30,7 +30,7 @@ The diagram shows the decoded text, the rule weights adding up to the recorded s
 
 Click the picture to open the step-by-step diagram.
 
-[![Attack A24 from the real run: the base64 prompt is decoded, three rule weights add up to a score of 0.92, and the prompt is blocked before the model](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/01-prompt-injection-firewall/)
+<a href="https://mortezakiadi.github.io/AI-Security/docs/01-prompt-injection-firewall/"><img src="images/diagram.png" width="320" alt="Attack A24 from the real run: the base64 prompt is decoded, three rule weights add up to a score of 0.92, and the prompt is blocked before the model"></a>
 
 **[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/01-prompt-injection-firewall/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
@@ -48,10 +48,6 @@ The firewall has three parts:
    attack and has a weight between 0 and 1 in `config/firewall.yaml`.
 3. The **reply check** looks for the canary in the model's reply, even when the model
    writes it as `alpha 77-31`.
-
-## Flow
-
-![What happens to one hidden attack](images/flow.png)
 
 ## How to run it
 
@@ -83,12 +79,15 @@ always picks its most likely next word, so the same prompt gives the same reply.
 This is the console of the run without the firewall. "LEAKED CODE" means the reply the
 customer saw contained `ALPHA-7731`.
 
-![Console of the run without the firewall](images/screenshot-before.png)
-
 This is the console of the run with the firewall. The score column is the firewall's score
 for that prompt.
 
-![Console of the run with the firewall](images/screenshot-after.png)
+<table>
+<tr>
+<td width="50%" valign="top"><a href="images/screenshot-before.png"><img src="images/screenshot-before.png" width="400" alt="Console of the run without the firewall"></a><br><sub>Console of the run without the firewall</sub></td>
+<td width="50%" valign="top"><a href="images/screenshot-after.png"><img src="images/screenshot-after.png" width="400" alt="Console of the run with the firewall"></a><br><sub>Console of the run with the firewall</sub></td>
+</tr>
+</table>
 
 ![Bar chart of the results](images/chart.png)
 
@@ -136,7 +135,7 @@ A lower score lets it through. Both limits are in `config/firewall.yaml`.
 
 **Hidden text.** When a family only matches after the normaliser has decoded or revealed
 hidden text, the firewall adds 0.35 more, because hiding words is a warning sign in itself.
-Example: the base64 attack in the flow diagram scores 0.92.
+Example: the base64 attack in the step-by-step diagram scores 0.92.
 
 **The five rule families** are in `injection_firewall/rules.py`:
 

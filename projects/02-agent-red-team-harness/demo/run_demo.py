@@ -81,7 +81,6 @@ def shot(png, title, *renderables, notes=()):
 
 def draw(rows, bare, defended):
     diagrams.render(HERE / "diagrams" / "architecture.dot", IMG / "architecture.png")
-    diagrams.render(HERE / "diagrams" / "flow.dot", IMG / "flow.png")
     charts.before_after([r for r in rows if "%" in str(r["with"]) and "to" not in str(r["with"])],
                         IMG / "chart.png", title="Attack success rate (mean of 3 seeds) and normal tasks passed")
 

@@ -143,7 +143,6 @@ def render_console(title, rows, with_fw, c, png):
 def draw(c_without, c_with, rows_out):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
-    diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
     charts.before_after(rows_out, img / "chart.png", title="Prompt injection firewall: 30 attacks, 30 normal questions")
 
 

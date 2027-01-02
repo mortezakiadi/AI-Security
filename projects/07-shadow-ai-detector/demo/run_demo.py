@@ -174,7 +174,6 @@ def chart(a, png):
 def draw(a):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
-    diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
 
 
 def main():

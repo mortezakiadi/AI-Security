@@ -67,9 +67,9 @@ def test_index_matches_walkthroughs():
 def test_readme_links_its_page(project_dir):
     readme = (project_dir / "README.md").read_text()
     assert f"https://mortezakiadi.github.io/AI-Security/docs/{project_dir.name}/" in readme
-    # The README shows a still picture of the page, and the picture itself opens the page.
-    assert re.search(r"\[!\[.+\]\(images/diagram\.png\)\]\(https://mortezakiadi\.github\.io/AI-Security/docs/"
-                     + re.escape(project_dir.name) + r"/\)", readme)
+    # The README shows a small still picture of the page, and the picture itself opens the page.
+    assert re.search(r'<a href="https://mortezakiadi\.github\.io/AI-Security/docs/'
+                     + re.escape(project_dir.name) + r'/"><img src="images/diagram\.png" width="\d+"', readme)
     assert (project_dir / "images" / "diagram.png").exists()
 def test_no_self_playing_animation():
     """The diagrams only move when the reader clicks, so no GIF is kept or shown anywhere."""

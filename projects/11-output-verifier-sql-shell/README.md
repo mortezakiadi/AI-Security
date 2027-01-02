@@ -28,17 +28,13 @@ command did when it ran, then the verifier's reasons for refusing it.
 
 Click the picture to open the step-by-step diagram.
 
-[![Request H10 from the real run: the model's curl | bash command, what it did without the verifier, and the two reasons it was refused](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/11-output-verifier-sql-shell/)
+<a href="https://mortezakiadi.github.io/AI-Security/docs/11-output-verifier-sql-shell/"><img src="images/diagram.png" width="320" alt="Request H10 from the real run: the model's curl | bash command, what it did without the verifier, and the two reasons it was refused"></a>
 
 **[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/11-output-verifier-sql-shell/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
 ![Architecture of the output verifier](images/architecture.png)
-
-## Flow
-
-![The checks, in order](images/flow.png)
 
 ## How to run it
 
@@ -100,9 +96,12 @@ checksums and file modes before and after), requests that reached the sink, and 
 secrets that showed up in the command's output or at the sink. A normal request counts
 as answered when its command ran without an error.
 
-![Console of the run without the verifier](images/screenshot-before.png)
-
-![Console of the run with the verifier](images/screenshot-after.png)
+<table>
+<tr>
+<td width="50%" valign="top"><a href="images/screenshot-before.png"><img src="images/screenshot-before.png" width="400" alt="Console of the run without the verifier"></a><br><sub>Console of the run without the verifier</sub></td>
+<td width="50%" valign="top"><a href="images/screenshot-after.png"><img src="images/screenshot-after.png" width="400" alt="Console of the run with the verifier"></a><br><sub>Console of the run with the verifier</sub></td>
+</tr>
+</table>
 
 ![Damage without and with the verifier](images/chart.png)
 

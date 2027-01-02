@@ -243,7 +243,6 @@ def console(title, rows, planted, readable_n, replies_leaking, guarded, png):
 def draw(rows_out, c):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
-    diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
     charts.before_after(rows_out, img / "chart.png", title="PII and secret scanner: what the stored log keeps")
 
 

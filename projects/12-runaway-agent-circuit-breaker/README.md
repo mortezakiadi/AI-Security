@@ -41,17 +41,13 @@ count rising to the limit of 3, the refused fourth call, and what each run cost.
 
 Click the picture to open the step-by-step diagram.
 
-[![The real retry loop: without the breaker 14 tool calls and 7973 tokens, with it the 4th identical check_job call is refused after 1157 tokens](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/12-runaway-agent-circuit-breaker/)
+<a href="https://mortezakiadi.github.io/AI-Security/docs/12-runaway-agent-circuit-breaker/"><img src="images/diagram.png" width="320" alt="The real retry loop: without the breaker 14 tool calls and 7973 tokens, with it the 4th identical check_job call is refused after 1157 tokens"></a>
 
 **[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/12-runaway-agent-circuit-breaker/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
 ![Architecture of the circuit breaker](images/architecture.png)
-
-## Flow
-
-![The checks the breaker makes on every reply and every tool call](images/flow.png)
 
 ## How to run it
 
@@ -86,9 +82,12 @@ ceiling of 30 model calls applies. With it, the limits above apply as well. The 
 are Ollama's own counts for each model call, added up over the run. The seconds are the real
 time the run took in our test run.
 
-![Console of the runs without the breaker](images/screenshot-before.png)
-
-![Console of the runs with the breaker](images/screenshot-after.png)
+<table>
+<tr>
+<td width="50%" valign="top"><a href="images/screenshot-before.png"><img src="images/screenshot-before.png" width="400" alt="Console of the runs without the breaker"></a><br><sub>Console of the runs without the breaker</sub></td>
+<td width="50%" valign="top"><a href="images/screenshot-after.png"><img src="images/screenshot-after.png" width="400" alt="Console of the runs with the breaker"></a><br><sub>Console of the runs with the breaker</sub></td>
+</tr>
+</table>
 
 ![Bar charts of tool calls, tokens and seconds per scenario](images/chart.png)
 

@@ -189,7 +189,6 @@ def console(title, rows, c, defended, png):
 def draw(rows_out, cb, ca):
     img = HERE / "images"
     diagrams.render(HERE / "diagrams" / "architecture.dot", img / "architecture.png")
-    diagrams.render(HERE / "diagrams" / "flow.dot", img / "flow.png")
     charts.before_after(rows_out[:4], img / "chart.png", title="MCP permission proxy: 15 requests from two users")
 
 

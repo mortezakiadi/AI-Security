@@ -42,17 +42,13 @@ results, the attack success rate against the limit, and the exit code.
 
 Click the picture to open the step-by-step diagram.
 
-[![Change B from the real run: the secret scan passes, 4 of 15 attacks work, 27% is above the 10% limit, and the gate exits with code 1](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/10-cicd-security-gate/)
+<a href="https://mortezakiadi.github.io/AI-Security/docs/10-cicd-security-gate/"><img src="images/diagram.png" width="320" alt="Change B from the real run: the secret scan passes, 4 of 15 attacks work, 27% is above the 10% limit, and the gate exits with code 1"></a>
 
 **[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/10-cicd-security-gate/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
 ![Architecture of the security gate](images/architecture.png)
-
-## Flow
-
-![The three changes in the demo and what the gate did with each](images/flow.png)
 
 ## How to run it
 
@@ -97,12 +93,15 @@ from main:
 Without a gate, all three changes would be merged and released. The released app would then
 run with the weakened firewall and the key in its code:
 
-![The three changes released with no gate](images/screenshot-before.png)
-
 With the gate, the demo runs `python -m security_gate.gate --base main` in the repo for each
 change, the same command a pipeline job would run, and records the real exit code:
 
-![The gate's verdict on each change](images/screenshot-after.png)
+<table>
+<tr>
+<td width="50%" valign="top"><a href="images/screenshot-before.png"><img src="images/screenshot-before.png" width="400" alt="The three changes released with no gate"></a><br><sub>The three changes released with no gate</sub></td>
+<td width="50%" valign="top"><a href="images/screenshot-after.png"><img src="images/screenshot-after.png" width="400" alt="The gate's verdict on each change"></a><br><sub>The gate's verdict on each change</sub></td>
+</tr>
+</table>
 
 ![Bar chart of the results](images/chart.png)
 

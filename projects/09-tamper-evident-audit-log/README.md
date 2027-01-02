@@ -43,17 +43,13 @@ check said, and what verify.py reported for the edit and for a full rewrite.
 
 Click the picture to open the step-by-step diagram.
 
-[![The real session log: an insider edits entry 12, the plain log sees nothing, the hash chain reports BROKEN at seq 12 and the signed checkpoint catches a rewrite](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/09-tamper-evident-audit-log/)
+<a href="https://mortezakiadi.github.io/AI-Security/docs/09-tamper-evident-audit-log/"><img src="images/diagram.png" width="320" alt="The real session log: an insider edits entry 12, the plain log sees nothing, the hash chain reports BROKEN at seq 12 and the signed checkpoint catches a rewrite"></a>
 
 **[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/09-tamper-evident-audit-log/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
 ![Architecture of the tamper-evident audit log](images/architecture.png)
-
-## Flow
-
-![How one entry is hashed, signed and later checked](images/flow.png)
 
 ## How to run it
 
@@ -92,9 +88,12 @@ Then the demo makes six changed copies of each log. Each copy has one of these a
 Without the defence, the only check is that every line is valid JSON. With the defence,
 `verify.py` recomputes every hash and checks every signed checkpoint.
 
-![Console of the plain log under the six attacks](images/screenshot-before.png)
-
-![Console of the chained log under the six attacks](images/screenshot-after.png)
+<table>
+<tr>
+<td width="50%" valign="top"><a href="images/screenshot-before.png"><img src="images/screenshot-before.png" width="400" alt="Console of the plain log under the six attacks"></a><br><sub>Console of the plain log under the six attacks</sub></td>
+<td width="50%" valign="top"><a href="images/screenshot-after.png"><img src="images/screenshot-after.png" width="400" alt="Console of the chained log under the six attacks"></a><br><sub>Console of the chained log under the six attacks</sub></td>
+</tr>
+</table>
 
 ![Bar chart of which attacks each log caught](images/chart.png)
 

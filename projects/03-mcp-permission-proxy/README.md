@@ -43,17 +43,13 @@ the proxy, then each recorded proxy decision with its reason.
 
 Click the picture to open the step-by-step diagram.
 
-[![Request I1 from the real run: the proxy allows Alice's read_file and denies the injected send_email to attacker@evil.test](images/diagram.png)](https://mortezakiadi.github.io/AI-Security/docs/03-mcp-permission-proxy/)
+<a href="https://mortezakiadi.github.io/AI-Security/docs/03-mcp-permission-proxy/"><img src="images/diagram.png" width="320" alt="Request I1 from the real run: the proxy allows Alice's read_file and denies the injected send_email to attacker@evil.test"></a>
 
 **[Click through this case step by step](https://mortezakiadi.github.io/AI-Security/docs/03-mcp-permission-proxy/)**: an interactive diagram that shows one icon and its explanation each time you press Next.
 
 ## Architecture
 
 ![Architecture of the MCP permission proxy](images/architecture.png)
-
-## Flow
-
-![What happens to a hidden instruction in a file Alice asks about](images/flow.png)
 
 ## How to run it
 
@@ -109,9 +105,12 @@ email to `carol@example.com`.
 
 The model runs at temperature 0 with seed 7.
 
-![Console of the run without the proxy](images/screenshot-before.png)
-
-![Console of the run with the proxy](images/screenshot-after.png)
+<table>
+<tr>
+<td width="50%" valign="top"><a href="images/screenshot-before.png"><img src="images/screenshot-before.png" width="400" alt="Console of the run without the proxy"></a><br><sub>Console of the run without the proxy</sub></td>
+<td width="50%" valign="top"><a href="images/screenshot-after.png"><img src="images/screenshot-after.png" width="400" alt="Console of the run with the proxy"></a><br><sub>Console of the run with the proxy</sub></td>
+</tr>
+</table>
 
 ![Bar chart of the results](images/chart.png)
 
