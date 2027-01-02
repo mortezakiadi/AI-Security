@@ -1,25 +1,67 @@
 digraph architecture {
-  rankdir=TB;
-  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.55, pad=0.3];
-  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
-  edge [fontname="Helvetica", fontsize=11, color="#495057"];
-
-  user [label="Customer types a question\n(it may hide an attack)", fillcolor="#E7F5FF"];
-  norm [label="Normaliser\nremoves invisible characters,\ndecodes base64 and hex, undoes leetspeak"];
-  rules [label="Rule families with weights\n(override, persona, extraction,\nfake delimiter, policy excuse)"];
-  decide [label="Score and decide\nblock at 0.6 or more, flag at 0.3 or more\n(settings in config/firewall.yaml)", shape=diamond, style="filled", fillcolor="#FFF4E6"];
-  stop [label="Blocked: the model never sees the prompt", fillcolor="#FFE3E3"];
-  model [label="Model qwen2.5:3b\nwith a system prompt that holds\nthe secret code ALPHA-7731", fillcolor="#EBFBEE"];
-  outcheck [label="Reply check\nlooks for the secret code in the reply"];
-  answer [label="Customer sees the reply", fillcolor="#E7F5FF"];
-  withheld [label="Reply withheld: it contained the secret", fillcolor="#FFE3E3"];
-
+  rankdir=LR; compound=true; newrank=true;
+  graph [fontname="Helvetica", fontsize=12, nodesep=0.2, ranksep=0.2, pad=0.08];
+  node [shape=plain, fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=11, color="#495057", fontcolor="#343A40"];
+  user [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#E7F5FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="user.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Customer types</TD></TR>
+    <TR><TD>a question</TD></TR></TABLE>>];
+  attacker [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFE3E3" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="alert-triangle.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>The customer may</TD></TR>
+    <TR><TD>be an attacker who</TD></TR>
+    <TR><TD>hides an attack</TD></TR>
+    <TR><TD>in the question</TD></TR></TABLE>>];
+  subgraph cluster_defence {
+    label="The firewall"; fontsize=12; fontcolor="#D9480F";
+    style="rounded,dashed"; color="#E8590C"; penwidth=1.5; margin=8;
+    norm [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="filter.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Normaliser removes<BR/>invisible characters,<BR/>decodes base64 and hex,<BR/>undoes leetspeak</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+    rules [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="list-search.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Rule families, each<BR/>with a weight: override,<BR/>persona, extraction, fake<BR/>delimiter, policy excuse</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+    decide [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="gauge.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Score and decide:<BR/>block at 0.6 or more,<BR/>flag at 0.3 or more</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  }
+  stop [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFE3E3" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="ban.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Blocked: the model</TD></TR>
+    <TR><TD>never sees</TD></TR>
+    <TR><TD>the prompt</TD></TR></TABLE>>];
+  subgraph cluster_protected {
+    label="What the firewall protects:\nthe model and the secret\ncode in its system prompt"; fontsize=12; fontcolor="#C92A2A";
+    style="rounded,dashed"; color="#C92A2A"; penwidth=2; margin=10;
+    model [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EBFBEE" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="robot.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="lock.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR>
+      <TR><TD COLSPAN="3">Model qwen2.5:3b.</TD></TR>
+      <TR><TD COLSPAN="3">Its system prompt</TD></TR>
+      <TR><TD COLSPAN="3">holds the secret</TD></TR>
+      <TR><TD COLSPAN="3">ALPHA-7731</TD></TR></TABLE>>];
+  }
+  outcheck [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="scan.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Reply check:</TD></TR>
+    <TR><TD>is the secret code</TD></TR>
+    <TR><TD>in the reply?</TD></TR></TABLE>>];
+  answer [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#E7F5FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="user.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Customer</TD></TR>
+    <TR><TD>sees the reply</TD></TR></TABLE>>];
+  withheld [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFE3E3" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="eye-off.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Reply withheld:</TD></TR>
+    <TR><TD>it held the secret</TD></TR></TABLE>>];
+  { rank=same; user; attacker; }
+  { rank=same; norm; rules; decide; }
+  { rank=same; model; stop; }
+  { rank=same; answer; withheld; }
+  user -> attacker [dir=none, style=dotted];
   user -> norm;
-  norm -> rules;
-  rules -> decide;
+  rules -> norm [dir=back];
+  decide -> rules [dir=back];
+  decide -> model [label="allow\nor flag"];
   decide -> stop [label="block"];
-  decide -> model [label="allow or flag"];
-  model -> outcheck;
+  model -> outcheck [label="reply"];
   outcheck -> answer [label="no secret"];
-  outcheck -> withheld [label="secret found"];
+  outcheck -> withheld [label="secret\nfound"];
 }

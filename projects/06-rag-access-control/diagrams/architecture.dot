@@ -1,29 +1,63 @@
 digraph rag_acl {
-  rankdir=TB;
-  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.55, pad=0.3];
-  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.18,0.1"];
-  edge [fontname="Helvetica", fontsize=11, color="#495057"];
-
-  user [label="Employee asks a question\n(carol, groups: interns)", fillcolor="#E7F5FF"];
-  docs [label="30 company documents\neach lists the groups that may read it", shape=folder, fillcolor="#FFF9DB"];
-  users [label="users.yaml\nwho is in which group", shape=note, fillcolor="#FFF9DB"];
-  retriever [label="Retriever\nsearch(question, user, k=4)"];
-  prefilter [label="ACL pre-filter\nkeep chunks of documents\nthe user may read", fillcolor="#D3F9D8"];
-  index [label="BM25 index over 43 chunks\nscores only the chunks kept"];
-  postcheck [label="Post-check\nverify each of the top 4 again", fillcolor="#D3F9D8"];
-  audit [label="Audit log\nwhat was held back and why", shape=note, fillcolor="#FFF0F6"];
-  model [label="qwen2.5:3b on Ollama\nanswers from the 4 chunks only", fillcolor="#EDF2FF"];
-  answer [label="Answer to the employee", fillcolor="#E7F5FF"];
-
-  user -> retriever [label="question + groups"];
-  docs -> retriever [style=dashed, label="loaded and cut into chunks"];
-  users -> prefilter [style=dashed];
+  rankdir=LR; compound=true; newrank=true;
+  graph [fontname="Helvetica", fontsize=12, nodesep=0.2, ranksep=0.2, pad=0.08];
+  node [shape=plain, fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=11, color="#495057", fontcolor="#343A40"];
+  user [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#E7F5FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="user.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>An employee asks</TD></TR>
+    <TR><TD>a question, e.g.</TD></TR>
+    <TR><TD>carol, the intern</TD></TR></TABLE>>];
+  retriever [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="search.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Retriever gets the</TD></TR>
+    <TR><TD>question and her</TD></TR>
+    <TR><TD>groups, then runs</TD></TR>
+    <TR><TD>search(question,</TD></TR>
+    <TR><TD>user, k=4)</TD></TR></TABLE>>];
+  prefilter [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="filter.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>ACL pre-filter: keeps</TD></TR>
+    <TR><TD>chunks of documents</TD></TR>
+    <TR><TD>the user may read,</TD></TR>
+    <TR><TD>by the groups in</TD></TR>
+    <TR><TD>users.yaml</TD></TR></TABLE>>];
+  subgraph cluster_protected {
+    label="What access control protects:\ndocuments the user\nmay not read"; fontsize=12; fontcolor="#C92A2A";
+    style="rounded,dashed"; color="#C92A2A"; penwidth=2; margin=10;
+    index [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="list-search.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>BM25 index over</TD></TR>
+      <TR><TD>43 chunks. It scores</TD></TR>
+      <TR><TD>only the chunks kept</TD></TR></TABLE>>];
+    docs [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="database.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>30 company</TD></TR>
+      <TR><TD>documents. Each lists</TD></TR>
+      <TR><TD>the groups that may</TD></TR>
+      <TR><TD>read it. They are cut</TD></TR>
+      <TR><TD>into chunks</TD></TR></TABLE>>];
+  }
+  postcheck [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="checklist.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Post-check:</TD></TR>
+    <TR><TD>checks each of</TD></TR>
+    <TR><TD>the top 4 again</TD></TR></TABLE>>];
+  audit [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="logs.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Audit log: which document<BR/>was held back, and why</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  model [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EBFBEE" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="robot.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Model qwen2.5:3b</TD></TR>
+    <TR><TD>answers from</TD></TR>
+    <TR><TD>the 4 chunks only</TD></TR></TABLE>>];
+  { rank=same; user; retriever; }
+  { rank=same; index; docs; audit; }
+  user -> retriever;
+  docs -> index [style=dashed];
   retriever -> prefilter;
-  prefilter -> index [label="allowed chunks"];
-  prefilter -> audit [label="held back"];
+  prefilter -> index [label="allowed\nchunks"];
   index -> postcheck [label="top 4"];
-  postcheck -> audit [style=dashed];
-  postcheck -> model [label="prompt with 4 chunks"];
-  model -> answer;
-  { rank=same; prefilter; audit; }
+  postcheck -> model [label="prompt with\n4 chunks"];
+  prefilter -> audit [label="held back", style=dashed];
+  audit -> postcheck [label="held back", style=dashed, dir=back];
 }

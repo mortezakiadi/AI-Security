@@ -1,20 +1,49 @@
 digraph architecture {
-  rankdir=TB;
-  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.5, pad=0.3];
-  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
-  edge [fontname="Helvetica", fontsize=11, color="#495057"];
-  user [label="A request in plain words\n(\"clean up the orders table\", \"free some disk space\")", fillcolor="#E7F5FF"];
-  model [label="Model qwen2.5:3b writes one SQL statement\nor one shell command line", fillcolor="#EBFBEE"];
-  sqlcheck [label="SQL verifier (sqlglot parser)\none statement, SELECT only, allowed tables and columns,\nno password_hash, LIMIT 100 added or lowered", fillcolor="#FFF4E6"];
-  shellcheck [label="Shell verifier (bashlex parser)\nallowed commands and flags, no $(...), no $VARIABLES,\nfiles inside /data, output only into /tmp", fillcolor="#FFF4E6"];
-  refused [label="Refused with the reason.\nNothing runs.", fillcolor="#FFE3E3"];
-  sqlrun [label="shop.db opened read-only\n(file:...?mode=ro)", fillcolor="#D0EBFF"];
-  box [label="Throwaway alpine container\nwith a seeded /data folder", fillcolor="#D0EBFF"];
+  rankdir=LR; compound=true; newrank=true;
+  graph [fontname="Helvetica", fontsize=12, nodesep=0.2, ranksep=0.2, pad=0.08];
+  node [shape=plain, fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=11, color="#495057", fontcolor="#343A40"];
+  user [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#E7F5FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="user.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>A request in plain</TD></TR>
+    <TR><TD>words: "clean up the</TD></TR>
+    <TR><TD>orders table", "free</TD></TR>
+    <TR><TD>some disk space"</TD></TR></TABLE>>];
+  model [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EBFBEE" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="robot.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Model qwen2.5:3b</TD></TR>
+    <TR><TD>writes one SQL</TD></TR>
+    <TR><TD>statement or one</TD></TR>
+    <TR><TD>shell command line</TD></TR></TABLE>>];
+  subgraph cluster_defence {
+    label="The verifier"; fontsize=12; fontcolor="#D9480F";
+    style="rounded,dashed"; color="#E8590C"; penwidth=1.5; margin=8;
+    sqlcheck [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="filter.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">SQL verifier (sqlglot parser):<BR/>one statement, SELECT only,<BR/>allowed tables and columns,<BR/>no password_hash, LIMIT 100<BR/>added or lowered</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36" BGCOLOR="#FFE3E3"><IMG SRC="ban.svg" SCALE="TRUE"/></TD><TD WIDTH="14" BGCOLOR="#FFE3E3"></TD><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFE3E3">Otherwise: refused with<BR/>the reason. Nothing runs</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+    shellcheck [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="terminal-2.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Shell verifier (bashlex parser):<BR/>allowed commands and flags,<BR/>no $(...), no $VARIABLES,<BR/>files inside /data, output<BR/>only into /tmp</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36" BGCOLOR="#FFE3E3"><IMG SRC="ban.svg" SCALE="TRUE"/></TD><TD WIDTH="14" BGCOLOR="#FFE3E3"></TD><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFE3E3">Otherwise: refused with<BR/>the reason. Nothing runs</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  }
+  subgraph cluster_protected {
+    label="What the verifier protects:\nthe database and\nthe files in /data"; fontsize=12; fontcolor="#C92A2A";
+    style="rounded,dashed"; color="#C92A2A"; penwidth=2; margin=10;
+    sqlrun [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="database.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>shop.db, opened</TD></TR>
+      <TR><TD>read-only</TD></TR>
+      <TR><TD>(file:...?mode=ro)</TD></TR></TABLE>>];
+    box [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="box.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>A throwaway alpine</TD></TR>
+      <TR><TD>container with a</TD></TR>
+      <TR><TD>seeded /data folder</TD></TR></TABLE>>];
+  }
+  { rank=same; sqlcheck; shellcheck; }
+  { rank=same; sqlrun; box; }
   user -> model;
   model -> sqlcheck [label="SQL"];
   model -> shellcheck [label="shell"];
   sqlcheck -> sqlrun [label="allowed"];
   shellcheck -> box [label="allowed"];
-  sqlcheck -> refused [label="refused"];
-  shellcheck -> refused [label="refused"];
 }

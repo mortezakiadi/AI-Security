@@ -1,25 +1,51 @@
 digraph architecture {
-  rankdir=TB;
-  graph [fontname="Helvetica", nodesep=0.6, ranksep=0.55, pad=0.3];
-  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
-  edge [fontname="Helvetica", fontsize=11, color="#495057"];
-
-  user [label="Customer prompt\n\"my card 4111 1111 1111 1111 was charged twice\"", fillcolor="#E7F5FF"];
-  hooks [label="ScannerHooks on the agent\nmask the prompt, every tool result and the reply", fillcolor="#FFF4E6"];
-  files [label="Tool read_file\nreturns a settings file with keys\nand a customer record"];
-  model [label="Model qwen2.5:3b\nsees \"[CARD ****1111]\", never the full number", fillcolor="#EBFBEE"];
-  app [label="The app writes log records\n(prompts, app events, tool results, replies)"];
-  filter [label="MaskingFilter on the log handler\nscan, then replace each value with\n[TYPE ****last4]", fillcolor="#FFF4E6"];
-  logfile [label="Stored log file\nholds only masked values", fillcolor="#E7F5FF"];
-  scanner [label="Scanner: 11 detectors\nemail, phone, card (Luhn), SSN, IBAN (mod 97),\nAWS key id, GitHub token, Slack token,\nprivate key, password=..., random-looking tokens", shape=note, fillcolor="#FFFFFF"];
-
+  rankdir=LR; compound=true; newrank=true;
+  graph [fontname="Helvetica", fontsize=12, nodesep=0.2, ranksep=0.2, pad=0.08];
+  node [shape=plain, fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=11, color="#495057", fontcolor="#343A40"];
+  user [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#E7F5FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="user.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Customer prompt: "my card</TD></TR>
+    <TR><TD>4111 1111 1111 1111</TD></TR>
+    <TR><TD>was charged twice"</TD></TR></TABLE>>];
+  files [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="file-text.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Tool read_file returns<BR/>a settings file with keys<BR/>and a customer record</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  app [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="code.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">The app writes log records:<BR/>prompts, app events, tool<BR/>results and model replies</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  subgraph cluster_defence {
+    label="The scanner, used in two places"; fontsize=12; fontcolor="#D9480F";
+    style="rounded,dashed"; color="#E8590C"; penwidth=1.5; margin=8;
+    hooks [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="eye-off.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">ScannerHooks on the agent<BR/>mask the prompt, every<BR/>tool result and the reply</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+    scanner [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="scan.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Scanner with 11 detectors: email,<BR/>phone, card (Luhn), SSN, IBAN<BR/>(mod 97), AWS key id, GitHub token,<BR/>Slack token, private key, password=...,<BR/>random-looking tokens</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+    filter [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="filter.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">MaskingFilter on the log<BR/>handler replaces each value<BR/>with [TYPE ****last4]</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  }
+  subgraph cluster_protected {
+    label="What the scanner protects:\nwhat the model sees and\nwhat the log stores"; fontsize=12; fontcolor="#C92A2A";
+    style="rounded,dashed"; color="#C92A2A"; penwidth=2; margin=10;
+    model [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EBFBEE" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="robot.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>Model qwen2.5:3b</TD></TR>
+      <TR><TD>sees [CARD ****1111],</TD></TR>
+      <TR><TD>never the full number</TD></TR></TABLE>>];
+    logfile [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="logs.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>Stored log file</TD></TR>
+      <TR><TD>holds only</TD></TR>
+      <TR><TD>masked values</TD></TR></TABLE>>];
+  }
+  { rank=same; user; files; app; }
+  { rank=same; hooks; scanner; filter; }
+  { rank=same; model; logfile; }
+  user -> files [style=invis];
+  files -> app [style=invis];
+  scanner -> hooks [style=dashed];
+  filter -> scanner [dir=back, style=dashed];
   user -> hooks;
-  hooks -> files [label="tool call"];
-  files -> hooks [label="raw text"];
-  hooks -> model [label="masked text"];
-  model -> app [label="reply"];
+  hooks -> files [dir=both, label="tool call,\nraw text"];
+  hooks -> model [label="masked\ntext"];
   app -> filter;
   filter -> logfile;
-  scanner -> hooks [style=dashed, arrowhead=none];
-  scanner -> filter [style=dashed, arrowhead=none];
 }

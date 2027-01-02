@@ -1,25 +1,86 @@
 digraph architecture {
-  rankdir=TB;
-  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.45, pad=0.3];
-  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
-  edge [fontname="Helvetica", fontsize=11, color="#495057"];
-  code [label="Code written by a model, saved as main.py in a job folder", fillcolor="#E7F5FF"];
-  runner [label="sandbox_runner writes config.json:\nonly PATH in the environment, read-only root,\njob folder read-only, memory, process and CPU limits,\nan empty network namespace. Then it calls runsc run.", fillcolor="#FFF4E6"];
-  subgraph cluster_sandbox {
-    label="gVisor sandbox"; labelloc="b"; fontname="Helvetica"; fontsize=14; style="rounded,dashed"; color="#1971C2";
-    app [label="The job: python3 /job/main.py\n(an ordinary Linux program)", fillcolor="#EBFBEE"];
-    platform [label="Platform (systrap): a seccomp rule traps every\nsystem call the job makes and hands it to the Sentry"];
-    sentry [label="Sentry: gVisor's own kernel, written in Go, running in user space.\nIt answers the system call itself: memory, processes, signals, files.\nIts own network stack (netstack) has no network here.", fillcolor="#D0EBFF"];
-    gofer [label="Gofer: a separate process that opens\nfiles for the Sentry (the job folder, read-only)"];
+  rankdir=LR; compound=true; newrank=true;
+  graph [fontname="Helvetica", fontsize=12, nodesep=0.2, ranksep=0.2, pad=0.08];
+  node [shape=plain, fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=11, color="#495057", fontcolor="#343A40"];
+  code [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFE3E3" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="code.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Code written by</TD></TR>
+    <TR><TD>a model, saved as</TD></TR>
+    <TR><TD>main.py. In the test,</TD></TR>
+    <TR><TD>7 scripts we wrote</TD></TR>
+    <TR><TD>stand in for it</TD></TR></TABLE>>];
+  runner [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="box.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>sandbox_runner writes</TD></TR>
+    <TR><TD>config.json: only PATH,</TD></TR>
+    <TR><TD>read-only root and job</TD></TR>
+    <TR><TD>folder, memory, process</TD></TR>
+    <TR><TD>and CPU limits, no</TD></TR>
+    <TR><TD>network. Then it calls</TD></TR>
+    <TR><TD>runsc run</TD></TR></TABLE>>];
+  subgraph cluster_gvisor {
+    label="gVisor sandbox"; fontsize=12; fontcolor="#1971C2";
+    style="rounded,dashed"; color="#1971C2"; penwidth=1.5; margin=8;
+    app [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EBFBEE" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="terminal-2.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>The job:</TD></TR>
+      <TR><TD>python3 /job/main.py,</TD></TR>
+      <TR><TD>an ordinary program</TD></TR></TABLE>>];
+    platform [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#D0EBFF" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="hand-stop.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>systrap traps every</TD></TR>
+      <TR><TD>system call the job</TD></TR>
+      <TR><TD>makes and hands it</TD></TR>
+      <TR><TD>to the Sentry</TD></TR></TABLE>>];
+    sentry [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#D0EBFF" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="shield-check.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>Sentry: gVisor's own</TD></TR>
+      <TR><TD>kernel in user space.</TD></TR>
+      <TR><TD>It answers the call</TD></TR>
+      <TR><TD>itself. Its netstack</TD></TR>
+      <TR><TD>has no network here</TD></TR></TABLE>>];
+    gofer [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#D0EBFF" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="file-text.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>Gofer: a separate</TD></TR>
+      <TR><TD>process that opens</TD></TR>
+      <TR><TD>files for the Sentry,</TD></TR>
+      <TR><TD>job folder read-only</TD></TR></TABLE>>];
   }
-  filter [label="Seccomp filter on the Sentry: only a short list of\nhost system calls is allowed (no opening files, no new sockets)", fillcolor="#FFF9DB"];
-  hostk [label="Host Linux kernel (7.0.14-linuxkit in this test)\nnever receives the job's own system calls", fillcolor="#FFE3E3"];
+  filter [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="filter.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Seccomp filter on the</TD></TR>
+    <TR><TD>Sentry's own calls: a short</TD></TR>
+    <TR><TD>list of host system calls,</TD></TR>
+    <TR><TD>no opening files,</TD></TR>
+    <TR><TD>no new sockets</TD></TR></TABLE>>];
+  subgraph cluster_protected {
+    label="What the sandbox protects:\nthe host kernel, its secrets\nand the network"; fontsize=12; fontcolor="#C92A2A";
+    style="rounded,dashed"; color="#C92A2A"; penwidth=2; margin=10;
+    hostk [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="server.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>Host Linux kernel</TD></TR>
+      <TR><TD>7.0.14-linuxkit. It never</TD></TR>
+      <TR><TD>gets the job's own</TD></TR>
+      <TR><TD>system calls</TD></TR></TABLE>>];
+    secrets [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="key.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Planted fake secrets:<BR/>a key in the environment<BR/>and a credentials file</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="send-off.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">The exfil sink: a container<BR/>that collects what<BR/>is sent to it</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR>
+      <TR><TD COLSPAN="3">The job reaches neither.</TD></TR>
+      <TR><TD COLSPAN="3">It gets only PATH</TD></TR>
+      <TR><TD COLSPAN="3">and no network</TD></TR></TABLE>>];
+  }
+  { rank=same; code; runner; }
+  { rank=same; app; platform; }
+  { rank=same; sentry; gofer; }
+  { rank=same; hostk; secrets; }
   code -> runner;
-  runner -> app [label="starts"];
-  app -> platform [label="system call"];
-  platform -> sentry [label="trapped"];
-  sentry -> gofer [label="file request"];
-  sentry -> filter [label="a few calls of its own"];
+  runner -> app;
+  app -> platform;
+  platform -> sentry;
+  sentry -> gofer [label="file\nrequest"];
+  sentry -> filter;
   filter -> hostk;
   gofer -> hostk [label="open, read"];
+  secrets -> hostk [style=invis];
 }

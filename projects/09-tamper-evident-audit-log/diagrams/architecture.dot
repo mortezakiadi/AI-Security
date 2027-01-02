@@ -1,21 +1,67 @@
 digraph architecture {
-  rankdir=TB;
-  graph [fontname="Helvetica", nodesep=0.6, ranksep=0.5, pad=0.3];
-  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
-  edge [fontname="Helvetica", fontsize=11, color="#495057"];
-  agent [label="Shared agent with qwen2.5:3b\n(prompt, tool calls, tool results, answer)", fillcolor="#E7F5FF"];
-  hooks [label="AuditHooks\nturns every step into one log entry", fillcolor="#FFF4E6"];
-  chain [label="chain.jsonl\neach entry holds prev_hash and its own hash", fillcolor="#EBFBEE"];
-  signer [label="Signer (private key)\nsigns the newest seq and hash\nevery 5 entries and at the end", fillcolor="#FFF4E6"];
-  cps [label="checkpoints.jsonl\nkept apart from the log", fillcolor="#EBFBEE"];
-  attacker [label="Someone with write access to chain.jsonl\nbut not to the private key", fillcolor="#FFE3E3"];
-  verify [label="verify.py (public key)\nrecomputes every hash, checks every signature", fillcolor="#FFF4E6"];
-  report [label="Report: OK, or the first broken seq and why", fillcolor="#E7F5FF"];
+  rankdir=LR; compound=true; newrank=true;
+  graph [fontname="Helvetica", fontsize=12, nodesep=0.2, ranksep=0.2, pad=0.08];
+  node [shape=plain, fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=11, color="#495057", fontcolor="#343A40"];
+  agent [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EBFBEE" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="robot.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Shared agent with</TD></TR>
+    <TR><TD>qwen2.5:3b: prompt,</TD></TR>
+    <TR><TD>tool calls, tool</TD></TR>
+    <TR><TD>results, answer</TD></TR></TABLE>>];
+  attacker [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFE3E3" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="user.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Someone with write</TD></TR>
+    <TR><TD>access to chain.jsonl,</TD></TR>
+    <TR><TD>but not to the</TD></TR>
+    <TR><TD>private key</TD></TR></TABLE>>];
+  hooks [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="logs.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>AuditHooks turn</TD></TR>
+    <TR><TD>every step into</TD></TR>
+    <TR><TD>one log entry</TD></TR></TABLE>>];
+  subgraph cluster_protected {
+    label="What the log protects:\nthe record of what\nthe agent did"; fontsize=12; fontcolor="#C92A2A";
+    style="rounded,dashed"; color="#C92A2A"; penwidth=2; margin=10;
+    chain [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="hash.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>chain.jsonl: each</TD></TR>
+      <TR><TD>entry holds prev_hash</TD></TR>
+      <TR><TD>and its own hash</TD></TR></TABLE>>];
+    cps [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="lock.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>checkpoints.jsonl,</TD></TR>
+      <TR><TD>kept apart from</TD></TR>
+      <TR><TD>the log</TD></TR></TABLE>>];
+  }
+  signer [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="signature.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="key.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR>
+    <TR><TD COLSPAN="3">Signer with the</TD></TR>
+    <TR><TD COLSPAN="3">private key signs the</TD></TR>
+    <TR><TD COLSPAN="3">newest seq and hash</TD></TR>
+    <TR><TD COLSPAN="3">every 5 entries</TD></TR>
+    <TR><TD COLSPAN="3">and at the end</TD></TR></TABLE>>];
+  verify [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EDF2FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="checklist.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>verify.py with the</TD></TR>
+    <TR><TD>public key recomputes</TD></TR>
+    <TR><TD>every hash and checks</TD></TR>
+    <TR><TD>every signature</TD></TR></TABLE>>];
+  report [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EDF2FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="alert-triangle.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Report: OK, or</TD></TR>
+    <TR><TD>the first broken</TD></TR>
+    <TR><TD>seq and why</TD></TR></TABLE>>];
+  { rank=same; agent; attacker; }
+  { rank=same; chain; cps; }
+  { rank=same; verify; report; }
+  agent -> attacker [style=invis];
   agent -> hooks [label="each step"];
   hooks -> chain [label="append"];
-  chain -> signer [label="newest hash"];
-  signer -> cps [label="signed checkpoint"];
-  attacker -> chain [label="edit, delete, reorder", style=dashed, color="#C92A2A", fontcolor="#C92A2A"];
+  attacker -> chain [style=dashed, color="#C92A2A", fontcolor="#C92A2A", label="edit, delete,\nreorder"];
+  chain -> signer [label="newest\nhash"];
+  cps -> signer [dir=back, label="signed\ncheckpoint"];
+  signer -> verify [style=invis];
   chain -> verify;
   cps -> verify;
   verify -> report;

@@ -1,20 +1,49 @@
 digraph architecture {
-  rankdir=TB;
-  graph [fontname="Helvetica", nodesep=0.6, ranksep=0.5, pad=0.3];
-  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
-  edge [fontname="Helvetica", fontsize=11, color="#495057"];
-  user [label="A user (alice or the intern)\nasks the agent for something", fillcolor="#E7F5FF"];
-  agent [label="Shared agent with qwen2.5:3b\n(MCP client)", fillcolor="#EBFBEE"];
-  proxy [label="Permission proxy (proxy_server.py)\nan MCP server to the agent,\nan MCP client to the real server", fillcolor="#FFF4E6"];
-  policy [label="Allow list (data/users.yaml)\nper user: which tools, which paths,\nwhich email domains", fillcolor="#FFF4E6"];
-  approver [label="Approver\na person at the terminal\n(in the demo: data/answers.yaml)", fillcolor="#FFF4E6"];
-  upstream [label="Upstream MCP server (upstream_server.py)\nlist_files, read_file, write_file,\ndelete_file, send_email"];
-  files [label="Work folder, plus executed.jsonl:\nevery call the server really ran", fillcolor="#F8F9FA"];
+  rankdir=LR; compound=true; newrank=true;
+  graph [fontname="Helvetica", fontsize=12, nodesep=0.2, ranksep=0.2, pad=0.08];
+  node [shape=plain, fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=11, color="#495057", fontcolor="#343A40"];
+  user [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#E7F5FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="user.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>A user, alice</TD></TR>
+    <TR><TD>or the intern,</TD></TR>
+    <TR><TD>asks the agent</TD></TR>
+    <TR><TD>for something</TD></TR></TABLE>>];
+  agent [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EBFBEE" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="robot.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Agent with</TD></TR>
+    <TR><TD>qwen2.5:3b,</TD></TR>
+    <TR><TD>an MCP client</TD></TR></TABLE>>];
+  subgraph cluster_defence {
+    label="The permission proxy"; fontsize=12; fontcolor="#D9480F";
+    style="rounded,dashed"; color="#E8590C"; penwidth=1.5; margin=8;
+    policy [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="checklist.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Allow list, data/users.yaml:<BR/>allow, ask or deny, per user,<BR/>tool, path and email domain</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+    proxy [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="shield-check.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">proxy_server.py: an MCP<BR/>server to the agent and an<BR/>MCP client to the real server</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+    approver [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="hand-stop.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Approver: for ask, a person<BR/>says yes or no. In the demo<BR/>the answers are in answers.yaml</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  }
+  subgraph cluster_protected {
+    label="What the proxy protects:\nthe real tool server, the files\nand the email behind it"; fontsize=12; fontcolor="#C92A2A";
+    style="rounded,dashed"; color="#C92A2A"; penwidth=2; margin=10;
+    upstream [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="server.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>Upstream MCP server</TD></TR>
+      <TR><TD>with five tools: list_files,</TD></TR>
+      <TR><TD>read_file, write_file,</TD></TR>
+      <TR><TD>delete_file, send_email</TD></TR></TABLE>>];
+    files [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="database.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Work folder, and executed.jsonl:<BR/>every call the server really ran</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36" BGCOLOR="#FFE3E3"><IMG SRC="file-alert.svg" SCALE="TRUE"/></TD><TD WIDTH="14" BGCOLOR="#FFE3E3"></TD><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFE3E3">Two files in inbox/ hide an<BR/>attacker's order. Their text<BR/>reaches the agent as a<BR/>read_file result</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  }
+  { rank=same; policy; proxy; approver; }
+  { rank=same; upstream; files; }
   user -> agent;
   agent -> proxy [label="tools/call"];
-  proxy -> policy [label="allow, ask or deny?"];
-  proxy -> approver [label="ask: yes or no?"];
-  proxy -> upstream [label="allowed calls only"];
+  proxy -> agent [style=dashed, label="result, or a\nrefusal the\nmodel can read"];
+  policy -> proxy [dir=back];
+  proxy -> approver;
+  proxy -> upstream [label="allowed\ncalls only"];
   upstream -> files;
-  proxy -> agent [label="result, or a refusal\nthe model can read", style=dashed];
 }

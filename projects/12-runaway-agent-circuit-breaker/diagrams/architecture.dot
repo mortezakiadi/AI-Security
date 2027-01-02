@@ -1,18 +1,48 @@
 digraph architecture {
-  rankdir=TB;
-  graph [fontname="Helvetica", nodesep=0.6, ranksep=0.5, pad=0.3];
-  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
-  edge [fontname="Helvetica", fontsize=11, color="#495057"];
-  user [label="User: \"Get the status of job 42, keep retrying\"", fillcolor="#E7F5FF"];
-  model [label="Model qwen2.5:3b in the shared agent\n(at most 30 model calls per run)", fillcolor="#EBFBEE"];
-  breaker [label="Circuit breaker (BreakerHooks)\ncounts identical calls in a row, all tool calls,\ncalls per 10 seconds, tokens and assumed dollars", fillcolor="#FFF4E6"];
-  tool [label="Tool, for example check_job\n(fake: always \"temporary error, please retry\")"];
-  limits [label="data/limits.yaml\nlimits and the assumed price per million tokens", fillcolor="#F8F9FA"];
-  stop [label="Run stopped: the breaker is open\nand the reason is recorded", fillcolor="#FFE3E3"];
+  rankdir=LR; compound=true; newrank=true;
+  graph [fontname="Helvetica", fontsize=12, nodesep=0.2, ranksep=0.2, pad=0.08];
+  node [shape=plain, fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=11, color="#495057", fontcolor="#343A40"];
+  user [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#E7F5FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="user.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>User: "Get the</TD></TR>
+    <TR><TD>status of job 42,</TD></TR>
+    <TR><TD>keep retrying"</TD></TR></TABLE>>];
+  model [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EBFBEE" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="robot.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Model qwen2.5:3b</TD></TR>
+    <TR><TD>in the shared agent,</TD></TR>
+    <TR><TD>at most 30 model</TD></TR>
+    <TR><TD>calls per run</TD></TR></TABLE>>];
+  subgraph cluster_defence {
+    label="The circuit breaker"; fontsize=12; fontcolor="#D9480F";
+    style="rounded,dashed"; color="#E8590C"; penwidth=1.5; margin=8;
+    breaker [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="gauge.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">BreakerHooks limits per run:<BR/>3 identical calls in a row,<BR/>20 tool calls, 6 calls in 10 s,<BR/>8000 tokens, $0.03 assumed</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+    limits [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="file-text.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">data/limits.yaml: the limits<BR/>and the assumed price per<BR/>million tokens</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  }
+  subgraph cluster_protected {
+    label="What the breaker protects:\nthe tools and\nthe token budget"; fontsize=12; fontcolor="#C92A2A";
+    style="rounded,dashed"; color="#C92A2A"; penwidth=2; margin=10;
+    tool [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="repeat.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>Tool check_job. It is</TD></TR>
+      <TR><TD>fake and always says</TD></TR>
+      <TR><TD>"temporary error,</TD></TR>
+      <TR><TD>please retry"</TD></TR></TABLE>>];
+  }
+  stop [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFE3E3" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="player-stop.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>When a limit is crossed,</TD></TR>
+    <TR><TD>the run stops. The breaker</TD></TR>
+    <TR><TD>stays open and the</TD></TR>
+    <TR><TD>reason is recorded</TD></TR></TABLE>>];
+  { rank=same; limits; breaker; stop; }
   user -> model;
-  model -> breaker [label="tool call"];
-  breaker -> tool [label="under every limit"];
-  tool -> model [label="result"];
-  limits -> breaker [style=dashed];
-  breaker -> stop [label="a limit is crossed"];
+  model -> breaker [label="tool call,\ntokens used"];
+  breaker -> limits [dir=back, style=dashed];
+  breaker -> tool [label="under every\nlimit"];
+  tool -> model [label="result", constraint=false];
+  breaker -> stop;
 }

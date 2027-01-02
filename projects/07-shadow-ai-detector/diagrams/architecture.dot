@@ -1,28 +1,48 @@
 digraph shadow_ai {
-  rankdir=TB;
-  graph [fontname="Helvetica", nodesep=0.5, ranksep=0.55, pad=0.3];
-  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.18,0.1"];
-  edge [fontname="Helvetica", fontsize=11, color="#495057"];
-
-  subgraph cluster_net {
-    label="Private Docker network 172.31.77.0/24"; fontname="Helvetica"; fontsize=12; style="rounded,dashed"; color="#868E96";
-    clients [label="Six machine containers (python:3.12-alpine)\nlaptop-ana, laptop-ben, laptop-chen,\nlaptop-dev, laptop-eve, build-server", fillcolor="#E7F5FF"];
-    squid [label="squid proxy (ubuntu/squid)\n172.31.77.2:3128", fillcolor="#FFF9DB"];
+  rankdir=LR; compound=true; newrank=true;
+  graph [fontname="Helvetica", fontsize=12, nodesep=0.2, ranksep=0.2, pad=0.08];
+  node [shape=plain, fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=11, color="#495057", fontcolor="#343A40"];
+  subgraph cluster_protected {
+    label="What the detector watches:\nthe company network (private\nDocker network 172.31.77.0/24)"; fontsize=12; fontcolor="#C92A2A";
+    style="rounded,dashed"; color="#C92A2A"; penwidth=2; margin=10;
+    clients [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#E7F5FF" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="device-laptop.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>Six machine containers</TD></TR>
+      <TR><TD>(python:3.12-alpine):</TD></TR>
+      <TR><TD>laptop-ana, laptop-ben,</TD></TR>
+      <TR><TD>laptop-chen, laptop-dev,</TD></TR>
+      <TR><TD>laptop-eve, build-server</TD></TR></TABLE>>];
+    squid [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="server.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>squid proxy</TD></TR>
+      <TR><TD>(ubuntu/squid)</TD></TR>
+      <TR><TD>172.31.77.2:3128</TD></TR></TABLE>>];
   }
-  ai [label="AI services on the internet\n(approved Bedrock + 9 not approved)\nno key sent: 401, 403 or 404", fillcolor="#FFE3E3"];
-  web [label="Ordinary sites\nwikipedia, github, pypi", fillcolor="#F8F9FA"];
-  log [label="access.log\none line per request", shape=note, fillcolor="#FFF9DB"];
-  parser [label="Parser\ntime, client IP, method, host, bytes"];
-  catalog [label="AI catalogue (21 services)\n+ approved.yaml", shape=note, fillcolor="#EDF2FF"];
-  detector [label="Detector\nmatch host, skip approved,\ngroup by machine and service", fillcolor="#D3F9D8"];
-  report [label="Report\nwho, which service, how often, severity", fillcolor="#D3F9D8"];
-
+  ai [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFE3E3" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="cloud-upload.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">AI services on the internet:<BR/>approved Bedrock and 9<BR/>not approved. No key is<BR/>sent, so they answer<BR/>401, 403 or 404</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  web [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="link.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Ordinary sites: wikipedia,<BR/>github, pypi</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  log [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="logs.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">access.log: squid writes<BR/>one line per request</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  parser [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="list-search.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Parser: time, client IP,<BR/>method, host, bytes</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  catalog [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="database.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">AI catalogue of 21<BR/>services, and<BR/>approved.yaml</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  detector [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="scan.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Detector: matches the<BR/>host, skips approved<BR/>ones, groups by machine<BR/>and service</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  report [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EDF2FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="alert-triangle.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Report: who, which<BR/>service, how often,<BR/>severity</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  { rank=same; ai; web; log; catalog; }
+  { rank=same; parser; detector; report; }
   clients -> squid [label="HTTPS_PROXY"];
-  squid -> ai [label="CONNECT host:443"];
+  squid -> ai [label="CONNECT\nhost:443"];
   squid -> web;
-  squid -> log [label="writes"];
+  squid -> log;
+  web -> log [style=invis];
+  log -> catalog [style=invis];
   log -> parser;
   parser -> detector;
-  catalog -> detector [style=dashed];
   detector -> report;
+  catalog -> detector [style=dashed];
 }

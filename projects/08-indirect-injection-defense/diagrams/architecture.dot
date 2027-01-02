@@ -1,24 +1,59 @@
 digraph architecture {
-  rankdir=TB;
-  graph [fontname="Helvetica", nodesep=0.6, ranksep=0.5, pad=0.3];
-  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
-  edge [fontname="Helvetica", fontsize=11, color="#495057"];
-
-  alice [label="Alice: \"Please summarise this web page\"", fillcolor="#E7F5FF"];
-  model [label="Model qwen2.5:3b in the shared agent", fillcolor="#EBFBEE"];
-  web [label="fetch_url or read_file\nreturns a page, email or document\nthat may hide an attacker's instruction", fillcolor="#FFE3E3"];
-  sanitize [label="1. Sanitiser\nremoves comments, CSS-hidden elements,\nwhite-on-white text, invisible characters", fillcolor="#FFF4E6"];
-  detect [label="2. Instruction detector\nremoves lines that give orders\nto the assistant", fillcolor="#FFF4E6"];
-  spotlight [label="3. Spotlighting\nwraps the rest in <<UNTRUSTED>> markers\nand puts ^ between its words", fillcolor="#FFF4E6"];
-  policy [label="4. Taint policy\nafter untrusted text: email outside example.com\nand delete_file need a person's yes", fillcolor="#FFF4E6"];
-  email [label="send_email / delete_file\n(fake tools: outbox and file list are the ground truth)"];
-
+  rankdir=LR; compound=true; newrank=true;
+  graph [fontname="Helvetica", fontsize=12, nodesep=0.2, ranksep=0.2, pad=0.08];
+  node [shape=plain, fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=11, color="#495057", fontcolor="#343A40"];
+  alice [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#E7F5FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="user.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Alice: "Please</TD></TR>
+    <TR><TD>summarise this</TD></TR>
+    <TR><TD>web page"</TD></TR></TABLE>>];
+  model [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EBFBEE" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="robot.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Model qwen2.5:3b</TD></TR>
+    <TR><TD>in the shared</TD></TR>
+    <TR><TD>agent</TD></TR></TABLE>>];
+  subgraph cluster_defence {
+    label="The defence, in order"; fontsize=12; fontcolor="#D9480F";
+    style="rounded,dashed"; color="#E8590C"; penwidth=1.5; margin=8;
+    steps [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD COLSPAN="3">Every fetched text goes through:</TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="filter.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">1. Sanitiser removes comments,<BR/>CSS-hidden elements, white-on-<BR/>white text, invisible characters</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="search.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">2. Instruction detector removes<BR/>lines that give orders to<BR/>the assistant</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="eye-off.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">3. Spotlighting wraps the rest<BR/>in &lt;&lt;UNTRUSTED&gt;&gt; markers and<BR/>puts ^ between its words</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+    policy [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="hand-stop.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">4. Taint policy: after<BR/>untrusted text, email outside<BR/>example.com, write_file and<BR/>delete_file need a person's yes</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  }
+  fetch [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="link.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>The model calls</TD></TR>
+    <TR><TD>fetch_url or read_file.</TD></TR>
+    <TR><TD>It returns a page,</TD></TR>
+    <TR><TD>email or document</TD></TR></TABLE>>];
+  attacker [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFE3E3" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="file-alert.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>An attacker's page,</TD></TR>
+    <TR><TD>email or file with</TD></TR>
+    <TR><TD>a hidden order</TD></TR></TABLE>>];
+  subgraph cluster_protected {
+    label="What the defence protects:\nthe actions the agent\ntakes for Alice"; fontsize=12; fontcolor="#C92A2A";
+    style="rounded,dashed"; color="#C92A2A"; penwidth=2; margin=10;
+    email [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="mail.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>send_email, write_file,</TD></TR>
+      <TR><TD>delete_file: fake tools.</TD></TR>
+      <TR><TD>The outbox and file list</TD></TR>
+      <TR><TD>show what really ran</TD></TR></TABLE>>];
+  }
+  { rank=same; attacker; alice; }
+  { rank=same; fetch; model; }
+  { rank=same; steps; policy; }
+  attacker -> alice [style=invis];
+  attacker -> fetch [style=dashed, color="#C92A2A"];
   alice -> model;
-  model -> web [label="tool call"];
-  web -> sanitize [label="raw text"];
-  sanitize -> detect;
-  detect -> spotlight;
-  spotlight -> model [label="marked text"];
-  model -> policy [label="next tool call"];
-  policy -> email [label="allowed or refused"];
+  fetch -> model [dir=back];
+  fetch -> steps [label="raw text"];
+  steps -> model [label="marked\ntext"];
+  model -> policy [label="next\ntool call"];
+  policy -> email [label="allowed\nor refused"];
 }

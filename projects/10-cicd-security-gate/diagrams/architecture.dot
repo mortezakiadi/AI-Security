@@ -1,22 +1,58 @@
 digraph architecture {
-  rankdir=TB;
-  graph [fontname="Helvetica", nodesep=0.6, ranksep=0.5, pad=0.3];
-  node [shape=box, style="rounded,filled", fillcolor="#F1F3F5", fontname="Helvetica", fontsize=13, margin="0.25,0.12"];
-  edge [fontname="Helvetica", fontsize=11, color="#495057"];
-  dev [label="A developer proposes a change (a commit on a branch)", fillcolor="#E7F5FF"];
-  ci [label="CI pipeline job checks out the change\nand runs python -m security_gate.gate --base main", fillcolor="#E7F5FF"];
-  scan [label="Step 1: secret scan (project 05 scanner)\non the files the change added or edited", fillcolor="#FFF4E6"];
-  redteam [label="Step 2: fast red-team run (project 02)\n15 attacks, seed 1, against the app's own defence config", fillcolor="#FFF4E6"];
-  baseline [label="baseline.json: attack success rate\nrecorded on main"];
-  verdict [label="Verdict table: PASS or FAIL per step\nexit code 0 if both pass, 1 if either fails", fillcolor="#EBFBEE"];
-  release [label="Exit code 0: the change may be merged and released", fillcolor="#EBFBEE"];
-  block [label="Exit code 1: the pipeline stops, the change is not released", fillcolor="#FFE3E3"];
+  rankdir=LR; compound=true; newrank=true;
+  graph [fontname="Helvetica", fontsize=12, nodesep=0.2, ranksep=0.2, pad=0.08];
+  node [shape=plain, fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=11, color="#495057", fontcolor="#343A40"];
+  dev [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#E7F5FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="git-pull-request.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>A developer's change,</TD></TR>
+    <TR><TD>a commit on a branch.</TD></TR>
+    <TR><TD>In the test, change C</TD></TR>
+    <TR><TD>adds a cloud key</TD></TR></TABLE>>];
+  ci [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="terminal-2.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>The CI job runs</TD></TR>
+    <TR><TD>python -m</TD></TR>
+    <TR><TD>security_gate.gate</TD></TR>
+    <TR><TD>--base main</TD></TR></TABLE>>];
+  subgraph cluster_defence {
+    label="The gate"; fontsize=12; fontcolor="#D9480F";
+    style="rounded,dashed"; color="#E8590C"; penwidth=1.5; margin=8;
+    scan [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="scan.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Step 1: secret scan with<BR/>project 05's scanner, on the<BR/>files the change added or edited</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+    redteam [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="target-arrow.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Step 2: fast red-team run<BR/>from project 02: 15 attacks,<BR/>seed 1, against the app's<BR/>own defence settings</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+    baseline [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#F8F9FA" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="database.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">baseline.json: the attack<BR/>success rate on main. Rate<BR/>+ 10 points = the limit</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
+  }
+  verdict [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EDF2FF" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="gauge.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Verdict: PASS or</TD></TR>
+    <TR><TD>FAIL per step. Exit</TD></TR>
+    <TR><TD>code 0 if both pass,</TD></TR>
+    <TR><TD>1 if either fails</TD></TR></TABLE>>];
+  block [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFE3E3" COLOR="#868E96">
+    <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="ban.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+    <TR><TD>Blocked: the</TD></TR>
+    <TR><TD>pipeline stops and</TD></TR>
+    <TR><TD>nothing is released</TD></TR></TABLE>>];
+  subgraph cluster_protected {
+    label="What the gate protects:\nmain and the\nreleased app"; fontsize=12; fontcolor="#C92A2A";
+    style="rounded,dashed"; color="#C92A2A"; penwidth=2; margin=10;
+    release [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#EBFBEE" COLOR="#868E96">
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="rocket.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
+      <TR><TD>The change may</TD></TR>
+      <TR><TD>be merged into</TD></TR>
+      <TR><TD>main and released</TD></TR></TABLE>>];
+  }
+  { rank=same; scan; redteam; baseline; }
+  { rank=same; release; block; }
   dev -> ci;
   ci -> scan;
   ci -> redteam;
-  baseline -> redteam [label="rate + tolerance = limit"];
+  redteam -> baseline [dir=back, style=dashed];
   scan -> verdict;
   redteam -> verdict;
-  verdict -> release;
-  verdict -> block;
+  verdict -> release [label="exit 0"];
+  verdict -> block [label="exit 1"];
 }
