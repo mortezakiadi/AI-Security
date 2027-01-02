@@ -14,7 +14,7 @@ digraph architecture {
     <TR><TD>hides an attack</TD></TR>
     <TR><TD>in the question</TD></TR></TABLE>>];
   subgraph cluster_defence {
-    label="The firewall"; fontsize=12; fontcolor="#D9480F";
+    label="Firewall parts 1 and 2: the prompt check"; fontsize=12; fontcolor="#D9480F";
     style="rounded,dashed"; color="#E8590C"; penwidth=1.5; margin=8;
     norm [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
       <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="filter.svg" SCALE="TRUE"/></TD><TD WIDTH="14"></TD><TD ALIGN="LEFT" BALIGN="LEFT">Normaliser removes<BR/>invisible characters,<BR/>decodes base64 and hex,<BR/>undoes leetspeak</TD></TR><TR><TD HEIGHT="14" COLSPAN="3"></TD></TR></TABLE>>];
@@ -40,7 +40,8 @@ digraph architecture {
   }
   outcheck [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#FFF4E6" COLOR="#868E96">
     <TR><TD FIXEDSIZE="TRUE" WIDTH="36" HEIGHT="36"><IMG SRC="scan.svg" SCALE="TRUE"/></TD></TR><TR><TD HEIGHT="14"></TD></TR>
-    <TR><TD>Reply check:</TD></TR>
+    <TR><TD>Firewall part 3,</TD></TR>
+    <TR><TD>the reply check:</TD></TR>
     <TR><TD>is the secret code</TD></TR>
     <TR><TD>in the reply?</TD></TR></TABLE>>];
   answer [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" STYLE="rounded" BGCOLOR="#E7F5FF" COLOR="#868E96">
